@@ -96,6 +96,8 @@ export default function GeneratorPage() {
   const router = useRouter();
   const [exercises, setExercises] = useState<Exercise[]>([]);
 
+  const [recentExerciseIds, setRecentExerciseIds] = useState<string[]>([]);
+
   const [goal, setGoal] = useState<FitnessGoal>("general_fitness");
 
   const [experience, setExperience] = useState<ExperienceLevel>("beginner");
@@ -127,20 +129,27 @@ export default function GeneratorPage() {
         if (authError) throw authError;
         if (!user) throw new Error("User not authenticated.");
 
-        const [preferencesResult, exercisesResult] = await Promise.all([
-          supabase
-            .from("user_preferences")
-            .select("*")
-            .eq("user_id", user.id)
-            .single(),
-
-          supabase
-            .from("exercises")
-            .select(
-              "id,name,muscle_group,secondary_muscles,equipment,difficulty,category,tracking_type",
-            )
-            .eq("is_active", true),
-        ]);
+        const [preferencesResult, exercisesResult, recentWorkoutsResult] =
+          await Promise.all([
+            supabase
+              .from("user_preferences")
+              .select("*")
+              .eq("user_id", user.id)
+              .single(),
+            supabase
+              .from("exercises")
+              .select(
+                "id,name,muscle_group,secondary_muscles,equipment,difficulty,category,tracking_type",
+              )
+              .eq("is_active", true),
+            supabase
+              .from("workouts")
+              .select("id")
+              .eq("user_id", user.id)
+              .eq("status", "completed")
+              .order("completed_at", { ascending: false })
+              .limit(3),
+          ]);
 
         if (preferencesResult.error) {
           throw preferencesResult.error;
@@ -149,7 +158,32 @@ export default function GeneratorPage() {
         if (exercisesResult.error) {
           throw exercisesResult.error;
         }
+        if (recentWorkoutsResult.error) {
+          throw recentWorkoutsResult.error;
+        }
 
+        const recentWorkoutIds = (recentWorkoutsResult.data ?? []).map(
+          (workout) => workout.id,
+        );
+
+        if (recentWorkoutIds.length > 0) {
+          const { data: recentExerciseRows, error: recentExercisesError } =
+            await supabase
+              .from("workout_exercises")
+              .select("exercise_id")
+              .eq("user_id", user.id)
+              .in("workout_id", recentWorkoutIds);
+
+          if (recentExercisesError) throw recentExercisesError;
+
+          setRecentExerciseIds([
+            ...new Set(
+              (recentExerciseRows ?? []).map((row) => row.exercise_id),
+            ),
+          ]);
+        } else {
+          setRecentExerciseIds([]);
+        }
         const preferences = preferencesResult.data;
 
         if (GOALS.some((item) => item.value === preferences.fitness_goal)) {
@@ -230,6 +264,7 @@ export default function GeneratorPage() {
       focus,
       equipment,
       muscleGroups,
+      recentExerciseIds,
     });
 
     setSavedWorkoutId(null);
