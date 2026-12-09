@@ -378,7 +378,7 @@ function scoreExercise(
   }
 
   if (options.recentExerciseIds?.includes(exercise.id)) {
-    score -= 15;
+    score -= 30;
   }
 
   const targetedMuscles = new Set(
