@@ -26,6 +26,13 @@ const supabase = createClient();
 
 // TYPES
 type DateRange = "7d" | "30d" | "90d" | "1y" | "all";
+interface ProgressionSummary {
+  startingValue: number;
+  latestValue: number;
+  absoluteChange: number;
+  percentageChange: number;
+  trend: "improving" | "declining" | "stable";
+}
 interface ProgressSummary {
   completedWorkouts: number;
   personalRecords: number;
@@ -648,6 +655,285 @@ export default function ProgressPage() {
       };
     });
 
+  // PROGRESSION CALCULATION
+
+  function calculateProgression(
+    startingValue: number,
+    latestValue: number,
+    lowerIsBetter = false,
+  ): ProgressionSummary | null {
+    if (
+      !Number.isFinite(startingValue) ||
+      !Number.isFinite(latestValue) ||
+      startingValue <= 0 ||
+      latestValue <= 0
+    ) {
+      return null;
+    }
+
+    const absoluteChange = lowerIsBetter
+      ? startingValue - latestValue
+      : latestValue - startingValue;
+
+    const percentageChange = (absoluteChange / startingValue) * 100;
+
+    const trend: ProgressionSummary["trend"] =
+      absoluteChange > 0
+        ? "improving"
+        : absoluteChange < 0
+          ? "declining"
+          : "stable";
+
+    return {
+      startingValue,
+      latestValue,
+      absoluteChange,
+      percentageChange,
+      trend,
+    };
+  }
+
+  // WORKOUT-LEVEL PERFORMANCE
+
+  function getWorkoutBestValues(
+    getValue: (set: PerformanceHistory) => number | null,
+    lowerIsBetter = false,
+  ): number[] {
+    const workoutValues = new Map<string, { value: number; date: number }>();
+
+    for (const set of chronologicalHistory) {
+      const value = getValue(set);
+
+      if (value === null || !Number.isFinite(value) || value <= 0) {
+        continue;
+      }
+
+      const existing = workoutValues.get(set.workout_id);
+
+      const isBetter =
+        !existing ||
+        (lowerIsBetter ? value < existing.value : value > existing.value);
+
+      if (isBetter) {
+        workoutValues.set(set.workout_id, {
+          value,
+          date: new Date(
+            set.workout_completed_at ?? set.set_completed_at,
+          ).getTime(),
+        });
+      }
+    }
+
+    return Array.from(workoutValues.values())
+      .sort((a, b) => a.date - b.date)
+      .map((workout) => workout.value);
+  }
+
+  // WORKOUT PROGRESSION SUMMARY
+
+  function getWorkoutProgression(
+    getValue: (set: PerformanceHistory) => number | null,
+    lowerIsBetter = false,
+  ): ProgressionSummary | null {
+    const workoutValues = getWorkoutBestValues(getValue, lowerIsBetter);
+
+    if (workoutValues.length < 2) {
+      return null;
+    }
+
+    return calculateProgression(
+      workoutValues[0],
+      workoutValues[workoutValues.length - 1],
+      lowerIsBetter,
+    );
+  }
+
+  // WEIGHT PROGRESSION
+
+  const weightProgression =
+    selectedExercise?.tracking_type === "reps_weight"
+      ? getWorkoutProgression((set) =>
+          set.weight_kg !== null ? Number(set.weight_kg) : null,
+        )
+      : null;
+
+  // REPETITION PROGRESSION
+
+  const repetitionProgression =
+    selectedExercise?.tracking_type === "reps_weight" ||
+    selectedExercise?.tracking_type === "reps"
+      ? getWorkoutProgression((set) =>
+          set.reps !== null ? Number(set.reps) : null,
+        )
+      : null;
+  // TRAINING VOLUME PROGRESSION
+
+  function getVolumeProgression(): ProgressionSummary | null {
+    if (selectedExercise?.tracking_type !== "reps_weight") {
+      return null;
+    }
+
+    const workoutVolumes = new Map<string, { value: number; date: number }>();
+
+    for (const set of chronologicalHistory) {
+      const weight = Number(set.weight_kg);
+      const reps = Number(set.reps);
+
+      if (
+        !Number.isFinite(weight) ||
+        !Number.isFinite(reps) ||
+        weight <= 0 ||
+        reps <= 0
+      ) {
+        continue;
+      }
+
+      const volume = weight * reps;
+      const existing = workoutVolumes.get(set.workout_id);
+
+      workoutVolumes.set(set.workout_id, {
+        value: (existing?.value ?? 0) + volume,
+        date: new Date(
+          set.workout_completed_at ?? set.set_completed_at,
+        ).getTime(),
+      });
+    }
+
+    const volumes = Array.from(workoutVolumes.values())
+      .sort((a, b) => a.date - b.date)
+      .map((workout) => workout.value);
+
+    if (volumes.length < 2) {
+      return null;
+    }
+
+    return calculateProgression(volumes[0], volumes[volumes.length - 1]);
+  }
+
+  const volumeProgression = getVolumeProgression();
+
+  // DURATION PROGRESSION
+
+  const durationProgression =
+    selectedExercise?.tracking_type === "duration" ||
+    selectedExercise?.tracking_type === "distance"
+      ? getWorkoutProgression((set) =>
+          set.duration_seconds !== null ? Number(set.duration_seconds) : null,
+        )
+      : null;
+
+  // PACE PROGRESSION
+
+  const paceProgression =
+    selectedExercise?.tracking_type === "distance"
+      ? getWorkoutProgression((set) => {
+          const duration = Number(set.duration_seconds);
+          const distance = Number(set.distance_meters);
+
+          if (
+            !Number.isFinite(duration) ||
+            !Number.isFinite(distance) ||
+            duration <= 0 ||
+            distance <= 0
+          ) {
+            return null;
+          }
+
+          return (duration / distance) * 1000;
+        }, true)
+      : null;
+
+  // ESTIMATED 1RM PROGRESSION
+
+  const estimated1RMProgression =
+    selectedExercise?.tracking_type === "reps_weight"
+      ? getWorkoutProgression((set) => {
+          const weight = Number(set.weight_kg);
+          const reps = Number(set.reps);
+
+          if (
+            !Number.isFinite(weight) ||
+            !Number.isFinite(reps) ||
+            weight <= 0 ||
+            reps < 1 ||
+            reps > 10
+          ) {
+            return null;
+          }
+
+          return reps === 1 ? weight : weight * (1 + reps / 30);
+        })
+      : null;
+
+  // DISTANCE PROGRESSION
+
+  const distanceProgression =
+    selectedExercise?.tracking_type === "distance"
+      ? getWorkoutProgression((set) =>
+          set.distance_meters !== null ? Number(set.distance_meters) : null,
+        )
+      : null;
+
+  // PROGRESSION DISPLAY METRICS
+
+  const progressionMetrics = [
+    {
+      id: "weight",
+      label: "Weight Progression",
+      unit: "kg",
+      progression: weightProgression,
+    },
+    {
+      id: "repetitions",
+      label: "Repetition Progression",
+      unit: "reps",
+      progression: repetitionProgression,
+    },
+    {
+      id: "volume",
+      label: "Training Volume Progression",
+      unit: "kg",
+      progression: volumeProgression,
+    },
+    {
+      id: "duration",
+      label: "Duration Progression",
+      unit: "seconds",
+      progression: durationProgression,
+    },
+    {
+      id: "distance",
+      label: "Distance Progression",
+      unit: "meters",
+      progression: distanceProgression,
+    },
+    {
+      id: "pace",
+      label: "Pace Progression",
+      unit: "seconds/km",
+      progression: paceProgression,
+    },
+    {
+      id: "estimated_1rm",
+      label: "Estimated 1RM Progression",
+      unit: "kg",
+      progression: estimated1RMProgression,
+    },
+  ].filter((metric) => metric.progression !== null);
+
+  // PROGRESSION DISPLAY FORMATTERS
+
+  function formatProgressionPercentage(value: number): string {
+    const rounded = Number(value.toFixed(2));
+
+    return `${rounded > 0 ? "+" : ""}${rounded}%`;
+  }
+
+  function formatProgressionChange(value: number, unit: string): string {
+    const sign = value > 0 ? "+" : value < 0 ? "-" : "";
+
+    return `${sign}${formatRecordValue(Math.abs(value), unit)}`;
+  }
   // EXERCISE CHANGE HANDLER
 
   function handleExerciseChange(exerciseId: string) {
@@ -899,17 +1185,47 @@ export default function ProgressPage() {
 
         {selectedExercise && !performanceLoading && !performanceError && (
           <p className='mt-3 text-sm text-zinc-400'>
-            {performanceHistory.length} recorded{" "}
-            {performanceHistory.length === 1 ? "set" : "sets"}
+            {chronologicalHistory.length} recorded{" "}
+            {chronologicalHistory.length === 1 ? "set" : "sets"}
           </p>
         )}
+
+        {/* EMPTY DATE RANGE STATE */}
+
+        {selectedExercise &&
+          !performanceLoading &&
+          !performanceError &&
+          chronologicalHistory.length === 0 && (
+            <div className='mt-5 rounded-xl border border-white/10 bg-[#080808] p-6 text-center'>
+              <Clock
+                size={28}
+                className='mx-auto mb-3 text-zinc-500'
+              />
+
+              <p className='font-semibold text-white'>No performance data</p>
+
+              <p className='mt-2 text-sm text-zinc-400'>
+                No recorded sets were found within the selected date range.
+              </p>
+
+              {dateRange !== "all" && (
+                <button
+                  type='button'
+                  onClick={() => setDateRange("all")}
+                  className='mt-4 text-sm font-semibold text-[#A4FF00] hover:underline'
+                >
+                  View all history
+                </button>
+              )}
+            </div>
+          )}
 
         {/* PERFORMANCE CHART LEGEND */}
 
         {selectedExercise &&
           !performanceLoading &&
           !performanceError &&
-          performanceHistory.length > 0 && (
+          chronologicalHistory.length > 0 && (
             <div className='mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-white/10 bg-[#080808] px-4 py-3'>
               <div className='flex items-center gap-2'>
                 <span className='h-3 w-3 rounded-full bg-[#FACC15]' />
@@ -1714,6 +2030,127 @@ export default function ProgressPage() {
           </div>
         )}
       </div>
+
+      {/* PROGRESSIVE OVERLOAD */}
+
+      {selectedExercise && !performanceLoading && !performanceError && (
+        <section className='mb-8 rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6'>
+          <h2 className='text-xl font-bold'>Progressive Overload</h2>
+
+          <p className='mt-1 text-sm text-zinc-400'>
+            Compare your first and latest workout performance within the
+            selected date range.
+          </p>
+
+          <p className='mt-3 text-sm font-semibold text-[#A4FF00]'>
+            {selectedExercise.name}
+          </p>
+
+          {progressionMetrics.length > 0 ? (
+            <div className='mt-5 grid grid-cols-1 gap-4 md:grid-cols-2'>
+              {progressionMetrics.map((metric) => {
+                const progression = metric.progression;
+
+                if (!progression) return null;
+
+                const trendColor =
+                  progression.trend === "improving"
+                    ? "text-[#A4FF00]"
+                    : progression.trend === "declining"
+                      ? "text-red-400"
+                      : "text-zinc-400";
+
+                return (
+                  <div
+                    key={metric.id}
+                    className='rounded-xl border border-white/10 bg-[#080808] p-4'
+                  >
+                    <h3 className='font-semibold text-white'>{metric.label}</h3>
+
+                    <div className='mt-4 grid grid-cols-2 gap-3'>
+                      <div>
+                        <p className='text-xs text-zinc-400'>
+                          Starting Performance
+                        </p>
+
+                        <p className='mt-1 text-lg font-bold'>
+                          {formatRecordValue(
+                            progression.startingValue,
+                            metric.unit,
+                          )}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className='text-xs text-zinc-400'>
+                          Latest Performance
+                        </p>
+
+                        <p className='mt-1 text-lg font-bold'>
+                          {formatRecordValue(
+                            progression.latestValue,
+                            metric.unit,
+                          )}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className='text-xs text-zinc-400'>
+                          Percentage Change
+                        </p>
+
+                        <p className={`mt-1 text-xl font-bold ${trendColor}`}>
+                          {formatProgressionPercentage(
+                            progression.percentageChange,
+                          )}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className='text-xs text-zinc-400'>Absolute Change</p>
+
+                        <p className={`mt-1 text-lg font-bold ${trendColor}`}>
+                          {formatProgressionChange(
+                            progression.absoluteChange,
+                            metric.unit,
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className='mt-4 border-t border-white/10 pt-3'>
+                      <p className={`text-sm font-medium ${trendColor}`}>
+                        {progression.trend === "improving"
+                          ? "Improving performance"
+                          : progression.trend === "declining"
+                            ? "Declining performance"
+                            : "Stable performance"}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className='mt-5 rounded-xl border border-white/10 bg-[#080808] p-6 text-center'>
+              <Dumbbell
+                size={28}
+                className='mx-auto mb-3 text-zinc-500'
+              />
+
+              <p className='font-semibold text-white'>
+                Not enough workout history
+              </p>
+
+              <p className='mt-2 text-sm text-zinc-400'>
+                At least two qualifying workouts within the selected date range
+                are required to calculate performance progression.
+              </p>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* RECENT PERSONAL RECORD ACHIEVEMENTS */}
 
       <section className='mb-8 rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6'>
