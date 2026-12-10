@@ -15,6 +15,7 @@ import {
   ArrowRight,
   Zap,
   Trophy,
+  Target,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -446,6 +447,28 @@ export default function WorkoutsPage() {
           Generate Workout
         </Link>
       </div>
+      <Link
+        href='/goals'
+        className='group mb-8 flex items-center justify-between gap-4 rounded-2xl border border-[#A4FF00]/20 bg-gradient-to-r from-[#A4FF00]/10 to-[#111111] p-4 transition hover:border-[#A4FF00]/50 sm:p-5'
+      >
+        <div className='flex items-center gap-4'>
+          <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A4FF00]/15 text-[#A4FF00]'>
+            <Target size={23} />
+          </div>
+
+          <div>
+            <h2 className='font-semibold text-white'>Set Your Fitness Goals</h2>
+            <p className='mt-1 text-xs text-zinc-400 sm:text-sm'>
+              Set targets, track progress and stay motivated.
+            </p>
+          </div>
+        </div>
+
+        <ArrowRight
+          size={20}
+          className='shrink-0 text-[#A4FF00] transition group-hover:translate-x-1'
+        />
+      </Link>
 
       {/* SUMMARY STATISTICS */}
 

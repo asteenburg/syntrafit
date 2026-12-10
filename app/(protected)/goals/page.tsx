@@ -33,6 +33,9 @@ export default function GoalsPage() {
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [updatingGoalId, setUpdatingGoalId] = useState<string | null>(null);
+  const [progressValue, setProgressValue] = useState("");
+  const [progressError, setProgressError] = useState("");
   const [formError, setFormError] = useState("");
 
   const [title, setTitle] = useState("");
@@ -129,7 +132,7 @@ export default function GoalsPage() {
           target_value: targetValue ? Number(targetValue) : null,
           start_value: currentValue ? Number(currentValue) : null,
           current_value: currentValue ? Number(currentValue) : 0,
-          unit: unit.trim() || null,
+          unit: unit || null,
           target_date: targetDate || null,
         })
         .select()
@@ -148,6 +151,57 @@ export default function GoalsPage() {
     } catch (err) {
       setFormError(
         err instanceof Error ? err.message : "Unable to create your goal.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleUpdateProgress(goal: FitnessGoal) {
+    setProgressError("");
+
+    const newValue = Number(progressValue);
+
+    if (!progressValue.trim() || !Number.isFinite(newValue) || newValue < 0) {
+      setProgressError("Please enter a valid progress value.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const supabase = createClient();
+
+      const reachedTarget =
+        goal.start_value !== null &&
+        goal.target_value !== null &&
+        goal.start_value !== goal.target_value &&
+        ((goal.target_value > goal.start_value &&
+          newValue >= goal.target_value) ||
+          (goal.target_value < goal.start_value &&
+            newValue <= goal.target_value));
+
+      const { data, error: updateError } = await supabase
+        .from("fitness_goals")
+        .update({
+          current_value: newValue,
+          status: reachedTarget ? "completed" : "active",
+        })
+        .eq("id", goal.id)
+        .select()
+        .single();
+
+      if (updateError) throw updateError;
+
+      setGoals((previous) =>
+        previous.map((item) => (item.id === goal.id ? data : item)),
+      );
+
+      setUpdatingGoalId(null);
+      setProgressValue("");
+    } catch (err) {
+      setProgressError(
+        err instanceof Error ? err.message : "Unable to update progress.",
       );
     } finally {
       setSaving(false);
@@ -514,6 +568,76 @@ export default function GoalsPage() {
                     `${goal.target_date}T00:00:00`,
                   ).toLocaleDateString()}
                 </p>
+              )}
+              {goal.status === "active" && goal.target_value !== null && (
+                <div className='mt-4'>
+                  {updatingGoalId === goal.id ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleUpdateProgress(goal);
+                      }}
+                      className='space-y-3'
+                    >
+                      <label className='block text-sm text-zinc-300'>
+                        Update Current Value ({goal.unit ?? "value"})
+                      </label>
+
+                      <input
+                        type='number'
+                        step='any'
+                        min='0'
+                        value={progressValue}
+                        onChange={(e) => setProgressValue(e.target.value)}
+                        className='w-full rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+                        required
+                      />
+
+                      {progressError && (
+                        <p
+                          role='alert'
+                          className='text-sm text-red-400'
+                        >
+                          {progressError}
+                        </p>
+                      )}
+
+                      <div className='flex gap-3'>
+                        <button
+                          type='submit'
+                          disabled={saving}
+                          className='rounded-xl bg-[#A4FF00] px-4 py-2 text-sm font-semibold text-black transition hover:bg-[#CCFF00] disabled:cursor-not-allowed disabled:opacity-50'
+                        >
+                          {saving ? "Saving..." : "Save Progress"}
+                        </button>
+
+                        <button
+                          type='button'
+                          onClick={() => {
+                            setUpdatingGoalId(null);
+                            setProgressValue("");
+                            setProgressError("");
+                          }}
+                          className='rounded-xl border border-white/10 px-4 py-2 text-sm text-zinc-300 transition hover:bg-white/5'
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <button
+                      type='button'
+                      onClick={() => {
+                        setUpdatingGoalId(goal.id);
+                        setProgressValue(String(goal.current_value ?? ""));
+                        setProgressError("");
+                      }}
+                      className='rounded-xl border border-[#A4FF00]/30 px-4 py-2 text-sm font-medium text-[#A4FF00] transition hover:bg-[#A4FF00]/10'
+                    >
+                      Update Progress
+                    </button>
+                  )}
+                </div>
               )}
 
               {goal.status === "completed" && (
