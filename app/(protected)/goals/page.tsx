@@ -156,6 +156,46 @@ export default function GoalsPage() {
   const completedGoals = goals.filter((goal) => goal.status === "completed");
   const cancelledGoals = goals.filter((goal) => goal.status === "cancelled");
 
+  const unitOptions: Record<string, { value: string; label: string }[]> = {
+    weight: [
+      { value: "lbs", label: "Pounds (lbs)" },
+      { value: "kg", label: "Kilograms (kg)" },
+    ],
+    strength: [
+      { value: "lbs", label: "Pounds (lbs)" },
+      { value: "kg", label: "Kilograms (kg)" },
+      { value: "reps", label: "Repetitions (reps)" },
+    ],
+    muscle_gain: [
+      { value: "lbs", label: "Pounds (lbs)" },
+      { value: "kg", label: "Kilograms (kg)" },
+    ],
+    endurance: [
+      { value: "km", label: "Kilometres (km)" },
+      { value: "miles", label: "Miles" },
+      { value: "minutes", label: "Minutes" },
+      { value: "hours", label: "Hours" },
+    ],
+    workout_frequency: [
+      { value: "workouts", label: "Workouts" },
+      { value: "days", label: "Days" },
+      { value: "weeks", label: "Weeks" },
+    ],
+    custom: [
+      { value: "lbs", label: "Pounds (lbs)" },
+      { value: "kg", label: "Kilograms (kg)" },
+      { value: "reps", label: "Repetitions (reps)" },
+      { value: "km", label: "Kilometres (km)" },
+      { value: "miles", label: "Miles" },
+      { value: "minutes", label: "Minutes" },
+      { value: "hours", label: "Hours" },
+      { value: "workouts", label: "Workouts" },
+      { value: "days", label: "Days" },
+      { value: "weeks", label: "Weeks" },
+      { value: "percent", label: "Percent (%)" },
+    ],
+  };
+
   function getProgress(goal: FitnessGoal) {
     if (
       goal.target_value === null ||
@@ -261,6 +301,145 @@ export default function GoalsPage() {
           + Create Goal
         </button>
       </div>
+
+      {showCreateForm && (
+        <div className='mb-6 rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6'>
+          <div className='mb-5 flex items-center justify-between'>
+            <h3 className='text-lg font-semibold'>Create a New Goal</h3>
+
+            <button
+              type='button'
+              onClick={() => {
+                setShowCreateForm(false);
+                setFormError("");
+              }}
+              className='text-sm text-zinc-400 transition hover:text-white'
+            >
+              Cancel
+            </button>
+          </div>
+
+          <form
+            onSubmit={handleCreateGoal}
+            className='space-y-4'
+          >
+            <div>
+              <label className='mb-2 block text-sm text-zinc-300'>
+                Goal Title
+              </label>
+              <input
+                type='text'
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder='e.g. Reach my target weight'
+                required
+                className='w-full rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+              />
+            </div>
+
+            <div>
+              <label className='mb-2 block text-sm text-zinc-300'>
+                Goal Category
+              </label>
+              <select
+                value={goalType}
+                onChange={(e) => {
+                  setGoalType(e.target.value);
+                  setUnit("");
+                }}
+                className='w-full rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+              >
+                <option value='weight'>Weight</option>
+                <option value='strength'>Strength</option>
+                <option value='muscle_gain'>Muscle Gain</option>
+                <option value='endurance'>Endurance</option>
+                <option value='workout_frequency'>Workout Frequency</option>
+                <option value='custom'>Custom</option>
+              </select>
+            </div>
+
+            <div className='grid gap-4 sm:grid-cols-2'>
+              <div>
+                <label className='mb-2 block text-sm text-zinc-300'>
+                  Current Value
+                </label>
+                <input
+                  type='number'
+                  step='any'
+                  min='0'
+                  value={currentValue}
+                  onChange={(e) => setCurrentValue(e.target.value)}
+                  placeholder='Optional'
+                  className='w-full rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+                />
+              </div>
+
+              <div>
+                <label className='mb-2 block text-sm text-zinc-300'>
+                  Target Value
+                </label>
+                <input
+                  type='number'
+                  step='any'
+                  min='0'
+                  value={targetValue}
+                  onChange={(e) => setTargetValue(e.target.value)}
+                  placeholder='Optional'
+                  className='w-full rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className='mb-2 block text-sm text-zinc-300'>Unit</label>
+              <select
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                className='w-full rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+              >
+                <option value=''>Select a unit</option>
+                {unitOptions[goalType]?.map((option) => (
+                  <option
+                    key={option.value}
+                    value={option.value}
+                  >
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className='mb-2 block text-sm text-zinc-300'>
+                Target Date
+              </label>
+              <input
+                type='date'
+                value={targetDate}
+                onChange={(e) => setTargetDate(e.target.value)}
+                className='w-full rounded-xl border border-white/10 bg-[#0A0A0A] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+              />
+            </div>
+
+            {formError && (
+              <p
+                role='alert'
+                className='text-sm text-red-400'
+              >
+                {formError}
+              </p>
+            )}
+
+            <button
+              type='submit'
+              disabled={saving}
+              className='rounded-xl bg-[#A4FF00] px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#CCFF00] disabled:cursor-not-allowed disabled:opacity-50'
+            >
+              {saving ? "Saving..." : "Save Goal"}
+            </button>
+          </form>
+        </div>
+      )}
 
       {goals.length === 0 ? (
         <div className='rounded-2xl border border-white/10 bg-[#111111] px-6 py-14 text-center'>
