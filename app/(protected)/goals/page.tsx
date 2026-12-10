@@ -16,6 +16,7 @@ interface FitnessGoal {
   user_id: string;
   title: string;
   goal_type: string;
+  start_value: number | null;
   target_value: number | null;
   current_value: number | null;
   unit: string | null;
@@ -126,6 +127,7 @@ export default function GoalsPage() {
           title: title.trim(),
           goal_type: goalType,
           target_value: targetValue ? Number(targetValue) : null,
+          start_value: currentValue ? Number(currentValue) : null,
           current_value: currentValue ? Number(currentValue) : 0,
           unit: unit.trim() || null,
           target_date: targetDate || null,
@@ -197,18 +199,22 @@ export default function GoalsPage() {
   };
 
   function getProgress(goal: FitnessGoal) {
+    const start = goal.start_value;
+    const current = goal.current_value;
+    const target = goal.target_value;
+
     if (
-      goal.target_value === null ||
-      goal.target_value <= 0 ||
-      goal.current_value === null
+      start === null ||
+      current === null ||
+      target === null ||
+      start === target
     ) {
       return 0;
     }
 
-    return Math.min(
-      100,
-      Math.max(0, (goal.current_value / goal.target_value) * 100),
-    );
+    const progress = (current - start) / (target - start);
+
+    return Math.min(100, Math.max(0, progress * 100));
   }
 
   if (loading) {
@@ -474,22 +480,30 @@ export default function GoalsPage() {
 
               {goal.target_value !== null && (
                 <>
-                  <div className='mb-2 flex justify-between text-sm'>
-                    <span className='text-zinc-400'>
-                      {goal.current_value ?? 0} / {goal.target_value}{" "}
-                      {goal.unit ?? ""}
-                    </span>
-                    <span className='font-medium text-[#A4FF00]'>
-                      {Math.round(getProgress(goal))}%
-                    </span>
-                  </div>
+                  {goal.start_value === null ? (
+                    <p className='text-sm text-amber-400'>
+                      Baseline needed to calculate progress
+                    </p>
+                  ) : (
+                    <>
+                      <div className='mb-2 flex justify-between text-sm'>
+                        <span className='text-zinc-400'>
+                          {goal.current_value ?? 0} / {goal.target_value}{" "}
+                          {goal.unit ?? ""}
+                        </span>
+                        <span className='font-medium text-[#A4FF00]'>
+                          {Math.round(getProgress(goal))}%
+                        </span>
+                      </div>
 
-                  <div className='h-2 overflow-hidden rounded-full bg-white/10'>
-                    <div
-                      className='h-full rounded-full bg-[#A4FF00] transition-all'
-                      style={{ width: `${getProgress(goal)}%` }}
-                    />
-                  </div>
+                      <div className='h-2 overflow-hidden rounded-full bg-white/10'>
+                        <div
+                          className='h-full rounded-full bg-[#A4FF00] transition-all'
+                          style={{ width: `${getProgress(goal)}%` }}
+                        />
+                      </div>
+                    </>
+                  )}
                 </>
               )}
 
