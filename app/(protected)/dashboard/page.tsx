@@ -193,13 +193,13 @@ export default async function DashboardPage() {
               experience and equipment.
             </p>
 
-            <button
-              type='button'
-              className='mt-6 inline-flex items-center gap-3 rounded-xl bg-black px-5 py-3 font-semibold text-[#A4FF00] disabled:opacity-70'
+            <Link
+              href='/generator'
+              className='mt-6 inline-flex items-center gap-3 rounded-xl bg-black px-5 py-3 font-semibold text-[#A4FF00] transition hover:bg-zinc-900'
             >
               Generate Workout
               <ArrowRight size={18} />
-            </button>
+            </Link>
           </div>
         </section>
 
