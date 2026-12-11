@@ -62,7 +62,7 @@ const navigation = [
         name: "Goals",
         href: "/goals",
         icon: Target,
-        enabled: false,
+        enabled: true,
       },
       {
         name: "Measurements",
