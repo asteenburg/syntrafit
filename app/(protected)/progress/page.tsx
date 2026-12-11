@@ -985,15 +985,16 @@ export default function ProgressPage() {
   // PAGE CONTENT
 
   return (
-    <main className='mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-10'>
+    <main className='mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-10 '>
       {/* PAGE HEADER */}
 
       <div className='mb-8'>
-        <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A4FF00]'>
+        <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase'>
+          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
           Performance
         </p>
 
-        <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
+        <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl'>
           Your Progress
         </h1>
 
@@ -1007,69 +1008,77 @@ export default function ProgressPage() {
       <div className='mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4'>
         {/* COMPLETED WORKOUTS */}
 
-        <div className='rounded-2xl border border-white/10 bg-[#111111] p-5'>
-          <Dumbbell
-            size={24}
-            className='mb-4 text-[#A4FF00]'
-          />
+        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35'>
+          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <Dumbbell
+              size={20}
+              className='text-[#A4FF00]'
+            />
+          </div>
 
-          <p className='text-2xl font-bold sm:text-3xl'>
+          <p className='text-2xl font-extrabold text-white tabular-nums sm:text-3xl'>
             {summary.completedWorkouts}
           </p>
 
-          <p className='mt-2 text-xs text-zinc-400 sm:text-sm'>
+          <p className='mt-2 text-xs font-medium text-zinc-400 sm:text-sm'>
             Completed Workouts
           </p>
         </div>
 
         {/* PERSONAL RECORDS */}
 
-        <div className='rounded-2xl border border-white/10 bg-[#111111] p-5'>
-          <Trophy
-            size={24}
-            className='mb-4 text-[#FACC15]'
-          />
+        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#FACC15]/35'>
+          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FACC15]/25 bg-[#FACC15]/10 shadow-[0_0_18px_-6px_rgba(250,204,21,0.35)]'>
+            <Trophy
+              size={20}
+              className='text-[#FACC15]'
+            />
+          </div>
 
-          <p className='text-2xl font-bold sm:text-3xl'>
+          <p className='text-2xl font-extrabold text-white tabular-nums sm:text-3xl'>
             {summary.personalRecords}
           </p>
 
-          <p className='mt-2 text-xs text-zinc-400 sm:text-sm'>
+          <p className='mt-2 text-xs font-medium text-zinc-400 sm:text-sm'>
             PR Achievements
           </p>
         </div>
 
         {/* TRAINING TIME */}
 
-        <div className='rounded-2xl border border-white/10 bg-[#111111] p-5'>
-          <Clock
-            size={24}
-            className='mb-4 text-[#A4FF00]'
-          />
+        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35'>
+          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <Clock
+              size={20}
+              className='text-[#A4FF00]'
+            />
+          </div>
 
-          <p className='text-2xl font-bold sm:text-3xl'>
+          <p className='text-2xl font-extrabold text-white tabular-nums sm:text-3xl'>
             {formatTrainingTime(summary.totalTrainingSeconds)}
           </p>
 
-          <p className='mt-2 text-xs text-zinc-400 sm:text-sm'>
+          <p className='mt-2 text-xs font-medium text-zinc-400 sm:text-sm'>
             Total Training Time
           </p>
         </div>
 
         {/* WEEKLY STREAK */}
 
-        <div className='rounded-2xl border border-white/10 bg-[#111111] p-5'>
-          <Flame
-            size={24}
-            className='mb-4 text-[#A4FF00]'
-          />
+        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35'>
+          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <Flame
+              size={20}
+              className='text-[#A4FF00]'
+            />
+          </div>
 
-          <p className='text-2xl font-bold sm:text-3xl'>
+          <p className='text-2xl font-extrabold text-white tabular-nums sm:text-3xl'>
             {summary.currentStreak}{" "}
             {summary.currentStreak === 1 ? "week" : "weeks"}
           </p>
 
-          <p className='mt-2 text-xs text-zinc-400 sm:text-sm'>
+          <p className='mt-2 text-xs font-medium text-zinc-400 sm:text-sm'>
             Current Streak
           </p>
         </div>

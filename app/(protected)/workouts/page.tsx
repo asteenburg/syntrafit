@@ -39,7 +39,8 @@ interface Workout {
   }[];
 }
 
-const cardClass = "rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6";
+const cardClass =
+  "relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 sm:p-6";
 
 export default function WorkoutsPage() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
@@ -270,13 +271,17 @@ export default function WorkoutsPage() {
     return (
       <article
         key={workout.id}
-        className={`${cardClass} ${isActive ? "border-[#A4FF00]/25" : ""}`}
+        className={`${cardClass} group ${
+          isActive
+            ? "border-[#A4FF00]/45 bg-gradient-to-b from-[#1A1F16] to-[#0F110D] shadow-[0_14px_34px_-12px_rgba(164,255,0,0.22)]"
+            : "hover:-translate-y-0.5 hover:border-[#A4FF00]/30"
+        }`}
       >
         {/* WORKOUT HEADER */}
 
         <div className='flex items-start justify-between gap-3'>
           <div className='flex min-w-0 items-start gap-3'>
-            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A4FF00]/10'>
+            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition duration-200 group-hover:border-[#A4FF00]/45 group-hover:bg-[#A4FF00]/15'>
               <Dumbbell
                 size={22}
                 className='text-[#A4FF00]'
@@ -284,23 +289,25 @@ export default function WorkoutsPage() {
             </div>
 
             <div className='min-w-0'>
-              <h3 className='font-semibold text-white'>{workout.name}</h3>
+              <h3 className='truncate font-bold text-white transition-colors group-hover:text-[#A4FF00]'>
+                {workout.name}
+              </h3>
 
-              <p className='mt-1 text-xs text-zinc-500'>
+              <p className='mt-1 text-xs font-medium text-zinc-400'>
                 {formatLabel(workout.source)}
               </p>
 
-              <p className='mt-1 text-xs text-zinc-400'>
+              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
                 {getWorkoutTimestamp(workout)}
               </p>
             </div>
           </div>
 
           <span
-            className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
+            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
               isActive || isCompleted
-                ? "bg-[#A4FF00]/10 text-[#A4FF00]"
-                : "bg-white/10 text-zinc-400"
+                ? "border-[#A4FF00]/30 bg-[#A4FF00]/10 text-[#A4FF00]"
+                : "border-white/10 bg-white/[0.04] text-zinc-400"
             }`}
           >
             {formatLabel(workout.status)}
@@ -311,7 +318,7 @@ export default function WorkoutsPage() {
 
         {isCompleted && prCount > 0 && (
           <div className='mt-4'>
-            <span className='inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/25 bg-[#FACC15]/10 px-3 py-1.5 text-xs font-semibold text-[#FACC15]'>
+            <span className='inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/35 bg-gradient-to-r from-[#FACC15]/15 to-[#FACC15]/[0.06] px-3 py-1.5 text-xs font-bold text-[#FACC15] shadow-[0_0_18px_-6px_rgba(250,204,21,0.45)]'>
               <Trophy size={14} />
               {prCount === 1 ? "New PR" : `${prCount} New PRs`}
             </span>
@@ -321,41 +328,43 @@ export default function WorkoutsPage() {
         {/* WORKOUT STATISTICS */}
 
         <div className='mt-5 grid grid-cols-3 gap-2'>
-          <div className='rounded-xl bg-[#1c1c1c] p-3'>
+          <div className='rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3'>
             <Dumbbell
               size={16}
-              className='mb-2 text-zinc-500'
+              className='mb-2 text-[#A4FF00]/80'
             />
 
-            <p className='font-bold'>{stats.exerciseCount}</p>
+            <p className='font-extrabold text-white tabular-nums'>
+              {stats.exerciseCount}
+            </p>
 
-            <p className='text-xs text-zinc-500'>Exercises</p>
+            <p className='text-xs text-zinc-400'>Exercises</p>
           </div>
 
-          <div className='rounded-xl bg-[#1c1c1c] p-3'>
+          <div className='rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3'>
             <Layers
               size={16}
-              className='mb-2 text-zinc-500'
+              className='mb-2 text-[#A4FF00]/80'
             />
 
-            <p className='font-bold'>
+            <p className='font-extrabold text-white tabular-nums'>
               {stats.completedSets}/{stats.totalSets}
             </p>
 
-            <p className='text-xs text-zinc-500'>Sets</p>
+            <p className='text-xs text-zinc-400'>Sets</p>
           </div>
 
-          <div className='rounded-xl bg-[#1c1c1c] p-3'>
+          <div className='rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3'>
             <Clock
               size={16}
-              className='mb-2 text-zinc-500'
+              className='mb-2 text-[#A4FF00]/80'
             />
 
-            <p className='font-bold'>
+            <p className='font-extrabold text-white tabular-nums'>
               {formatDuration(workout.duration_seconds)}
             </p>
 
-            <p className='text-xs text-zinc-500'>Duration</p>
+            <p className='text-xs text-zinc-400'>Duration</p>
           </div>
         </div>
 
@@ -364,16 +373,16 @@ export default function WorkoutsPage() {
         {(isActive || isCompleted) && (
           <div className='mt-5'>
             <div className='mb-2 flex justify-between text-xs'>
-              <span className='text-zinc-400'>Sets completed</span>
+              <span className='font-medium text-zinc-400'>Sets completed</span>
 
-              <span className='font-semibold text-[#A4FF00]'>
+              <span className='font-bold text-[#A4FF00] tabular-nums'>
                 {stats.progress}%
               </span>
             </div>
 
-            <div className='h-2 overflow-hidden rounded-full bg-white/10'>
+            <div className='h-2 overflow-hidden rounded-full border border-white/[0.05] bg-black/50'>
               <div
-                className='h-full rounded-full bg-[#A4FF00]'
+                className='h-full rounded-full bg-gradient-to-r from-[#8CE800] to-[#A4FF00] shadow-[0_0_12px_rgba(164,255,0,0.45)] transition-all duration-300'
                 style={{ width: `${stats.progress}%` }}
               />
             </div>
@@ -384,15 +393,18 @@ export default function WorkoutsPage() {
 
         <Link
           href={`/workouts/${workout.id}`}
-          className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition ${
+          className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition duration-150 ${
             isActive
-              ? "bg-[#A4FF00] text-black hover:bg-[#b6ff40]"
-              : "border border-white/10 bg-white/5 text-white hover:bg-white/10"
+              ? "border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black shadow-[0_12px_28px_-8px_rgba(164,255,0,0.45)] hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.6)]"
+              : "border border-white/10 bg-[#1B1E18] text-white hover:border-[#A4FF00]/35 hover:bg-[#232720] hover:text-[#A4FF00]"
           }`}
         >
           {isActive ? "Resume Workout" : "View Workout"}
 
-          <ArrowRight size={16} />
+          <ArrowRight
+            size={16}
+            className='transition-transform duration-150 group-hover:translate-x-0.5'
+          />
         </Link>
       </article>
     );
@@ -401,19 +413,24 @@ export default function WorkoutsPage() {
   if (loading) {
     return (
       <div className='flex min-h-[70vh] items-center justify-center'>
-        <Loader2
-          size={32}
-          className='animate-spin text-[#A4FF00]'
-        />
+        <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[0_0_28px_rgba(164,255,0,0.18)]'>
+          <Loader2
+            size={30}
+            className='animate-spin text-[#A4FF00]'
+          />
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <main className='mx-auto max-w-6xl px-4 py-10'>
-        <div className='flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-red-400'>
-          <AlertCircle size={20} />
+      <main className='mx-auto max-w-6xl px-4 py-10 text-white'>
+        <div className='flex items-center gap-3 rounded-xl border border-red-500/30 bg-gradient-to-r from-red-950/50 to-red-950/20 p-4 text-sm text-red-300 shadow-[0_10px_24px_-14px_rgba(239,68,68,0.45)]'>
+          <AlertCircle
+            size={20}
+            className='shrink-0 text-red-400'
+          />
           {error}
         </div>
       </main>
@@ -421,16 +438,22 @@ export default function WorkoutsPage() {
   }
 
   return (
-    <main className='mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-10'>
+    <main className='relative mx-auto max-w-6xl px-4 py-8 text-white selection:bg-[#A4FF00] selection:text-black sm:px-8 lg:py-10'>
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] bg-[radial-gradient(ellipse_at_top,rgba(164,255,0,0.13),transparent_68%)]'
+      />
+
       {/* PAGE HEADER */}
 
       <div className='mb-8 flex flex-wrap items-center justify-between gap-4'>
         <div>
-          <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A4FF00]'>
+          <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase'>
+            <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
             Training
           </p>
 
-          <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
+          <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl'>
             My Workouts
           </h1>
 
@@ -441,23 +464,26 @@ export default function WorkoutsPage() {
 
         <Link
           href='/generator'
-          className='flex items-center gap-2 rounded-xl bg-[#A4FF00] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#b6ff40]'
+          className='flex items-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-extrabold text-black shadow-[0_12px_28px_-8px_rgba(164,255,0,0.42)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)]'
         >
           <Zap size={18} />
           Generate Workout
         </Link>
       </div>
+
       <Link
         href='/goals'
-        className='group mb-8 flex items-center justify-between gap-4 rounded-2xl border border-[#A4FF00]/20 bg-gradient-to-r from-[#A4FF00]/10 to-[#111111] p-4 transition hover:border-[#A4FF00]/50 sm:p-5'
+        className='group mb-8 flex items-center justify-between gap-4 rounded-2xl border border-[#A4FF00]/25 bg-gradient-to-r from-[#A4FF00]/[0.12] via-[#141712] to-[#0E0F0D] p-4 shadow-[0_12px_28px_-14px_rgba(164,255,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/50 sm:p-5'
       >
         <div className='flex items-center gap-4'>
-          <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A4FF00]/15 text-[#A4FF00]'>
-            <Target size={23} />
+          <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/15 text-[#A4FF00] shadow-[0_0_18px_-6px_rgba(164,255,0,0.4)]'>
+            <Target size={22} />
           </div>
 
           <div>
-            <h2 className='font-semibold text-white'>Set Your Fitness Goals</h2>
+            <h2 className='font-semibold text-white transition-colors group-hover:text-[#A4FF00]'>
+              Set Your Fitness Goals
+            </h2>
             <p className='mt-1 text-xs text-zinc-400 sm:text-sm'>
               Set targets, track progress and stay motivated.
             </p>
@@ -466,57 +492,79 @@ export default function WorkoutsPage() {
 
         <ArrowRight
           size={20}
-          className='shrink-0 text-[#A4FF00] transition group-hover:translate-x-1'
+          className='shrink-0 text-[#A4FF00] transition duration-200 group-hover:translate-x-1'
         />
       </Link>
 
       {/* SUMMARY STATISTICS */}
 
       <div className='mb-10 grid grid-cols-3 gap-3'>
-        <div className={cardClass}>
-          <Activity
-            size={22}
-            className='mb-3 text-[#A4FF00]'
-          />
+        <div
+          className={`${cardClass} hover:-translate-y-0.5 hover:border-[#A4FF00]/30`}
+        >
+          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <Activity
+              size={20}
+              className='text-[#A4FF00]'
+            />
+          </div>
 
-          <p className='text-3xl font-bold'>{activeWorkouts.length}</p>
+          <p className='text-3xl font-extrabold text-white tabular-nums'>
+            {activeWorkouts.length}
+          </p>
 
-          <p className='mt-1 text-xs text-zinc-500'>Active</p>
+          <p className='mt-1 text-xs font-medium text-zinc-400'>Active</p>
         </div>
 
-        <div className={cardClass}>
-          <Bookmark
-            size={22}
-            className='mb-3 text-[#A4FF00]'
-          />
+        <div
+          className={`${cardClass} hover:-translate-y-0.5 hover:border-[#A4FF00]/30`}
+        >
+          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <Bookmark
+              size={20}
+              className='text-[#A4FF00]'
+            />
+          </div>
 
-          <p className='text-3xl font-bold'>{savedWorkouts.length}</p>
+          <p className='text-3xl font-extrabold text-white tabular-nums'>
+            {savedWorkouts.length}
+          </p>
 
-          <p className='mt-1 text-xs text-zinc-500'>Saved</p>
+          <p className='mt-1 text-xs font-medium text-zinc-400'>Saved</p>
         </div>
 
-        <div className={cardClass}>
-          <CheckCircle2
-            size={22}
-            className='mb-3 text-[#A4FF00]'
-          />
+        <div
+          className={`${cardClass} hover:-translate-y-0.5 hover:border-[#A4FF00]/30`}
+        >
+          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <CheckCircle2
+              size={20}
+              className='text-[#A4FF00]'
+            />
+          </div>
 
-          <p className='text-3xl font-bold'>{completedWorkouts.length}</p>
+          <p className='text-3xl font-extrabold text-white tabular-nums'>
+            {completedWorkouts.length}
+          </p>
 
-          <p className='mt-1 text-xs text-zinc-500'>Completed</p>
+          <p className='mt-1 text-xs font-medium text-zinc-400'>Completed</p>
         </div>
       </div>
 
       {/* ACTIVE WORKOUTS */}
 
       <section className='mb-10'>
-        <div className='mb-4 flex items-center gap-2'>
-          <Activity
-            size={20}
-            className='text-[#A4FF00]'
-          />
+        <div className='mb-4 flex items-center gap-2.5'>
+          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
+            <Activity
+              size={17}
+              className='text-[#A4FF00]'
+            />
+          </div>
 
-          <h2 className='text-xl font-bold'>Active Workouts</h2>
+          <h2 className='text-xl font-bold tracking-tight text-white'>
+            Active Workouts
+          </h2>
         </div>
 
         {activeWorkouts.length > 0 ? (
@@ -535,13 +583,17 @@ export default function WorkoutsPage() {
       {/* SAVED WORKOUTS */}
 
       <section className='mb-10'>
-        <div className='mb-4 flex items-center gap-2'>
-          <Bookmark
-            size={20}
-            className='text-[#A4FF00]'
-          />
+        <div className='mb-4 flex items-center gap-2.5'>
+          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
+            <Bookmark
+              size={17}
+              className='text-[#A4FF00]'
+            />
+          </div>
 
-          <h2 className='text-xl font-bold'>Saved Workouts</h2>
+          <h2 className='text-xl font-bold tracking-tight text-white'>
+            Saved Workouts
+          </h2>
         </div>
 
         {savedWorkouts.length > 0 ? (
@@ -558,13 +610,17 @@ export default function WorkoutsPage() {
       {/* COMPLETED WORKOUT HISTORY */}
 
       <section>
-        <div className='mb-4 flex items-center gap-2'>
-          <CheckCircle2
-            size={20}
-            className='text-[#A4FF00]'
-          />
+        <div className='mb-4 flex items-center gap-2.5'>
+          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
+            <CheckCircle2
+              size={17}
+              className='text-[#A4FF00]'
+            />
+          </div>
 
-          <h2 className='text-xl font-bold'>Workout History</h2>
+          <h2 className='text-xl font-bold tracking-tight text-white'>
+            Workout History
+          </h2>
         </div>
 
         {completedWorkouts.length > 0 ? (
@@ -573,13 +629,13 @@ export default function WorkoutsPage() {
               ([date, dailyWorkouts]) => (
                 <div key={date}>
                   <div className='mb-4 flex items-center gap-3'>
-                    <h3 className='text-sm font-semibold text-zinc-400'>
+                    <h3 className='text-sm font-semibold text-zinc-300'>
                       {date}
                     </h3>
 
-                    <div className='h-px flex-1 bg-white/10' />
+                    <div className='h-px flex-1 bg-gradient-to-r from-white/15 to-transparent' />
 
-                    <span className='text-xs text-zinc-500'>
+                    <span className='rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-xs font-medium text-zinc-400 tabular-nums'>
                       {dailyWorkouts.length}{" "}
                       {dailyWorkouts.length === 1 ? "workout" : "workouts"}
                     </span>
@@ -600,17 +656,22 @@ export default function WorkoutsPage() {
           </div>
         )}
       </section>
+
       {/* CANCELLED WORKOUTS */}
       <section className='mt-10'>
         <div className='mb-4 flex items-center gap-3'>
-          <AlertCircle
-            size={22}
-            className='text-red-400'
-          />
+          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10'>
+            <AlertCircle
+              size={18}
+              className='text-red-400'
+            />
+          </div>
 
-          <h2 className='text-xl font-semibold'>Cancelled Workouts</h2>
+          <h2 className='text-xl font-semibold tracking-tight text-white'>
+            Cancelled Workouts
+          </h2>
 
-          <span className='rounded-full bg-red-500/10 px-3 py-1 text-xs font-medium text-red-400'>
+          <span className='rounded-full border border-red-500/25 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-400 tabular-nums'>
             {cancelledWorkouts.length}
           </span>
         </div>
