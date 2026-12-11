@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
 import {
   Activity,
   Dumbbell,
@@ -9,6 +10,7 @@ import {
   Target,
   ArrowRight,
   Zap,
+  ChartNoAxesCombined,
 } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -222,6 +224,37 @@ export default async function DashboardPage() {
               <p className='mt-2 text-sm text-zinc-400'>{stat.label}</p>
             </div>
           ))}
+        </section>
+
+        {/* Progress shortcut */}
+        <section className='mb-8'>
+          <Link
+            href='/progress'
+            className='group flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#111111] p-5 transition hover:border-[#A4FF00]/40 hover:bg-[#151515] sm:p-6'
+          >
+            <div className='flex min-w-0 items-center gap-4'>
+              <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#A4FF00]/10'>
+                <ChartNoAxesCombined
+                  size={24}
+                  className='text-[#A4FF00]'
+                />
+              </div>
+
+              <div className='min-w-0'>
+                <h2 className='font-semibold text-white'>
+                  Check in on your progress
+                </h2>
+                <p className='mt-1 text-sm text-zinc-400'>
+                  See how your training is paying off.
+                </p>
+              </div>
+            </div>
+
+            <ArrowRight
+              size={20}
+              className='shrink-0 text-zinc-500 transition group-hover:translate-x-1 group-hover:text-[#A4FF00]'
+            />
+          </Link>
         </section>
 
         {/* Recent workouts */}
