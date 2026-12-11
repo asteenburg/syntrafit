@@ -200,30 +200,7 @@ export default async function DashboardPage() {
               Generate Workout
               <ArrowRight size={18} />
             </button>
-
-            <p className='mt-2 text-xs text-black/60'>
-              Workout generator coming soon
-            </p>
           </div>
-        </section>
-
-        {/* Statistics */}
-        <section className='mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4'>
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className='rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6'
-            >
-              <stat.icon
-                size={23}
-                className='mb-5 text-[#A4FF00]'
-              />
-
-              <p className='text-2xl font-bold sm:text-3xl'>{stat.value}</p>
-
-              <p className='mt-2 text-sm text-zinc-400'>{stat.label}</p>
-            </div>
-          ))}
         </section>
 
         {/* Progress shortcut */}
@@ -255,6 +232,25 @@ export default async function DashboardPage() {
               className='shrink-0 text-zinc-500 transition group-hover:translate-x-1 group-hover:text-[#A4FF00]'
             />
           </Link>
+        </section>
+
+        {/* Statistics */}
+        <section className='mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4'>
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className='rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6'
+            >
+              <stat.icon
+                size={23}
+                className='mb-5 text-[#A4FF00]'
+              />
+
+              <p className='text-2xl font-bold sm:text-3xl'>{stat.value}</p>
+
+              <p className='mt-2 text-sm text-zinc-400'>{stat.label}</p>
+            </div>
+          ))}
         </section>
 
         {/* Recent workouts */}
