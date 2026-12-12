@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import NotificationSettings from "@/components/layout/pwa/NotificationSettings";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -12,6 +12,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Settings2,
+  Camera,
+  X,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -58,9 +60,158 @@ const labelClass = "mb-2 block text-sm font-medium text-zinc-400";
 const cardClass = "rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6";
 
 export default function ProfilePage() {
+  const handleAvatarSelect = (file: File | undefined) => {
+    if (!file) return;
+
+    const resetFileInput = () => {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    };
+
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
+
+    if (!allowedTypes.includes(file.type)) {
+      alert("Please select a JPG or PNG image.");
+      resetFileInput();
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image must be smaller than 5 MB.");
+      resetFileInput();
+      return;
+    }
+
+    setAvatarFile(file);
+    const previewUrl = URL.createObjectURL(file);
+    setAvatarPreview(previewUrl);
+    resetFileInput();
+  };
+
+  const uploadAvatar = async () => {
+    if (!avatarFile || !userId || uploadingAvatar) return;
+
+    setUploadingAvatar(true);
+    setError("");
+    setSuccess("");
+
+    const extension = avatarFile.type === "image/png" ? "png" : "jpg";
+    const newPath = `${userId}/profile-${Date.now()}.${extension}`;
+
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(newPath, avatarFile, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: avatarFile.type,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: signedData, error: signedError } = await supabase.storage
+        .from("avatars")
+        .createSignedUrl(newPath, 60 * 60);
+
+      if (signedError) {
+        await supabase.storage.from("avatars").remove([newPath]);
+        throw signedError;
+      }
+
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          avatar_url: newPath,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", userId);
+
+      if (profileError) {
+        await supabase.storage.from("avatars").remove([newPath]);
+        throw profileError;
+      }
+
+      const previousPath = avatarPath;
+
+      setAvatarPath(newPath);
+      setAvatarUrl(signedData.signedUrl);
+      setAvatarFile(null);
+      setAvatarPreview("");
+
+      if (previousPath) {
+        await supabase.storage.from("avatars").remove([previousPath]);
+      }
+
+      setSuccess("Profile picture updated successfully.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to upload profile picture.",
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const removeAvatar = async () => {
+    if (!userId || !avatarPath || uploadingAvatar) return;
+
+    if (
+      !window.confirm("Are you sure you want to remove your profile picture?")
+    ) {
+      return;
+    }
+
+    setUploadingAvatar(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          avatar_url: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", userId);
+
+      if (profileError) throw profileError;
+
+      const { error: storageError } = await supabase.storage
+        .from("avatars")
+        .remove([avatarPath]);
+
+      setAvatarPath("");
+      setAvatarUrl("");
+      setAvatarFile(null);
+      setAvatarPreview("");
+
+      if (storageError) {
+        throw storageError;
+      }
+
+      setSuccess("Profile picture removed successfully.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to remove profile picture.",
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   const [userId, setUserId] = useState("");
   const [email, setEmail] = useState("");
-
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarPath, setAvatarPath] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [fullName, setFullName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [heightCm, setHeightCm] = useState<number | null>(null);
@@ -115,6 +266,21 @@ export default function ProfilePage() {
         const preferences = preferencesResult.data;
 
         setFullName(profile.full_name ?? "");
+        const savedAvatarPath = profile.avatar_url ?? "";
+        setAvatarPath(savedAvatarPath);
+
+        if (savedAvatarPath) {
+          const { data, error } = await supabase.storage
+            .from("avatars")
+            .createSignedUrl(savedAvatarPath, 60 * 60);
+
+          if (error) throw error;
+
+          setAvatarUrl(data.signedUrl);
+        } else {
+          setAvatarUrl("");
+        }
+
         setDateOfBirth(profile.date_of_birth ?? "");
 
         setHeightCm(
@@ -297,6 +463,80 @@ export default function ProfilePage() {
               <p className='text-xs text-zinc-500'>
                 Manage your personal details
               </p>
+            </div>
+          </div>
+
+          <div className='mb-6 flex items-center gap-5'>
+            <div className='flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#A4FF00]/40 bg-[#1c1c1c]'>
+              {avatarPreview || avatarUrl ? (
+                <img
+                  src={avatarPreview || avatarUrl}
+                  alt='Profile picture'
+                  className='h-full w-full object-cover'
+                />
+              ) : (
+                <User
+                  size={32}
+                  className='text-zinc-500'
+                />
+              )}
+            </div>
+
+            <div>
+              <p className='text-sm font-semibold text-white'>
+                Profile Picture
+              </p>
+              <p className='mt-1 text-xs text-zinc-500'>
+                JPG or PNG, maximum 5 MB
+              </p>
+
+              <button
+                type='button'
+                onClick={() => fileInputRef.current?.click()}
+                className='mt-3 flex items-center gap-2 rounded-lg border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-[#A4FF00]/20'
+              >
+                <Camera size={15} />
+                Choose Image
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type='file'
+                accept='image/jpeg,image/jpg,image/png'
+                className='hidden'
+                onChange={(e) => handleAvatarSelect(e.target.files?.[0])}
+              />
+              {avatarFile && (
+                <button
+                  type='button'
+                  onClick={uploadAvatar}
+                  disabled={uploadingAvatar}
+                  className='mt-3 flex items-center gap-2 rounded-lg bg-[#A4FF00] px-4 py-2 text-xs font-bold text-black transition hover:bg-[#b6ff40] disabled:cursor-not-allowed disabled:opacity-50'
+                >
+                  {uploadingAvatar ? (
+                    <>
+                      <Loader2
+                        size={15}
+                        className='animate-spin'
+                      />
+                      Uploading...
+                    </>
+                  ) : (
+                    "Upload Picture"
+                  )}
+                </button>
+              )}
+              {avatarUrl && !avatarFile && (
+                <button
+                  type='button'
+                  onClick={removeAvatar}
+                  disabled={uploadingAvatar}
+                  className='mt-3 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50'
+                >
+                  <X size={15} />
+                  Remove Picture
+                </button>
+              )}
             </div>
           </div>
 

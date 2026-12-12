@@ -43,7 +43,11 @@ export default async function DashboardPage() {
     goalsResult,
     recentResult,
   ] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", user.id).single(),
+    supabase
+      .from("profiles")
+      .select("full_name, avatar_url")
+      .eq("id", user.id)
+      .single(),
 
     supabase
       .from("workouts")
@@ -112,6 +116,17 @@ export default async function DashboardPage() {
 
   const firstName =
     profileResult.data?.full_name?.trim().split(/\s+/)[0] || "Athlete";
+  const avatarPath = profileResult.data?.avatar_url;
+
+  let avatarUrl: string | null = null;
+
+  if (avatarPath) {
+    const { data: avatarData } = await supabase.storage
+      .from("avatars")
+      .createSignedUrl(avatarPath, 60 * 60);
+
+    avatarUrl = avatarData?.signedUrl ?? null;
+  }
 
   const totalSeconds = (trainingResult.data ?? []).reduce(
     (total, workout) => total + (workout.duration_seconds ?? 0),
@@ -171,19 +186,42 @@ export default async function DashboardPage() {
         </div>
 
         {/* Welcome */}
-        <section className='mb-8'>
-          <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase'>
-            <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
-            YOUR FITNESS JOURNEY
-          </p>
+        <section className='mb-8 flex items-center justify-between gap-5'>
+          <div className='min-w-0'>
+            <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase'>
+              <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
+              YOUR FITNESS JOURNEY
+            </p>
 
-          <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl lg:text-5xl'>
-            Welcome back, {firstName}.
-          </h1>
+            <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl lg:text-5xl'>
+              Welcome back, {firstName}.
+            </h1>
 
-          <p className='mt-3 text-zinc-400'>
-            Every workout brings you closer to your goals.
-          </p>
+            <p className='mt-3 text-zinc-400'>
+              Every workout brings you closer to your goals.
+            </p>
+          </div>
+
+          <Link
+            href='/profile'
+            aria-label='View your profile'
+            className='shrink-0 rounded-full p-1 transition hover:scale-105'
+          >
+            <div className='flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-[#A4FF00]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.18)] sm:h-20 sm:w-20'>
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt='Your profile picture'
+                  className='h-full w-full object-cover'
+                />
+              ) : (
+                <Activity
+                  size={30}
+                  className='text-[#A4FF00]'
+                />
+              )}
+            </div>
+          </Link>
         </section>
 
         {/* Featured workout */}
