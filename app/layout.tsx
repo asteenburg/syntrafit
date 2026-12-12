@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+
 import { Geist, Geist_Mono } from "next/font/google";
+import ServiceWorkerRegistration from "@/components/layout/pwa/ServiceWorkerRegistration";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,6 +20,12 @@ export const metadata: Metadata = {
   description:
     "Intelligent workout planning, personalized fitness and performance tracking. Unlock your potential with SyntraFit.",
   applicationName: "SyntraFit",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    title: "SyntraFit",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,7 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang='en'
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className='min-h-full flex flex-col'>{children}</body>
+      <body className='min-h-full flex flex-col'>
+        <ServiceWorkerRegistration />
+        {children}
+      </body>
     </html>
   );
 }

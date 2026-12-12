@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import NotificationSettings from "@/components/layout/pwa/NotificationSettings";
 import { createClient } from "@/lib/supabase/client";
 import {
   User,
@@ -690,7 +691,9 @@ export default function ProfilePage() {
           </p>
         </section>
       </div>
-
+      <div className='mt-6'>
+        <NotificationSettings userId={userId} />
+      </div>
       {/* SAVE BUTTON */}
 
       <div className='mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between'>

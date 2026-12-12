@@ -73,6 +73,7 @@ const EQUIPMENT_MAP: Record<string, string> = {
   cable: "cable",
   "gym machines": "machine",
   machine: "machine",
+  smith_machine: "smith_machine",
   "resistance bands": "resistance_band",
   "pull-up bar": "pull_up_bar",
   bench: "bench",
@@ -109,6 +110,7 @@ const FOCUS_GROUPS: Record<TrainingFocus, string[]> = {
   lower_body: ["quadriceps", "hamstrings", "glutes", "calves"],
   push: ["chest", "shoulders", "triceps"],
   pull: ["back", "biceps", "forearms"],
+
   core: ["core"],
   cardio: ["cardio"],
   conditioning: ["full_body"],
@@ -140,12 +142,12 @@ const ADDITIONAL_EQUIPMENT: Record<string, string[]> = {
   "Chin-Up": ["pull_up_bar"],
   "Hanging Leg Raise": ["pull_up_bar"],
   "Tricep Dip": ["dip_station"],
-  "Barbell Bench Press": ["bench", "squat_rack"],
+  "Barbell Bench Press": ["bench"],
   "Dumbbell Bench Press": ["bench"],
   "Dumbbell Chest Fly": ["bench"],
-  "Incline Barbell Bench Press": ["bench", "squat_rack"],
+  "Incline Barbell Bench Press": ["bench"],
   "Incline Dumbbell Press": ["bench"],
-  "Close Grip Bench Press": ["bench", "squat_rack"],
+  "Close Grip Bench Press": ["bench"],
   "Skull Crusher": ["bench"],
   "Barbell Hip Thrust": ["bench"],
   "Bulgarian Split Squat": ["bench"],
@@ -195,19 +197,24 @@ const UNILATERAL_EXERCISES = new Set([
 ]);
 
 function normalizeEquipment(equipment: string[]): Set<string> {
-  return new Set(
-    equipment.map((item) => {
-      const key = item.trim().toLowerCase();
-      return EQUIPMENT_MAP[key] ?? key;
-    }),
-  );
+  const available = new Set<string>();
+
+  equipment.forEach((item) => {
+    const key = item.trim().toLowerCase();
+    const normalized = EQUIPMENT_MAP[key] ?? key;
+
+    available.add(normalized);
+
+    if (key === "gym machines") {
+      available.add("smith_machine");
+    }
+  });
+
+  return available;
 }
 
 function equipmentMatches(exercise: Exercise, available: Set<string>): boolean {
-  if (
-    exercise.equipment !== "bodyweight" &&
-    !available.has(exercise.equipment)
-  ) {
+  if (!available.has(exercise.equipment)) {
     return false;
   }
 
@@ -374,11 +381,11 @@ function scoreExercise(
   score -= primaryCount * 25;
 
   if (COMPOUND_EXERCISES.has(exercise.name)) {
-    score += 20;
+    score += 8;
   }
 
   if (options.recentExerciseIds?.includes(exercise.id)) {
-    score -= 30;
+    score -= 50;
   }
 
   const targetedMuscles = new Set(
@@ -471,7 +478,16 @@ export function generateWorkout(
 
     let added = false;
 
-    for (const candidate of ranked) {
+    const topCandidates = ranked.slice(0, 5);
+    const randomIndex = Math.floor(Math.random() * topCandidates.length);
+
+    const selectionOrder = [
+      topCandidates[randomIndex],
+      ...topCandidates.filter((_, index) => index !== randomIndex),
+      ...ranked.slice(5),
+    ];
+
+    for (const candidate of selectionOrder) {
       const prescription = getPrescription(candidate.exercise, options);
 
       // Cardio has no equipment transition
