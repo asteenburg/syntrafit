@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -24,7 +24,7 @@ function getLocalDateTime(timezone: string) {
   }).formatToParts(new Date());
 
   const values = Object.fromEntries(
-    parts.map((part) => [part.type, part.value])
+    parts.map((part) => [part.type, part.value]),
   );
 
   return {
@@ -36,7 +36,10 @@ function getLocalDateTime(timezone: string) {
 export async function POST(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
 
-  if (!cronSecret || request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
+  if (
+    !cronSecret ||
+    request.headers.get("authorization") !== `Bearer ${cronSecret}`
+  ) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -47,7 +50,7 @@ export async function POST(request: Request) {
   if (!publicKey || !privateKey || !subject) {
     return NextResponse.json(
       { error: "Push notification configuration is missing." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
@@ -72,9 +75,7 @@ export async function POST(request: Request) {
       let local;
 
       try {
-        local = getLocalDateTime(
-          preference.timezone || "America/Toronto"
-        );
+        local = getLocalDateTime(preference.timezone || "America/Toronto");
       } catch {
         continue;
       }
@@ -86,11 +87,10 @@ export async function POST(request: Request) {
         continue;
       }
 
-      const { data: subscriptions, error: subscriptionError } =
-        await supabase
-          .from("push_subscriptions")
-          .select("endpoint, p256dh, auth")
-          .eq("user_id", preference.user_id);
+      const { data: subscriptions, error: subscriptionError } = await supabase
+        .from("push_subscriptions")
+        .select("endpoint, p256dh, auth")
+        .eq("user_id", preference.user_id);
 
       if (subscriptionError) {
         failed++;
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
         .update({ last_reminder_sent_on: local.date })
         .eq("user_id", preference.user_id)
         .or(
-          `last_reminder_sent_on.is.null,last_reminder_sent_on.lt.${local.date}`
+          `last_reminder_sent_on.is.null,last_reminder_sent_on.lt.${local.date}`,
         )
         .select("user_id")
         .maybeSingle();
@@ -131,7 +131,7 @@ export async function POST(request: Request) {
               title: "Time to train!",
               body: "Your SyntraFit workout reminder is here. Let's make progress today.",
               url: "/workouts",
-            })
+            }),
           );
 
           sent++;
@@ -168,7 +168,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       { error: "Workout reminder delivery failed." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
