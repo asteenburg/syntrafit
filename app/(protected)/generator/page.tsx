@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   generateWorkout,
+  replaceWorkoutExercise,
   type Exercise,
   type FitnessGoal,
   type ExperienceLevel,
@@ -270,6 +271,32 @@ export default function GeneratorPage() {
 
     setSavedWorkoutId(null);
     setWorkout(result);
+  }
+
+  function handleSwapExercise(index: number) {
+    if (!workout || saving) return;
+
+    setError("");
+
+    const updatedWorkout = replaceWorkoutExercise(workout, index, exercises, {
+      goal,
+      experience,
+      duration,
+      focus,
+      equipment,
+      muscleGroups,
+      recentExerciseIds,
+    });
+
+    if (!updatedWorkout) {
+      setError(
+        "No suitable alternative exercise is available for this slot with your current settings.",
+      );
+      return;
+    }
+
+    setWorkout(updatedWorkout);
+    setSavedWorkoutId(null);
   }
 
   async function handleSaveWorkout(startNow: boolean) {
@@ -823,6 +850,16 @@ export default function GeneratorPage() {
                               {" · "}
                               {formatMuscleGroup(item.exercise.equipment)}
                             </p>
+
+                            <button
+                              type='button'
+                              disabled={saving}
+                              onClick={() => handleSwapExercise(index)}
+                              className='mt-3 inline-flex items-center gap-2 rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/[0.06] px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:border-[#A4FF00]/60 hover:bg-[#A4FF00]/15 disabled:cursor-not-allowed disabled:opacity-50'
+                            >
+                              <RefreshCw size={13} />
+                              Swap Exercise
+                            </button>
                           </div>
                         </div>
 

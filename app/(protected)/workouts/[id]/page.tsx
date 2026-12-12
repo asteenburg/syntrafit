@@ -521,6 +521,151 @@ export default function WorkoutTrackerPage() {
       setSavingSetId(null);
     }
   }
+
+  async function handleAddSet(item: WorkoutExercise) {
+    if (
+      savingSetId ||
+      cancellingWorkout ||
+      finishingWorkout ||
+      workout?.status !== "in_progress"
+    ) {
+      return;
+    }
+
+    setActionError("");
+    setSavingSetId(`new-${item.id}`);
+
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError) throw authError;
+      if (!user) throw new Error("User not authenticated.");
+
+      const nextSetNumber =
+        Math.max(0, ...item.workout_sets.map((set) => set.set_number)) + 1;
+
+      const { data, error: insertError } = await supabase
+        .from("workout_sets")
+        .insert({
+          user_id: user.id,
+          workout_exercise_id: item.id,
+          set_number: nextSetNumber,
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+      if (!data) throw new Error("Unable to create the new set.");
+
+      const newSet = data as WorkoutSet;
+
+      setExercises((previous) =>
+        previous.map((exercise) =>
+          exercise.id === item.id
+            ? {
+                ...exercise,
+                target_sets: exercise.workout_sets.length + 1,
+                workout_sets: [...exercise.workout_sets, newSet],
+              }
+            : exercise,
+        ),
+      );
+
+      setSetInputs((previous) => ({
+        ...previous,
+        [newSet.id]: {
+          weight: "",
+          reps: String(item.target_reps ?? ""),
+          duration: String(item.target_duration_seconds ?? ""),
+          distance:
+            item.target_distance_meters !== null
+              ? String(
+                  Number(
+                    (
+                      item.target_distance_meters /
+                      (measurementSystem === "imperial" ? 1609.344 : 1000)
+                    ).toFixed(3),
+                  ),
+                )
+              : "",
+        },
+      }));
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to add set.";
+
+      setActionError(message);
+    } finally {
+      setSavingSetId(null);
+    }
+  }
+
+  async function handleRemoveSet(item: WorkoutExercise) {
+    if (
+      savingSetId ||
+      cancellingWorkout ||
+      finishingWorkout ||
+      workout?.status !== "in_progress"
+    ) {
+      return;
+    }
+
+    const pendingSets = item.workout_sets
+      .filter((set) => !set.is_completed)
+      .sort((a, b) => b.set_number - a.set_number);
+
+    const setToRemove = pendingSets[0];
+
+    if (!setToRemove) {
+      setActionError("There are no incomplete sets to remove.");
+      return;
+    }
+
+    setActionError("");
+    setSavingSetId(setToRemove.id);
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("workout_sets")
+        .delete()
+        .eq("id", setToRemove.id)
+        .eq("workout_exercise_id", item.id)
+        .eq("is_completed", false);
+
+      if (deleteError) throw deleteError;
+
+      const remainingSets = item.workout_sets.filter(
+        (set) => set.id !== setToRemove.id,
+      );
+
+      setExercises((previous) =>
+        previous.map((exercise) =>
+          exercise.id === item.id
+            ? {
+                ...exercise,
+                target_sets: remainingSets.length,
+                workout_sets: remainingSets,
+              }
+            : exercise,
+        ),
+      );
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to remove set.";
+
+      setActionError(message);
+    } finally {
+      setSavingSetId(null);
+    }
+  }
+
   function toggleRestTimerPause() {
     setIsRestTimerPaused((previous) => !previous);
   }
@@ -1022,7 +1167,7 @@ export default function WorkoutTrackerPage() {
             <div className='mt-5 grid grid-cols-3 gap-2'>
               <div className='rounded-xl bg-[#1c1c1c] p-3 text-center'>
                 <p className='font-bold text-[#A4FF00]'>
-                  {item.target_sets ?? "—"}
+                  {item.workout_sets.length}
                 </p>
 
                 <p className='text-xs text-zinc-500'>Target sets</p>
@@ -1057,7 +1202,42 @@ export default function WorkoutTrackerPage() {
 
             {/* SAVED SETS */}
 
-            {/* SAVED SETS */}
+            <div className='mt-5 flex items-center justify-between gap-3'>
+              <p className='text-xs font-semibold uppercase tracking-wider text-zinc-500'>
+                Saved Sets ({item.workout_sets.length})
+              </p>
+
+              {workout.status === "in_progress" && (
+                <div className='flex items-center gap-2'>
+                  <button
+                    type='button'
+                    disabled={
+                      savingSetId !== null ||
+                      cancellingWorkout ||
+                      finishingWorkout ||
+                      !item.workout_sets.some((set) => !set.is_completed)
+                    }
+                    onClick={() => handleRemoveSet(item)}
+                    className='rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:border-red-500/40 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40'
+                  >
+                    Remove Set
+                  </button>
+
+                  <button
+                    type='button'
+                    disabled={
+                      savingSetId !== null ||
+                      cancellingWorkout ||
+                      finishingWorkout
+                    }
+                    onClick={() => handleAddSet(item)}
+                    className='rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:cursor-not-allowed disabled:opacity-40'
+                  >
+                    Add Set
+                  </button>
+                </div>
+              )}
+            </div>
 
             <div className='mt-5 space-y-3'>
               {item.workout_sets.map((set) => {

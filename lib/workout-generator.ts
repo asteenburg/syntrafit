@@ -590,3 +590,141 @@ export function generateWorkout(
     warnings,
   };
 }
+
+export function replaceWorkoutExercise(
+  workout: GeneratedWorkout,
+  exerciseIndex: number,
+  exercises: Exercise[],
+  options: GeneratorOptions,
+): GeneratedWorkout | null {
+  if (exerciseIndex < 0 || exerciseIndex >= workout.exercises.length) {
+    return null;
+  }
+
+  const available = normalizeEquipment(options.equipment);
+
+  const selected = workout.exercises.filter(
+    (_, index) => index !== exerciseIndex,
+  );
+
+  const usedIds = new Set(selected.map((item) => item.exercise.id));
+
+  const currentExerciseId = workout.exercises[exerciseIndex].exercise.id;
+
+  const candidates = exercises.filter(
+    (exercise) =>
+      exercise.id !== currentExerciseId &&
+      !usedIds.has(exercise.id) &&
+      equipmentMatches(exercise, available) &&
+      difficultyMatches(exercise, options.experience) &&
+      focusMatches(exercise, options),
+  );
+
+  if (candidates.length === 0) return null;
+
+  const ranked = candidates
+    .map((exercise) => ({
+      exercise,
+      score: scoreExercise(exercise, selected, options),
+    }))
+    .sort((a, b) => b.score - a.score);
+
+  const budget = Math.max(0, options.duration * 60 - 300);
+
+  const usedSeconds = selected.reduce(
+    (total, item) => total + item.estimatedSeconds,
+    0,
+  );
+
+  const remainingSeconds = budget - usedSeconds;
+
+  for (const candidate of ranked) {
+    const prescription = getPrescription(candidate.exercise, options);
+
+    if (options.focus === "cardio") {
+      prescription.estimatedSeconds = prescription.durationSeconds ?? 0;
+    }
+
+    while (
+      prescription.sets > 1 &&
+      usedSeconds + prescription.estimatedSeconds > budget
+    ) {
+      const workSeconds =
+        (prescription.durationSeconds ?? (prescription.reps ?? 0) * 4) *
+        (UNILATERAL_EXERCISES.has(prescription.exercise.name) ? 2 : 1);
+
+      prescription.sets -= 1;
+
+      prescription.estimatedSeconds =
+        prescription.sets * workSeconds +
+        Math.max(0, prescription.sets - 1) * prescription.restSeconds +
+        45;
+    }
+
+    if (prescription.estimatedSeconds > remainingSeconds) {
+      continue;
+    }
+
+    const updatedExercises = workout.exercises.map((item, index) =>
+      index === exerciseIndex ? prescription : item,
+    );
+
+    const muscleGroups = [
+      ...new Set(
+        updatedExercises.flatMap((item) => [
+          item.exercise.muscle_group,
+          ...(item.exercise.secondary_muscles ?? []),
+        ]),
+      ),
+    ];
+
+    const totalSeconds = updatedExercises.reduce(
+      (total, item) => total + item.estimatedSeconds,
+      300,
+    );
+
+    const warnings = workout.warnings.filter(
+      (warning) =>
+        !warning.startsWith("Unable to target:") &&
+        warning !==
+          "Equipment or exercise availability limits balanced full-body training.",
+    );
+
+    if (options.focus === "full_body") {
+      const hasUpper = updatedExercises.some((item) =>
+        FOCUS_GROUPS.upper_body.includes(item.exercise.muscle_group),
+      );
+
+      const hasLower = updatedExercises.some((item) =>
+        FOCUS_GROUPS.lower_body.includes(item.exercise.muscle_group),
+      );
+
+      if (!hasUpper || !hasLower) {
+        warnings.push(
+          "Equipment or exercise availability limits balanced full-body training.",
+        );
+      }
+    }
+
+    if (options.focus === "custom") {
+      const missing = (options.muscleGroups ?? [])
+        .map((group) => group.toLowerCase())
+        .filter((group) => !muscleGroups.includes(group));
+
+      if (missing.length > 0) {
+        warnings.push(`Unable to target: ${missing.join(", ")}.`);
+      }
+    }
+
+    return {
+      ...workout,
+      exercises: updatedExercises,
+      estimatedMinutes: Math.ceil(totalSeconds / 60),
+      totalSets: updatedExercises.reduce((total, item) => total + item.sets, 0),
+      muscleGroups,
+      warnings,
+    };
+  }
+
+  return null;
+}
