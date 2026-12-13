@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { toBlob, toPng } from "html-to-image";
 
 import {
   Dumbbell,
@@ -10,6 +11,7 @@ import {
   Flame,
   Loader2,
   AlertCircle,
+  Share2,
 } from "lucide-react";
 
 import {
@@ -183,6 +185,80 @@ export default function ProgressPage() {
   const [measurementSystem, setMeasurementSystem] = useState<
     "metric" | "imperial"
   >("imperial");
+
+  const [showShareCard, setShowShareCard] = useState(false);
+  const [shareError, setShareError] = useState("");
+  const shareCardRef = useRef<HTMLDivElement>(null);
+
+  const [shareOptions, setShareOptions] = useState({
+    workouts: true,
+    personalRecords: true,
+    trainingTime: true,
+    streak: true,
+  });
+
+  // DOWNLOAD SHARE CARD
+  async function downloadShareCard() {
+    if (!shareCardRef.current) return;
+
+    try {
+      const dataUrl = await toPng(shareCardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+      });
+
+      const link = document.createElement("a");
+      link.download = "syntrafit-progress.png";
+      link.href = dataUrl;
+      link.click();
+    } catch (error) {
+      console.error("Unable to download share card:", error);
+      setShareError("Unable to create your progress image. Please try again.");
+    }
+  }
+
+  // SHARE PROGRESS CARD
+  async function shareProgressCard() {
+    if (!shareCardRef.current) return;
+
+    try {
+      const blob = await toBlob(shareCardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+      });
+
+      if (!blob) {
+        throw new Error("Unable to generate image.");
+      }
+
+      const file = new File([blob], "syntrafit-progress.png", {
+        type: "image/png",
+      });
+
+      if (
+        navigator.share &&
+        navigator.canShare &&
+        navigator.canShare({ files: [file] })
+      ) {
+        await navigator.share({
+          title: "My SyntraFit Progress",
+          text: "Check out my training progress!",
+          files: [file],
+        });
+      } else {
+        await downloadShareCard();
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        return;
+      }
+
+      console.error("Unable to share progress card:", error);
+      setShareError(
+        "Unable to share your progress. Please try downloading instead.",
+      );
+    }
+  }
 
   // LOAD PROGRESS SUMMARY AND EXERCISE HISTORY
 
@@ -1083,6 +1159,156 @@ export default function ProgressPage() {
           </p>
         </div>
       </div>
+
+      {/* SHARE MY PROGRESS */}
+      <section className='mb-8 rounded-2xl border border-[#A4FF00]/20 bg-gradient-to-b from-[#151914] to-[#0D0F0C] p-5 sm:p-6'>
+        <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+          <div>
+            <div className='flex items-center gap-3'>
+              <Share2
+                size={22}
+                className='text-[#A4FF00]'
+              />
+              <h2 className='text-xl font-bold'>Share Progress</h2>
+            </div>
+            <p className='mt-2 text-sm text-zinc-400'>
+              Celebrate training achievements and share your progress.
+            </p>
+          </div>
+
+          <button
+            type='button'
+            onClick={() => setShowShareCard(!showShareCard)}
+            className='inline-flex items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#b8ff33]'
+          >
+            <Share2 size={17} />
+            {showShareCard ? "Close Share Options" : "Create Share Card"}
+          </button>
+        </div>
+
+        {showShareCard && (
+          <div className='mt-6 border-t border-white/10 pt-6'>
+            <h3 className='mb-3 text-sm font-semibold text-white'>
+              Choose what to share
+            </h3>
+
+            <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
+              {(
+                [
+                  ["workouts", "Completed Workouts"],
+                  ["personalRecords", "Personal Records"],
+                  ["trainingTime", "Training Time"],
+                  ["streak", "Weekly Streak"],
+                ] as const
+              ).map(([key, label]) => (
+                <label
+                  key={key}
+                  className='flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#080808] p-3 text-sm text-zinc-300'
+                >
+                  <input
+                    type='checkbox'
+                    checked={shareOptions[key]}
+                    onChange={(event) =>
+                      setShareOptions((previous) => ({
+                        ...previous,
+                        [key]: event.target.checked,
+                      }))
+                    }
+                    className='h-4 w-4 accent-[#A4FF00]'
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+
+            <div
+              ref={shareCardRef}
+              className='mt-6 rounded-2xl border border-[#A4FF00]/20 bg-[#080808] p-6'
+            >
+              <p className='text-xs font-bold uppercase tracking-[0.25em] text-[#A4FF00]'>
+                SYNTRAFIT
+              </p>
+              <h3 className='mt-3 text-2xl font-extrabold text-white'>
+                My Training Progress
+              </h3>
+              <p className='mt-1 text-sm text-zinc-400'>
+                Every workout counts.
+              </p>
+
+              <div className='mt-6 grid grid-cols-2 gap-4'>
+                {shareOptions.workouts && (
+                  <div>
+                    <p className='text-3xl font-extrabold text-[#A4FF00]'>
+                      {summary.completedWorkouts}
+                    </p>
+                    <p className='mt-1 text-xs text-zinc-400'>
+                      Completed Workouts
+                    </p>
+                  </div>
+                )}
+
+                {shareOptions.personalRecords && (
+                  <div>
+                    <p className='text-3xl font-extrabold text-[#FACC15]'>
+                      {summary.personalRecords}
+                    </p>
+                    <p className='mt-1 text-xs text-zinc-400'>
+                      Personal Records
+                    </p>
+                  </div>
+                )}
+
+                {shareOptions.trainingTime && (
+                  <div>
+                    <p className='text-3xl font-extrabold text-[#A4FF00]'>
+                      {formatTrainingTime(summary.totalTrainingSeconds)}
+                    </p>
+                    <p className='mt-1 text-xs text-zinc-400'>Training Time</p>
+                  </div>
+                )}
+
+                {shareOptions.streak && (
+                  <div>
+                    <p className='text-3xl font-extrabold text-[#A4FF00]'>
+                      {summary.currentStreak}
+                    </p>
+                    <p className='mt-1 text-xs text-zinc-400'>Week Streak</p>
+                  </div>
+                )}
+              </div>
+
+              <div className='mt-6 border-t border-white/10 pt-4'>
+                <p className='text-xs font-medium text-zinc-500'>
+                  BUILT WITH SYNTRAFIT
+                </p>
+              </div>
+            </div>
+
+            {shareError && (
+              <p className='mt-3 text-sm text-red-400'>{shareError}</p>
+            )}
+
+            <div className='mt-4 flex flex-col gap-3 sm:flex-row'>
+              <button
+                type='button'
+                onClick={downloadShareCard}
+                className='flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10'
+              >
+                Download PNG
+              </button>
+
+              <button
+                type='button'
+                onClick={shareProgressCard}
+                className='flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#b8ff33]'
+              >
+                <Share2 size={17} />
+                Share Progress
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* EXERCISE PERFORMANCE */}
 
