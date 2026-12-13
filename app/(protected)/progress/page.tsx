@@ -1182,7 +1182,7 @@ export default function ProgressPage() {
             className='inline-flex items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#b8ff33]'
           >
             <Share2 size={17} />
-            {showShareCard ? "Close Share Options" : "Create Share Card"}
+            {showShareCard ? "Close Share Options" : "Share Options"}
           </button>
         </div>
 
@@ -1223,25 +1223,29 @@ export default function ProgressPage() {
 
             <div
               ref={shareCardRef}
-              className='mt-6 rounded-2xl border border-[#A4FF00]/20 bg-[#080808] p-6'
+              className='relative mx-auto mt-6 flex aspect-[9/16] w-full max-w-[540px] flex-col justify-between overflow-hidden rounded-2xl border border-[#A4FF00]/30 bg-gradient-to-br from-[#1B2415] via-[#080808] to-[#080808] p-8 sm:p-10 shadow-[0_0_50px_rgba(164,255,0,0.08)]'
             >
-              <p className='text-xs font-bold uppercase tracking-[0.25em] text-[#A4FF00]'>
-                SYNTRAFIT
-              </p>
-              <h3 className='mt-3 text-2xl font-extrabold text-white'>
-                My Training Progress
+              <div className='flex items-center justify-between'>
+                <p className='text-sm font-black uppercase tracking-[0.3em] text-[#A4FF00]'>
+                  SYNTRAFIT
+                </p>
+                <div className='h-1.5 w-12 rounded-full bg-[#A4FF00]' />
+              </div>
+              <h3 className='mt-4 text-4xl font-black leading-tight tracking-tight text-white'>
+                MY TRAINING
+                <span className='block text-[#A4FF00]'>PROGRESS</span>
               </h3>
               <p className='mt-1 text-sm text-zinc-400'>
                 Every workout counts.
               </p>
 
-              <div className='mt-6 grid grid-cols-2 gap-4'>
+              <div className='my-auto grid grid-cols-2 gap-x-5 gap-y-10 py-10'>
                 {shareOptions.workouts && (
                   <div>
-                    <p className='text-3xl font-extrabold text-[#A4FF00]'>
+                    <p className='text-5xl font-black tracking-tight text-[#A4FF00]'>
                       {summary.completedWorkouts}
                     </p>
-                    <p className='mt-1 text-xs text-zinc-400'>
+                    <p className='mt-2 text-sm font-semibold uppercase tracking-wider text-zinc-400'>
                       Completed Workouts
                     </p>
                   </div>
@@ -1249,10 +1253,10 @@ export default function ProgressPage() {
 
                 {shareOptions.personalRecords && (
                   <div>
-                    <p className='text-3xl font-extrabold text-[#FACC15]'>
+                    <p className='text-5xl font-black tracking-tight text-[#FACC15]'>
                       {summary.personalRecords}
                     </p>
-                    <p className='mt-1 text-xs text-zinc-400'>
+                    <p className='mt-2 text-sm font-semibold uppercase tracking-wider text-zinc-400'>
                       Personal Records
                     </p>
                   </div>
@@ -1260,25 +1264,32 @@ export default function ProgressPage() {
 
                 {shareOptions.trainingTime && (
                   <div>
-                    <p className='text-3xl font-extrabold text-[#A4FF00]'>
+                    <p className='text-5xl font-black tracking-tight text-[#A4FF00]'>
                       {formatTrainingTime(summary.totalTrainingSeconds)}
                     </p>
-                    <p className='mt-1 text-xs text-zinc-400'>Training Time</p>
+                    <p className='mt-2 text-sm font-semibold uppercase tracking-wider text-zinc-400'>
+                      Training Time
+                    </p>
                   </div>
                 )}
 
                 {shareOptions.streak && (
                   <div>
-                    <p className='text-3xl font-extrabold text-[#A4FF00]'>
+                    <p className='text-5xl font-black tracking-tight text-[#A4FF00]'>
                       {summary.currentStreak}
                     </p>
-                    <p className='mt-1 text-xs text-zinc-400'>Week Streak</p>
+                    <p className='mt-2 text-sm font-semibold uppercase tracking-wider text-zinc-400'>
+                      Week Streak
+                    </p>
                   </div>
                 )}
               </div>
 
-              <div className='mt-6 border-t border-white/10 pt-4'>
-                <p className='text-xs font-medium text-zinc-500'>
+              <div className='border-t border-white/10 pt-6'>
+                <p className='text-lg font-bold text-white'>
+                  STRONGER EVERY SESSION.
+                </p>
+                <p className='mt-2 text-xs font-medium uppercase tracking-[0.2em] text-[#A4FF00]'>
                   BUILT WITH SYNTRAFIT
                 </p>
               </div>
@@ -2421,7 +2432,7 @@ export default function ProgressPage() {
                         {getExerciseName(record.exercise_id)}
                       </h3>
 
-                      <p className='mt-1 text-xs text-zinc-400'>
+                      <p className='mt-2 text-sm font-semibold uppercase tracking-wider text-zinc-400'>
                         {recordLabels[record.record_type]}
                       </p>
                     </div>
