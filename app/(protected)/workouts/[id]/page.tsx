@@ -3,14 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import {
-  Dumbbell,
-  Clock,
-  Layers,
-  Loader2,
-  AlertCircle,
-  Trophy,
-} from "lucide-react";
+import { Dumbbell, Clock, Layers, Loader2, AlertCircle } from "lucide-react";
 
 const supabase = createClient();
 
@@ -84,7 +77,6 @@ export default function WorkoutTrackerPage() {
 
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [exercises, setExercises] = useState<WorkoutExercise[]>([]);
-  const [personalRecords, setPersonalRecords] = useState<PersonalRecord[]>([]);
   const [measurementSystem, setMeasurementSystem] = useState("imperial");
 
   const [loading, setLoading] = useState(true);
@@ -195,23 +187,6 @@ export default function WorkoutTrackerPage() {
 
         setWorkout(workoutResult.data);
         // Retrieve historical personal records for this workout.
-        const recordsFunction =
-          workoutResult.data.status === "in_progress"
-            ? "get_provisional_personal_records"
-            : "get_historical_personal_records";
-
-        const { data: historicalRecords, error: recordsError } =
-          await supabase.rpc(recordsFunction, {
-            p_workout_id: workoutId,
-          });
-
-        if (recordsError) {
-          console.error("Unable to load personal records:", recordsError);
-          setPersonalRecords([]);
-        } else {
-          setPersonalRecords(historicalRecords ?? []);
-          console.log("Historical personal records:", historicalRecords);
-        }
 
         setExercises(
           loadedExercises.map((item) => ({
@@ -497,19 +472,6 @@ export default function WorkoutTrackerPage() {
         ),
       );
       // Refresh provisional personal records after completing a set.
-      const { data: provisionalRecords, error: recordsError } =
-        await supabase.rpc("get_provisional_personal_records", {
-          p_workout_id: workoutId,
-        });
-
-      if (recordsError) {
-        console.error(
-          "Unable to refresh provisional personal records:",
-          recordsError,
-        );
-      } else {
-        setPersonalRecords(provisionalRecords ?? []);
-      }
     } catch (err) {
       const message =
         err && typeof err === "object" && "message" in err
@@ -814,7 +776,6 @@ export default function WorkoutTrackerPage() {
 
       setWorkout(data);
       skipRestTimer();
-      setPersonalRecords([]);
     } catch (err) {
       const message =
         err && typeof err === "object" && "message" in err
@@ -890,7 +851,51 @@ export default function WorkoutTrackerPage() {
       if (recordsError) {
         console.error("Unable to refresh personal records:", recordsError);
       } else {
-        setPersonalRecords(confirmedRecords ?? []);
+        for (const record of (confirmedRecords ?? []) as PersonalRecord[]) {
+          const matchingExercise = exercises.find(
+            (item) => item.exercises.id === record.exercise_id,
+          );
+
+          if (!matchingExercise) continue;
+
+          const previousBestMessage =
+            record.previous_best === null
+              ? "First recorded achievement!"
+              : `Previous best: ${formatRecordValue(
+                  record.previous_best,
+                  record.unit,
+                )}`;
+
+          const { error: notificationError } = await supabase
+            .from("user_notifications")
+            .insert({
+              user_id: record.user_id,
+              type: "personal_record",
+              title: "New Personal Record!",
+              message: `${matchingExercise.exercises.name}: ${formatLabel(
+                record.record_type,
+              )} — ${formatRecordValue(record.record_value, record.unit)}. ${previousBestMessage}`,
+              data: {
+                workout_id: record.workout_id,
+                workout_set_id: record.workout_set_id,
+                exercise_id: record.exercise_id,
+                record_type: record.record_type,
+                record_value: record.record_value,
+                unit: record.unit,
+                previous_best: record.previous_best,
+                is_first_record: record.is_first_record,
+                improvement_percentage: record.improvement_percentage,
+                achieved_at: record.achieved_at,
+              },
+            });
+
+          if (notificationError && notificationError.code !== "23505") {
+            console.error(
+              "Unable to create PR notification:",
+              notificationError,
+            );
+          }
+        }
       }
     } catch (err) {
       const message =
@@ -1242,12 +1247,6 @@ export default function WorkoutTrackerPage() {
             <div className='mt-5 space-y-3'>
               {item.workout_sets.map((set) => {
                 const trackingType = item.exercises.tracking_type;
-                const setPersonalRecords = personalRecords.filter(
-                  (record) => record.workout_set_id === set.id,
-                );
-
-                const hasPersonalRecord = setPersonalRecords.length > 0;
-
                 const inputs = setInputs[set.id] ?? {
                   weight: "",
                   reps: "",
@@ -1281,15 +1280,6 @@ export default function WorkoutTrackerPage() {
                         <span className='text-sm font-semibold'>
                           Set {set.set_number}
                         </span>
-
-                        {hasPersonalRecord && (
-                          <span className='inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/25 bg-[#FACC15]/10 px-2.5 py-1 text-xs font-semibold text-[#FACC15]'>
-                            <Trophy size={13} />
-                            {workout.status === "in_progress"
-                              ? "New PR"
-                              : "PR Achieved"}
-                          </span>
-                        )}
                       </div>
 
                       <span
@@ -1300,86 +1290,6 @@ export default function WorkoutTrackerPage() {
                         {set.is_completed ? "Completed" : "Pending"}
                       </span>
                     </div>
-
-                    {hasPersonalRecord && (
-                      <div className='mb-4 space-y-3'>
-                        {setPersonalRecords.map((record) => (
-                          <div
-                            key={record.record_type}
-                            className='rounded-xl border border-[#FACC15]/20 bg-[#FACC15]/5 p-3'
-                          >
-                            <div className='flex items-center justify-between gap-3'>
-                              <div className='flex items-center gap-2'>
-                                <Trophy
-                                  size={14}
-                                  className='shrink-0 text-[#FACC15]'
-                                />
-
-                                <span className='text-xs font-medium text-[#FACC15]'>
-                                  {
-                                    {
-                                      max_weight: "Maximum Weight",
-                                      max_reps: "Maximum Repetitions",
-                                      max_volume: "Maximum Set Volume",
-                                      estimated_1rm: "Estimated 1RM",
-                                      max_duration: "Longest Duration",
-                                      max_distance: "Longest Distance",
-                                      best_pace: "Best Pace",
-                                    }[record.record_type]
-                                  }
-                                </span>
-                              </div>
-
-                              {record.is_first_record ? (
-                                <span className='text-xs font-semibold text-[#FACC15]'>
-                                  First PR
-                                </span>
-                              ) : record.improvement_percentage !== null ? (
-                                <span className='text-xs font-semibold text-[#A4FF00]'>
-                                  +
-                                  {Number(
-                                    record.improvement_percentage.toFixed(2),
-                                  )}
-                                  %
-                                </span>
-                              ) : null}
-                            </div>
-
-                            <div className='mt-3 flex items-center justify-between gap-3'>
-                              <div>
-                                <p className='text-xs text-zinc-500'>
-                                  Previous best
-                                </p>
-
-                                <p className='mt-1 text-sm font-semibold text-zinc-400'>
-                                  {record.previous_best !== null
-                                    ? formatRecordValue(
-                                        record.previous_best,
-                                        record.unit,
-                                      )
-                                    : "—"}
-                                </p>
-                              </div>
-
-                              <span className='text-zinc-600'>→</span>
-
-                              <div className='text-right'>
-                                <p className='text-xs text-zinc-500'>
-                                  New record
-                                </p>
-
-                                <p className='mt-1 text-sm font-bold text-[#FACC15]'>
-                                  {formatRecordValue(
-                                    record.record_value,
-                                    record.unit,
-                                  )}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
 
                     {/* PERFORMANCE INPUTS */}
 
