@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
+import NotificationBell from "@/components/NotificationBell";
 import {
   Activity,
   Dumbbell,
@@ -42,6 +43,7 @@ export default async function DashboardPage() {
     trainingResult,
     goalsResult,
     recentResult,
+    notificationsResult,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -81,6 +83,13 @@ export default async function DashboardPage() {
       .eq("status", "completed")
       .order("completed_at", { ascending: false })
       .limit(5),
+
+    supabase
+      .from("user_notifications")
+      .select("id, type, title, message, data, read_at, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(20),
   ]);
 
   // Check for database errors.
@@ -91,6 +100,7 @@ export default async function DashboardPage() {
     trainingResult,
     goalsResult,
     recentResult,
+    notificationsResult,
   ];
 
   if (results.some((result) => result.error)) {
@@ -202,26 +212,31 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <Link
-            href='/profile'
-            aria-label='View your profile'
-            className='shrink-0 rounded-full p-1 transition hover:scale-105'
-          >
-            <div className='flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-[#A4FF00]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.18)] sm:h-20 sm:w-20'>
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt='Your profile picture'
-                  className='h-full w-full object-cover'
-                />
-              ) : (
-                <Activity
-                  size={30}
-                  className='text-[#A4FF00]'
-                />
-              )}
-            </div>
-          </Link>
+          <div className='flex shrink-0 items-center gap-3'>
+            <NotificationBell
+              initialNotifications={notificationsResult.data ?? []}
+            />
+            <Link
+              href='/profile'
+              aria-label='View your profile'
+              className='shrink-0 rounded-full p-1 transition hover:scale-105'
+            >
+              <div className='flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-[#A4FF00]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.18)] sm:h-20 sm:w-20'>
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt='Your profile picture'
+                    className='h-full w-full object-cover'
+                  />
+                ) : (
+                  <Activity
+                    size={30}
+                    className='text-[#A4FF00]'
+                  />
+                )}
+              </div>
+            </Link>
+          </div>
         </section>
 
         {/* Featured workout */}
