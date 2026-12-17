@@ -1,22 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import {
-  Activity,
-  Bookmark,
-  CheckCircle2,
-  Dumbbell,
-  Clock,
-  Layers,
-  Loader2,
-  AlertCircle,
-  ArrowRight,
-  Zap,
-  Trophy,
-  Target,
-} from "lucide-react";
+import { Dumbbell, Clock, Layers, Loader2, AlertCircle } from "lucide-react";
 
 const supabase = createClient();
 
@@ -24,35 +11,102 @@ interface Workout {
   id: string;
   name: string;
   status: string;
-  source: string;
-  workout_type: string | null;
   started_at: string | null;
   completed_at: string | null;
   duration_seconds: number | null;
-  created_at: string;
-  workout_exercises: {
-    id: string;
-    workout_sets: {
-      id: string;
-      is_completed: boolean;
-    }[];
-  }[];
 }
 
-const cardClass =
-  "relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 sm:p-6";
+interface WorkoutSet {
+  id: string;
+  set_number: number;
+  reps: number | null;
+  weight_kg: number | null;
+  duration_seconds: number | null;
+  distance_meters: number | null;
+  is_completed: boolean;
+}
 
-export default function WorkoutsPage() {
-  const [workouts, setWorkouts] = useState<Workout[]>([]);
+interface WorkoutExercise {
+  id: string;
+  exercise_order: number;
+  target_sets: number | null;
+  target_reps: number | null;
+  target_duration_seconds: number | null;
+  target_distance_meters: number | null;
+  rest_seconds: number | null;
+  exercises: {
+    id: string;
+    name: string;
+    muscle_group: string;
+    equipment: string;
+    tracking_type: string;
+  };
+  workout_sets: WorkoutSet[];
+}
+
+interface PersonalRecord {
+  user_id: string;
+  exercise_id: string;
+  workout_id: string;
+  workout_exercise_id: string;
+  workout_set_id: string;
+
+  record_type:
+    | "max_weight"
+    | "max_reps"
+    | "max_volume"
+    | "estimated_1rm"
+    | "max_duration"
+    | "max_distance"
+    | "best_pace";
+
+  record_value: number;
+  unit: string;
+  achieved_at: string;
+  previous_best: number | null;
+  is_first_record: boolean;
+  improvement_percentage: number | null;
+}
+
+const cardClass = "rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6";
+
+export default function WorkoutTrackerPage() {
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const workoutId = params.id;
+
+  const [workout, setWorkout] = useState<Workout | null>(null);
+  const [exercises, setExercises] = useState<WorkoutExercise[]>([]);
+  const [measurementSystem, setMeasurementSystem] = useState("imperial");
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [savingSetId, setSavingSetId] = useState<string | null>(null);
+  const [finishingWorkout, setFinishingWorkout] = useState(false);
+  const [startingWorkout, setStartingWorkout] = useState(false);
+  const [cancellingWorkout, setCancellingWorkout] = useState(false);
+  const [deletingWorkout, setDeletingWorkout] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [restSecondsRemaining, setRestSecondsRemaining] = useState(0);
+  const [restTotalSeconds, setRestTotalSeconds] = useState(0);
+  const [isRestTimerActive, setIsRestTimerActive] = useState(false);
+  const [isRestTimerPaused, setIsRestTimerPaused] = useState(false);
 
-  const [workoutPRCounts, setWorkoutPRCounts] = useState<
-    Record<string, number>
+  const [setInputs, setSetInputs] = useState<
+    Record<
+      string,
+      {
+        weight: string;
+        reps: string;
+        duration: string;
+        distance: string;
+      }
+    >
   >({});
 
   useEffect(() => {
-    async function loadWorkouts() {
+    async function loadWorkout() {
       setLoading(true);
       setError("");
 
@@ -63,63 +117,141 @@ export default function WorkoutsPage() {
         } = await supabase.auth.getUser();
 
         if (authError) throw authError;
+        if (!user) throw new Error("User not authenticated.");
 
-        if (!user) {
-          throw new Error("User not authenticated.");
-        }
+        const [workoutResult, exercisesResult, preferencesResult] =
+          await Promise.all([
+            supabase
+              .from("workouts")
+              .select("*")
+              .eq("id", workoutId)
+              .eq("user_id", user.id)
+              .single(),
 
-        const { data, error: workoutError } = await supabase
-          .from("workouts")
-          .select(
-            `
-            id,
-            name,
-            status,
-            source,
-            workout_type,
-            started_at,
-            completed_at,
-            duration_seconds,
-            created_at,
-            workout_exercises (
+            supabase
+              .from("workout_exercises")
+              .select(
+                `
               id,
+              exercise_order,
+              target_sets,
+              target_reps,
+              target_duration_seconds,
+              target_distance_meters,
+              rest_seconds,
+              exercises (
+                id,
+                name,
+                muscle_group,
+                equipment,
+                tracking_type
+              ),
               workout_sets (
                 id,
+                set_number,
+                reps,
+                weight_kg,
+                duration_seconds,
+                distance_meters,
                 is_completed
               )
-            )
-          `,
-          )
-          .eq("user_id", user.id)
-          .order("created_at", { ascending: false });
+            `,
+              )
+              .eq("workout_id", workoutId)
+              .eq("user_id", user.id)
+              .order("exercise_order", {
+                ascending: true,
+              }),
 
-        if (workoutError) throw workoutError;
+            supabase
+              .from("user_preferences")
+              .select("measurement_system")
+              .eq("user_id", user.id)
+              .single(),
+          ]);
 
-        setWorkouts((data ?? []) as Workout[]);
-        // Retrieve historical personal record achievements.
-        const { data: historicalRecords, error: recordsError } =
-          await supabase.rpc("get_historical_personal_records");
-
-        if (recordsError) {
-          console.error("Unable to load historical PRs:", recordsError);
-          setWorkoutPRCounts({});
-        } else {
-          const prCounts: Record<string, number> = {};
-
-          for (const record of historicalRecords ?? []) {
-            prCounts[record.workout_id] =
-              (prCounts[record.workout_id] ?? 0) + 1;
-          }
-
-          setWorkoutPRCounts(prCounts);
-
-          console.log("PR counts by workout:", prCounts);
+        if (workoutResult.error) {
+          throw workoutResult.error;
         }
+
+        if (exercisesResult.error) {
+          throw exercisesResult.error;
+        }
+
+        if (preferencesResult.error) {
+          throw preferencesResult.error;
+        }
+
+        const loadedExercises = (exercisesResult.data ??
+          []) as unknown as WorkoutExercise[];
+
+        setWorkout(workoutResult.data);
+        // Retrieve historical personal records for this workout.
+
+        setExercises(
+          loadedExercises.map((item) => ({
+            ...item,
+            workout_sets: [...item.workout_sets].sort(
+              (a, b) => a.set_number - b.set_number,
+            ),
+          })),
+        );
+
+        const system = preferencesResult.data.measurement_system ?? "imperial";
+
+        setMeasurementSystem(system);
+
+        const initialInputs: Record<
+          string,
+          {
+            weight: string;
+            reps: string;
+            duration: string;
+            distance: string;
+          }
+        > = {};
+
+        loadedExercises.forEach((item) => {
+          item.workout_sets.forEach((set) => {
+            initialInputs[set.id] = {
+              weight:
+                set.weight_kg !== null
+                  ? String(
+                      system === "imperial"
+                        ? Number((set.weight_kg * 2.20462262).toFixed(2))
+                        : set.weight_kg,
+                    )
+                  : "",
+
+              reps: String(set.reps ?? item.target_reps ?? ""),
+
+              duration: String(
+                set.duration_seconds ?? item.target_duration_seconds ?? "",
+              ),
+
+              distance:
+                set.distance_meters !== null ||
+                item.target_distance_meters !== null
+                  ? String(
+                      Number(
+                        (
+                          (set.distance_meters ??
+                            item.target_distance_meters ??
+                            0) / (system === "imperial" ? 1609.344 : 1000)
+                        ).toFixed(3),
+                      ),
+                    )
+                  : "",
+            };
+          });
+        });
+
+        setSetInputs(initialInputs);
       } catch (err) {
         const message =
           err && typeof err === "object" && "message" in err
             ? String(err.message)
-            : "Unable to load workouts.";
+            : "Unable to load workout.";
 
         setError(message);
       } finally {
@@ -127,567 +259,1392 @@ export default function WorkoutsPage() {
       }
     }
 
-    loadWorkouts();
-  }, []);
+    loadWorkout();
+  }, [workoutId]);
+  useEffect(() => {
+    if (!workout) return;
 
-  const activeWorkouts = workouts.filter(
-    (workout) => workout.status === "in_progress",
-  );
-
-  const savedWorkouts = workouts.filter(
-    (workout) => workout.status === "planned",
-  );
-  const cancelledWorkouts = workouts.filter(
-    (workout) => workout.status === "cancelled",
-  );
-
-  const completedWorkouts = workouts
-    .filter((workout) => workout.status === "completed")
-    .sort(
-      (a, b) =>
-        new Date(b.completed_at ?? b.created_at).getTime() -
-        new Date(a.completed_at ?? a.created_at).getTime(),
-    );
-  const groupedCompletedWorkouts = completedWorkouts.reduce<
-    Record<string, Workout[]>
-  >((groups, workout) => {
-    const date = workout.completed_at
-      ? new Date(workout.completed_at).toLocaleDateString("en-CA", {
-          weekday: "long",
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
-      : "Completion date unavailable";
-
-    if (!groups[date]) {
-      groups[date] = [];
+    if (workout.status === "completed") {
+      setElapsedSeconds(workout.duration_seconds ?? 0);
+      return;
     }
 
-    groups[date].push(workout);
+    if (workout.status !== "in_progress" || !workout.started_at) {
+      setElapsedSeconds(0);
+      return;
+    }
 
-    return groups;
-  }, {});
+    const startedAt = new Date(workout.started_at).getTime();
 
-  function getWorkoutStats(workout: Workout) {
-    const exerciseCount = workout.workout_exercises.length;
+    function updateTimer() {
+      const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
 
-    const totalSets = workout.workout_exercises.reduce(
-      (total, exercise) => total + exercise.workout_sets.length,
-      0,
-    );
+      setElapsedSeconds(elapsed);
+    }
 
-    const completedSets = workout.workout_exercises.reduce(
-      (total, exercise) =>
-        total + exercise.workout_sets.filter((set) => set.is_completed).length,
-      0,
-    );
+    updateTimer();
 
-    const progress =
-      totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
+    const interval = window.setInterval(updateTimer, 1000);
 
-    return {
-      exerciseCount,
-      totalSets,
-      completedSets,
-      progress,
+    return () => window.clearInterval(interval);
+  }, [workout]);
+  useEffect(() => {
+    if (!isRestTimerActive || isRestTimerPaused) return;
+
+    if (restSecondsRemaining <= 0) {
+      setIsRestTimerActive(false);
+      setIsRestTimerPaused(false);
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setRestSecondsRemaining((previous) => Math.max(0, previous - 1));
+    }, 1000);
+
+    return () => window.clearTimeout(timeout);
+  }, [isRestTimerActive, isRestTimerPaused, restSecondsRemaining]);
+  const totalSets = exercises.reduce(
+    (total, item) => total + item.workout_sets.length,
+    0,
+  );
+
+  const completedSets = exercises.reduce(
+    (total, item) =>
+      total + item.workout_sets.filter((set) => set.is_completed).length,
+    0,
+  );
+
+  const progress =
+    totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
+  function updateSetInput(
+    setId: string,
+    field: "weight" | "reps" | "duration" | "distance",
+    value: string,
+  ) {
+    setSetInputs((previous) => ({
+      ...previous,
+      [setId]: {
+        ...previous[setId],
+        [field]: value,
+      },
+    }));
+  }
+  async function handleCompleteSet(item: WorkoutExercise, set: WorkoutSet) {
+    if (
+      savingSetId ||
+      cancellingWorkout ||
+      finishingWorkout ||
+      set.is_completed ||
+      workout?.status !== "in_progress"
+    ) {
+      return;
+    }
+
+    setActionError("");
+
+    const inputs = setInputs[set.id];
+
+    if (!inputs) return;
+
+    const trackingType = item.exercises.tracking_type;
+
+    function parseInput(value: string): number | null {
+      if (value.trim() === "") return null;
+
+      const number = Number(value);
+
+      return Number.isFinite(number) && number >= 0 ? number : null;
+    }
+
+    const weight = parseInput(inputs.weight);
+    const reps = parseInput(inputs.reps);
+    const duration = parseInput(inputs.duration);
+    const distance = parseInput(inputs.distance);
+
+    // Validate required performance values.
+
+    if (trackingType === "reps_weight") {
+      if (weight === null || weight <= 0) {
+        setActionError("Enter a weight greater than zero.");
+        return;
+      }
+    }
+
+    if (trackingType === "reps_weight" || trackingType === "reps") {
+      if (reps === null || !Number.isInteger(reps) || reps <= 0) {
+        setActionError("Enter a valid number of repetitions.");
+        return;
+      }
+    }
+
+    if (trackingType === "duration" || trackingType === "distance") {
+      if (duration === null || !Number.isInteger(duration) || duration <= 0) {
+        setActionError("Enter a valid duration in seconds.");
+        return;
+      }
+    }
+
+    if (trackingType === "distance") {
+      if (distance === null || distance <= 0) {
+        setActionError("Enter a valid distance.");
+        return;
+      }
+    }
+
+    // Convert measurements to database units.
+
+    const weightKg =
+      trackingType === "reps_weight" && weight !== null
+        ? Number(
+            (measurementSystem === "imperial"
+              ? weight / 2.20462262
+              : weight
+            ).toFixed(4),
+          )
+        : null;
+
+    const distanceMeters =
+      trackingType === "distance" && distance !== null
+        ? Number(
+            (
+              distance * (measurementSystem === "imperial" ? 1609.344 : 1000)
+            ).toFixed(2),
+          )
+        : null;
+
+    const updatedValues = {
+      weight_kg: weightKg,
+
+      reps:
+        trackingType === "reps_weight" || trackingType === "reps" ? reps : null,
+
+      duration_seconds:
+        trackingType === "duration" || trackingType === "distance"
+          ? duration
+          : null,
+
+      distance_meters: distanceMeters,
+
+      is_completed: true,
+
+      completed_at: new Date().toISOString(),
     };
-  }
 
-  function formatDate(value: string | null) {
-    if (!value) return "—";
+    setSavingSetId(set.id);
 
-    const date = new Date(value);
+    try {
+      const { data, error: updateError } = await supabase
+        .from("workout_sets")
+        .update(updatedValues)
+        .eq("id", set.id)
+        .eq("workout_exercise_id", item.id)
+        .eq("is_completed", false)
+        .select()
+        .single();
 
-    const formattedDate = date.toLocaleDateString("en-CA", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+      if (updateError) throw updateError;
 
-    const formattedTime = date.toLocaleTimeString("en-CA", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
+      if (!data) {
+        throw new Error("Unable to confirm set completion.");
+      }
+      // Start the rest countdown after successful set completion
+      const restDuration = item.rest_seconds ?? 60;
 
-    return `${formattedDate} at ${formattedTime.toUpperCase()}`;
-  }
+      setRestTotalSeconds(restDuration);
+      setRestSecondsRemaining(restDuration);
+      setIsRestTimerPaused(false);
+      setIsRestTimerActive(restDuration > 0);
+      setExercises((previous) =>
+        previous.map((exercise) =>
+          exercise.id === item.id
+            ? {
+                ...exercise,
+                workout_sets: exercise.workout_sets.map((existingSet) =>
+                  existingSet.id === set.id
+                    ? {
+                        ...existingSet,
+                        ...data,
+                      }
+                    : existingSet,
+                ),
+              }
+            : exercise,
+        ),
+      );
+      // Refresh provisional personal records after completing a set.
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to save completed set.";
 
-  function getWorkoutTimestamp(workout: Workout) {
-    switch (workout.status) {
-      case "completed":
-        return workout.completed_at
-          ? `Completed ${formatDate(workout.completed_at)}`
-          : "Completion time unavailable";
-
-      case "in_progress":
-        return workout.started_at
-          ? `Started ${formatDate(workout.started_at)}`
-          : "Start time unavailable";
-
-      case "planned":
-        return `Saved ${formatDate(workout.created_at)}`;
-
-      case "cancelled":
-        return `Created ${formatDate(workout.created_at)}`;
-
-      default:
-        return formatDate(workout.created_at);
+      setActionError(message);
+    } finally {
+      setSavingSetId(null);
     }
   }
 
-  function formatDuration(seconds: number | null) {
-    if (seconds === null) return "—";
-
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const remainingSeconds = seconds % 60;
-
-    if (hours > 0) {
-      return `${hours}h ${minutes}m`;
+  async function handleAddSet(item: WorkoutExercise) {
+    if (
+      savingSetId ||
+      cancellingWorkout ||
+      finishingWorkout ||
+      workout?.status !== "in_progress"
+    ) {
+      return;
     }
 
-    if (minutes > 0) {
-      return `${minutes}m ${remainingSeconds}s`;
-    }
+    setActionError("");
+    setSavingSetId(`new-${item.id}`);
 
-    return `${remainingSeconds}s`;
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError) throw authError;
+      if (!user) throw new Error("User not authenticated.");
+
+      const nextSetNumber =
+        Math.max(0, ...item.workout_sets.map((set) => set.set_number)) + 1;
+
+      const { data, error: insertError } = await supabase
+        .from("workout_sets")
+        .insert({
+          user_id: user.id,
+          workout_exercise_id: item.id,
+          set_number: nextSetNumber,
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+      if (!data) throw new Error("Unable to create the new set.");
+
+      const newSet = data as WorkoutSet;
+
+      setExercises((previous) =>
+        previous.map((exercise) =>
+          exercise.id === item.id
+            ? {
+                ...exercise,
+                target_sets: exercise.workout_sets.length + 1,
+                workout_sets: [...exercise.workout_sets, newSet],
+              }
+            : exercise,
+        ),
+      );
+
+      setSetInputs((previous) => ({
+        ...previous,
+        [newSet.id]: {
+          weight: "",
+          reps: String(item.target_reps ?? ""),
+          duration: String(item.target_duration_seconds ?? ""),
+          distance:
+            item.target_distance_meters !== null
+              ? String(
+                  Number(
+                    (
+                      item.target_distance_meters /
+                      (measurementSystem === "imperial" ? 1609.344 : 1000)
+                    ).toFixed(3),
+                  ),
+                )
+              : "",
+        },
+      }));
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to add set.";
+
+      setActionError(message);
+    } finally {
+      setSavingSetId(null);
+    }
   }
 
+  async function handleRemoveSet(item: WorkoutExercise) {
+    if (
+      savingSetId ||
+      cancellingWorkout ||
+      finishingWorkout ||
+      workout?.status !== "in_progress"
+    ) {
+      return;
+    }
+
+    const pendingSets = item.workout_sets
+      .filter((set) => !set.is_completed)
+      .sort((a, b) => b.set_number - a.set_number);
+
+    const setToRemove = pendingSets[0];
+
+    if (!setToRemove) {
+      setActionError("There are no incomplete sets to remove.");
+      return;
+    }
+
+    setActionError("");
+    setSavingSetId(setToRemove.id);
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("workout_sets")
+        .delete()
+        .eq("id", setToRemove.id)
+        .eq("workout_exercise_id", item.id)
+        .eq("is_completed", false);
+
+      if (deleteError) throw deleteError;
+
+      const remainingSets = item.workout_sets.filter(
+        (set) => set.id !== setToRemove.id,
+      );
+
+      setExercises((previous) =>
+        previous.map((exercise) =>
+          exercise.id === item.id
+            ? {
+                ...exercise,
+                target_sets: remainingSets.length,
+                workout_sets: remainingSets,
+              }
+            : exercise,
+        ),
+      );
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to remove set.";
+
+      setActionError(message);
+    } finally {
+      setSavingSetId(null);
+    }
+  }
+
+  function toggleRestTimerPause() {
+    setIsRestTimerPaused((previous) => !previous);
+  }
+
+  function adjustRestTimer(seconds: number) {
+    const nextRemaining = Math.max(0, restSecondsRemaining + seconds);
+
+    setRestSecondsRemaining(nextRemaining);
+
+    setRestTotalSeconds((previous) => Math.max(previous, nextRemaining));
+
+    if (nextRemaining === 0) {
+      setIsRestTimerActive(false);
+      setIsRestTimerPaused(false);
+    }
+  }
+
+  function skipRestTimer() {
+    setRestSecondsRemaining(0);
+    setRestTotalSeconds(0);
+    setIsRestTimerActive(false);
+    setIsRestTimerPaused(false);
+  }
+  async function handleStartWorkout() {
+    if (
+      !workout ||
+      workout.status !== "planned" ||
+      startingWorkout ||
+      deletingWorkout
+    ) {
+      return;
+    }
+
+    setActionError("");
+    setStartingWorkout(true);
+
+    try {
+      const startedAt = new Date().toISOString();
+
+      const { data, error: startError } = await supabase
+        .from("workouts")
+        .update({
+          status: "in_progress",
+          started_at: startedAt,
+          updated_at: startedAt,
+        })
+        .eq("id", workout.id)
+        .eq("status", "planned")
+        .select()
+        .single();
+
+      if (startError) throw startError;
+
+      if (!data) {
+        throw new Error("Unable to confirm workout start.");
+      }
+
+      setWorkout(data);
+      setElapsedSeconds(0);
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to start workout.";
+
+      setActionError(message);
+    } finally {
+      setStartingWorkout(false);
+    }
+  }
+  async function handleDeleteWorkout() {
+    if (
+      !workout ||
+      !["planned", "completed", "cancelled"].includes(workout.status) ||
+      deletingWorkout ||
+      startingWorkout ||
+      cancellingWorkout ||
+      finishingWorkout ||
+      savingSetId
+    ) {
+      return;
+    }
+
+    setActionError("");
+    setDeletingWorkout(true);
+
+    try {
+      const { data, error: deleteError } = await supabase
+        .from("workouts")
+        .delete()
+        .eq("id", workout.id)
+        .in("status", ["planned", "completed", "cancelled"])
+        .select("id")
+        .single();
+
+      if (deleteError) throw deleteError;
+
+      if (!data) {
+        throw new Error("Unable to confirm workout deletion.");
+      }
+
+      router.replace("/workouts");
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to delete workout.";
+
+      setActionError(message);
+      setDeletingWorkout(false);
+    }
+  }
+  async function handleCancelWorkout() {
+    if (
+      !workout ||
+      workout.status !== "in_progress" ||
+      cancellingWorkout ||
+      finishingWorkout ||
+      savingSetId
+    ) {
+      return;
+    }
+
+    setActionError("");
+    setCancellingWorkout(true);
+
+    try {
+      const cancelledAt = new Date().toISOString();
+
+      const { data, error: cancelError } = await supabase
+        .from("workouts")
+        .update({
+          status: "cancelled",
+          updated_at: cancelledAt,
+        })
+        .eq("id", workout.id)
+        .eq("status", "in_progress")
+        .select()
+        .single();
+
+      if (cancelError) throw cancelError;
+
+      if (!data) {
+        throw new Error("Unable to confirm workout cancellation.");
+      }
+
+      setWorkout(data);
+      skipRestTimer();
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to cancel workout.";
+
+      setActionError(message);
+    } finally {
+      setCancellingWorkout(false);
+    }
+  }
+  async function handleFinishWorkout() {
+    if (
+      !workout ||
+      workout.status !== "in_progress" ||
+      finishingWorkout ||
+      cancellingWorkout ||
+      savingSetId
+    ) {
+      return;
+    }
+
+    setActionError("");
+
+    if (completedSets === 0) {
+      setActionError("Complete at least one set before finishing.");
+      return;
+    }
+
+    setFinishingWorkout(true);
+
+    try {
+      const completedAt = new Date();
+
+      const durationSeconds = workout.started_at
+        ? Math.max(
+            0,
+            Math.floor(
+              (completedAt.getTime() - new Date(workout.started_at).getTime()) /
+                1000,
+            ),
+          )
+        : elapsedSeconds;
+
+      const { data, error: finishError } = await supabase
+        .from("workouts")
+        .update({
+          status: "completed",
+          completed_at: completedAt.toISOString(),
+          duration_seconds: durationSeconds,
+          updated_at: completedAt.toISOString(),
+        })
+        .eq("id", workout.id)
+        .eq("status", "in_progress")
+        .select()
+        .single();
+
+      if (finishError) throw finishError;
+
+      if (!data) {
+        throw new Error("Unable to confirm workout completion.");
+      }
+
+      setWorkout(data);
+      setElapsedSeconds(durationSeconds);
+      skipRestTimer();
+      // Retrieve newly confirmed personal records.
+      const { data: confirmedRecords, error: recordsError } =
+        await supabase.rpc("get_historical_personal_records", {
+          p_workout_id: workoutId,
+        });
+
+      if (recordsError) {
+        console.error("Unable to refresh personal records:", recordsError);
+      } else {
+        for (const record of (confirmedRecords ?? []) as PersonalRecord[]) {
+          const matchingExercise = exercises.find(
+            (item) => item.exercises.id === record.exercise_id,
+          );
+
+          if (!matchingExercise) continue;
+
+          const previousBestMessage =
+            record.previous_best === null
+              ? "First recorded achievement!"
+              : `Previous best: ${formatRecordValue(
+                  record.previous_best,
+                  record.unit,
+                )}`;
+
+          const { error: notificationError } = await supabase
+            .from("user_notifications")
+            .insert({
+              user_id: record.user_id,
+              type: "personal_record",
+              title: "New Personal Record!",
+              message: `${matchingExercise.exercises.name}: ${formatLabel(
+                record.record_type,
+              )} — ${formatRecordValue(record.record_value, record.unit)}. ${previousBestMessage}`,
+              data: {
+                workout_id: record.workout_id,
+                workout_set_id: record.workout_set_id,
+                exercise_id: record.exercise_id,
+                record_type: record.record_type,
+                record_value: record.record_value,
+                unit: record.unit,
+                previous_best: record.previous_best,
+                is_first_record: record.is_first_record,
+                improvement_percentage: record.improvement_percentage,
+                achieved_at: record.achieved_at,
+              },
+            });
+
+          if (notificationError && notificationError.code !== "23505") {
+            console.error(
+              "Unable to create PR notification:",
+              notificationError,
+            );
+          }
+        }
+      }
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to finish workout.";
+
+      setActionError(message);
+    } finally {
+      setFinishingWorkout(false);
+    }
+  }
   function formatLabel(value: string) {
     return value
       .replace(/_/g, " ")
       .replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
+  function formatRecordValue(value: number, unit: string) {
+    const isImperial = measurementSystem === "imperial";
 
-  function renderWorkoutCard(workout: Workout) {
-    const stats = getWorkoutStats(workout);
+    function round(number: number) {
+      return Number(number.toFixed(2));
+    }
 
-    const isActive = workout.status === "in_progress";
-    const isCompleted = workout.status === "completed";
-    const prCount = workoutPRCounts[workout.id] ?? 0;
+    switch (unit) {
+      case "kg":
+        return isImperial
+          ? `${round(value * 2.20462262)} lbs`
+          : `${round(value)} kg`;
 
-    return (
-      <article
-        key={workout.id}
-        className={`${cardClass} group ${
-          isActive
-            ? "border-[#A4FF00]/45 bg-gradient-to-b from-[#1A1F16] to-[#0F110D] shadow-[0_14px_34px_-12px_rgba(164,255,0,0.22)]"
-            : "hover:-translate-y-0.5 hover:border-[#A4FF00]/30"
-        }`}
-      >
-        {/* WORKOUT HEADER */}
+      case "reps":
+        return `${value} reps`;
 
-        <div className='flex items-start justify-between gap-3'>
-          <div className='flex min-w-0 items-start gap-3'>
-            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition duration-200 group-hover:border-[#A4FF00]/45 group-hover:bg-[#A4FF00]/15'>
-              <Dumbbell
-                size={22}
-                className='text-[#A4FF00]'
-              />
-            </div>
+      case "seconds": {
+        const totalSeconds = Math.round(value);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
 
-            <div className='min-w-0'>
-              <h3 className='truncate font-bold text-white transition-colors group-hover:text-[#A4FF00]'>
-                {workout.name}
-              </h3>
+        if (hours > 0) {
+          return `${hours}h ${minutes}m ${seconds}s`;
+        }
 
-              <p className='mt-1 text-xs font-medium text-zinc-400'>
-                {formatLabel(workout.source)}
-              </p>
+        if (minutes > 0) {
+          return `${minutes}m ${seconds}s`;
+        }
 
-              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
-                {getWorkoutTimestamp(workout)}
-              </p>
-            </div>
-          </div>
+        return `${seconds}s`;
+      }
 
-          <span
-            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
-              isActive || isCompleted
-                ? "border-[#A4FF00]/30 bg-[#A4FF00]/10 text-[#A4FF00]"
-                : "border-white/10 bg-white/[0.04] text-zinc-400"
-            }`}
-          >
-            {formatLabel(workout.status)}
-          </span>
-        </div>
+      case "meters":
+        return isImperial
+          ? `${round(value / 1609.344)} mi`
+          : `${round(value / 1000)} km`;
 
-        {/* PERSONAL RECORD ACHIEVEMENTS */}
+      case "seconds/km": {
+        const pace = Math.round(isImperial ? value * 1.609344 : value);
 
-        {isCompleted && prCount > 0 && (
-          <div className='mt-4'>
-            <span className='inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/35 bg-gradient-to-r from-[#FACC15]/15 to-[#FACC15]/[0.06] px-3 py-1.5 text-xs font-bold text-[#FACC15] shadow-[0_0_18px_-6px_rgba(250,204,21,0.45)]'>
-              <Trophy size={14} />
-              {prCount === 1 ? "New PR" : `${prCount} New PRs`}
-            </span>
-          </div>
-        )}
+        const minutes = Math.floor(pace / 60);
+        const seconds = String(pace % 60).padStart(2, "0");
 
-        {/* WORKOUT STATISTICS */}
+        return `${minutes}:${seconds} /${isImperial ? "mi" : "km"}`;
+      }
 
-        <div className='mt-5 grid grid-cols-3 gap-2'>
-          <div className='rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3'>
-            <Dumbbell
-              size={16}
-              className='mb-2 text-[#A4FF00]/80'
-            />
-
-            <p className='font-extrabold text-white tabular-nums'>
-              {stats.exerciseCount}
-            </p>
-
-            <p className='text-xs text-zinc-400'>Exercises</p>
-          </div>
-
-          <div className='rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3'>
-            <Layers
-              size={16}
-              className='mb-2 text-[#A4FF00]/80'
-            />
-
-            <p className='font-extrabold text-white tabular-nums'>
-              {stats.completedSets}/{stats.totalSets}
-            </p>
-
-            <p className='text-xs text-zinc-400'>Sets</p>
-          </div>
-
-          <div className='rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3'>
-            <Clock
-              size={16}
-              className='mb-2 text-[#A4FF00]/80'
-            />
-
-            <p className='font-extrabold text-white tabular-nums'>
-              {formatDuration(workout.duration_seconds)}
-            </p>
-
-            <p className='text-xs text-zinc-400'>Duration</p>
-          </div>
-        </div>
-
-        {/* WORKOUT PROGRESS */}
-
-        {(isActive || isCompleted) && (
-          <div className='mt-5'>
-            <div className='mb-2 flex justify-between text-xs'>
-              <span className='font-medium text-zinc-400'>Sets completed</span>
-
-              <span className='font-bold text-[#A4FF00] tabular-nums'>
-                {stats.progress}%
-              </span>
-            </div>
-
-            <div className='h-2 overflow-hidden rounded-full border border-white/[0.05] bg-black/50'>
-              <div
-                className='h-full rounded-full bg-gradient-to-r from-[#8CE800] to-[#A4FF00] shadow-[0_0_12px_rgba(164,255,0,0.45)] transition-all duration-300'
-                style={{ width: `${stats.progress}%` }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* WORKOUT ACTION */}
-
-        <Link
-          href={`/workouts/${workout.id}`}
-          className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition duration-150 ${
-            isActive
-              ? "border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black shadow-[0_12px_28px_-8px_rgba(164,255,0,0.45)] hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.6)]"
-              : "border border-white/10 bg-[#1B1E18] text-white hover:border-[#A4FF00]/35 hover:bg-[#232720] hover:text-[#A4FF00]"
-          }`}
-        >
-          {isActive ? "Resume Workout" : "View Workout"}
-
-          <ArrowRight
-            size={16}
-            className='transition-transform duration-150 group-hover:translate-x-0.5'
-          />
-        </Link>
-      </article>
-    );
+      default:
+        return `${round(value)} ${unit}`;
+    }
   }
-
   if (loading) {
     return (
       <div className='flex min-h-[70vh] items-center justify-center'>
-        <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[0_0_28px_rgba(164,255,0,0.18)]'>
-          <Loader2
-            size={30}
-            className='animate-spin text-[#A4FF00]'
-          />
-        </div>
+        <Loader2
+          size={32}
+          className='animate-spin text-[#A4FF00]'
+        />
       </div>
     );
   }
 
-  if (error) {
+  if (error || !workout) {
     return (
-      <main className='mx-auto max-w-6xl px-4 py-10 text-white'>
-        <div className='flex items-center gap-3 rounded-xl border border-red-500/30 bg-gradient-to-r from-red-950/50 to-red-950/20 p-4 text-sm text-red-300 shadow-[0_10px_24px_-14px_rgba(239,68,68,0.45)]'>
-          <AlertCircle
-            size={20}
-            className='shrink-0 text-red-400'
-          />
-          {error}
+      <main className='mx-auto max-w-5xl px-4 py-10'>
+        <div className='flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-red-400'>
+          <AlertCircle size={20} />
+          {error || "Workout not found."}
         </div>
       </main>
     );
   }
 
   return (
-    <main className='relative mx-auto max-w-6xl px-4 py-8 text-white selection:bg-[#A4FF00] selection:text-black sm:px-8 lg:py-10'>
-      <div
-        aria-hidden='true'
-        className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] bg-[radial-gradient(ellipse_at_top,rgba(164,255,0,0.13),transparent_68%)]'
-      />
-
+    <main className='mx-auto max-w-5xl px-4 py-8 sm:px-8 lg:py-10'>
       {/* PAGE HEADER */}
 
-      <div className='mb-8 flex flex-wrap items-center justify-between gap-4'>
-        <div>
-          <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase'>
-            <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
-            Training
-          </p>
+      <div className='mb-8'>
+        <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A4FF00]'>
+          Workout Tracker
+        </p>
 
-          <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl'>
-            My Workouts
-          </h1>
+        <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
+          {workout.name}
+        </h1>
 
-          <p className='mt-2 text-sm text-zinc-400'>
-            Manage your training and review your performance.
-          </p>
-        </div>
-
-        <Link
-          href='/generator'
-          className='flex items-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-extrabold text-black shadow-[0_12px_28px_-8px_rgba(164,255,0,0.42)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)]'
-        >
-          <Zap size={18} />
-          Generate Workout
-        </Link>
+        <p className='mt-2 text-sm text-zinc-400'>
+          {formatLabel(workout.status)}
+        </p>
       </div>
 
-      <Link
-        href='/goals'
-        className='group mb-8 flex items-center justify-between gap-4 rounded-2xl border border-[#A4FF00]/25 bg-gradient-to-r from-[#A4FF00]/[0.12] via-[#141712] to-[#0E0F0D] p-4 shadow-[0_12px_28px_-14px_rgba(164,255,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/50 sm:p-5'
-      >
+      {/* START SAVED WORKOUT */}
+      {workout.status === "planned" && (
+        <div className='mb-6 rounded-2xl border border-[#A4FF00]/25 bg-[#111111] p-5'>
+          <h2 className='text-lg font-semibold'>Ready to Train?</h2>
+
+          <p className='mt-2 text-sm text-zinc-400'>
+            Your workout is saved and ready to begin. Start your session to
+            track your performance.
+          </p>
+
+          <button
+            type='button'
+            disabled={startingWorkout || deletingWorkout}
+            onClick={handleStartWorkout}
+            className='mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-4 py-4 font-bold text-black transition hover:bg-[#b6ff40] disabled:opacity-50'
+          >
+            {startingWorkout ? (
+              <>
+                <Loader2
+                  size={20}
+                  className='animate-spin'
+                />
+                Starting Workout...
+              </>
+            ) : (
+              <>
+                <Dumbbell size={20} />
+                Start Workout
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* CANCELLED WORKOUT NOTICE */}
+      {workout.status === "cancelled" && (
+        <div className='mb-6 rounded-2xl border border-red-500/25 bg-red-500/5 p-5'>
+          <div className='flex items-center gap-3'>
+            <AlertCircle
+              size={24}
+              className='text-red-400'
+            />
+
+            <h2 className='text-lg font-semibold text-red-400'>
+              Workout Cancelled
+            </h2>
+          </div>
+
+          <p className='mt-3 text-sm leading-relaxed text-zinc-400'>
+            This workout has been cancelled. Any previously recorded sets have
+            been preserved, but this session will not count toward your
+            completed workout statistics.
+          </p>
+        </div>
+      )}
+
+      {/* ELAPSED WORKOUT TIMER */}
+      <div className='mb-6 rounded-2xl border border-white/10 bg-[#111111] p-5'>
         <div className='flex items-center gap-4'>
-          <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/15 text-[#A4FF00] shadow-[0_0_18px_-6px_rgba(164,255,0,0.4)]'>
-            <Target size={22} />
+          <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-[#A4FF00]/10'>
+            <Clock
+              size={24}
+              className='text-[#A4FF00]'
+            />
           </div>
 
           <div>
-            <h2 className='font-semibold text-white transition-colors group-hover:text-[#A4FF00]'>
-              Set Your Fitness Goals
-            </h2>
-            <p className='mt-1 text-xs text-zinc-400 sm:text-sm'>
-              Set targets, track progress and stay motivated.
+            <p className='text-xs font-medium uppercase tracking-wider text-zinc-400'>
+              Elapsed Workout Time
+            </p>
+
+            <p className='mt-1 text-3xl font-bold tabular-nums text-[#A4FF00]'>
+              {String(Math.floor(elapsedSeconds / 3600)).padStart(2, "0")}:
+              {String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(
+                2,
+                "0",
+              )}
+              :{String(elapsedSeconds % 60).padStart(2, "0")}
             </p>
           </div>
-        </div>
-
-        <ArrowRight
-          size={20}
-          className='shrink-0 text-[#A4FF00] transition duration-200 group-hover:translate-x-1'
-        />
-      </Link>
-
-      {/* SUMMARY STATISTICS */}
-
-      <div className='mb-10 grid grid-cols-3 gap-3'>
-        <div
-          className={`${cardClass} hover:-translate-y-0.5 hover:border-[#A4FF00]/30`}
-        >
-          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
-            <Activity
-              size={20}
-              className='text-[#A4FF00]'
-            />
-          </div>
-
-          <p className='text-3xl font-extrabold text-white tabular-nums'>
-            {activeWorkouts.length}
-          </p>
-
-          <p className='mt-1 text-xs font-medium text-zinc-400'>Active</p>
-        </div>
-
-        <div
-          className={`${cardClass} hover:-translate-y-0.5 hover:border-[#A4FF00]/30`}
-        >
-          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
-            <Bookmark
-              size={20}
-              className='text-[#A4FF00]'
-            />
-          </div>
-
-          <p className='text-3xl font-extrabold text-white tabular-nums'>
-            {savedWorkouts.length}
-          </p>
-
-          <p className='mt-1 text-xs font-medium text-zinc-400'>Saved</p>
-        </div>
-
-        <div
-          className={`${cardClass} hover:-translate-y-0.5 hover:border-[#A4FF00]/30`}
-        >
-          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
-            <CheckCircle2
-              size={20}
-              className='text-[#A4FF00]'
-            />
-          </div>
-
-          <p className='text-3xl font-extrabold text-white tabular-nums'>
-            {completedWorkouts.length}
-          </p>
-
-          <p className='mt-1 text-xs font-medium text-zinc-400'>Completed</p>
         </div>
       </div>
 
-      {/* ACTIVE WORKOUTS */}
+      {/* WORKOUT SUMMARY */}
 
-      <section className='mb-10'>
-        <div className='mb-4 flex items-center gap-2.5'>
-          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
-            <Activity
-              size={17}
-              className='text-[#A4FF00]'
+      <section className={cardClass}>
+        <div className='grid grid-cols-3 gap-3'>
+          <div className='rounded-xl bg-[#1c1c1c] p-4'>
+            <Dumbbell
+              size={20}
+              className='mb-3 text-[#A4FF00]'
             />
+
+            <p className='text-2xl font-bold'>{exercises.length}</p>
+
+            <p className='text-xs text-zinc-500'>Exercises</p>
           </div>
 
-          <h2 className='text-xl font-bold tracking-tight text-white'>
-            Active Workouts
-          </h2>
-        </div>
+          <div className='rounded-xl bg-[#1c1c1c] p-4'>
+            <Layers
+              size={20}
+              className='mb-3 text-[#A4FF00]'
+            />
 
-        {activeWorkouts.length > 0 ? (
-          <div className='grid gap-4 xl:grid-cols-2'>
-            {activeWorkouts.map(renderWorkoutCard)}
-          </div>
-        ) : (
-          <div className={cardClass}>
-            <p className='text-sm text-zinc-400'>
-              You have no active workouts.
+            <p className='text-2xl font-bold'>
+              {completedSets}/{totalSets}
             </p>
+
+            <p className='text-xs text-zinc-500'>Sets completed</p>
           </div>
-        )}
-      </section>
 
-      {/* SAVED WORKOUTS */}
-
-      <section className='mb-10'>
-        <div className='mb-4 flex items-center gap-2.5'>
-          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
-            <Bookmark
-              size={17}
-              className='text-[#A4FF00]'
+          <div className='rounded-xl bg-[#1c1c1c] p-4'>
+            <Clock
+              size={20}
+              className='mb-3 text-[#A4FF00]'
             />
-          </div>
 
-          <h2 className='text-xl font-bold tracking-tight text-white'>
-            Saved Workouts
-          </h2>
+            <p className='text-2xl font-bold'>{progress}%</p>
+
+            <p className='text-xs text-zinc-500'>Progress</p>
+          </div>
         </div>
 
-        {savedWorkouts.length > 0 ? (
-          <div className='grid gap-4 xl:grid-cols-2'>
-            {savedWorkouts.map(renderWorkoutCard)}
-          </div>
-        ) : (
-          <div className={cardClass}>
-            <p className='text-sm text-zinc-400'>You have no saved workouts.</p>
-          </div>
-        )}
-      </section>
+        <div className='mt-6'>
+          <div className='mb-2 flex justify-between text-xs'>
+            <span className='text-zinc-400'>Workout progress</span>
 
-      {/* COMPLETED WORKOUT HISTORY */}
+            <span className='text-[#A4FF00]'>{progress}%</span>
+          </div>
 
-      <section>
-        <div className='mb-4 flex items-center gap-2.5'>
-          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
-            <CheckCircle2
-              size={17}
-              className='text-[#A4FF00]'
+          <div className='h-2 overflow-hidden rounded-full bg-white/10'>
+            <div
+              className='h-full rounded-full bg-[#A4FF00] transition-all'
+              style={{ width: `${progress}%` }}
             />
           </div>
-
-          <h2 className='text-xl font-bold tracking-tight text-white'>
-            Workout History
-          </h2>
         </div>
+      </section>
 
-        {completedWorkouts.length > 0 ? (
-          <div className='space-y-8'>
-            {Object.entries(groupedCompletedWorkouts).map(
-              ([date, dailyWorkouts]) => (
-                <div key={date}>
-                  <div className='mb-4 flex items-center gap-3'>
-                    <h3 className='text-sm font-semibold text-zinc-300'>
-                      {date}
-                    </h3>
+      {/* EXERCISES */}
 
-                    <div className='h-px flex-1 bg-gradient-to-r from-white/15 to-transparent' />
+      <div className='mt-6 space-y-5'>
+        {exercises.map((item, index) => (
+          <section
+            key={item.id}
+            className={cardClass}
+          >
+            <div className='flex items-start gap-4'>
+              <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A4FF00]/10 font-bold text-[#A4FF00]'>
+                {String(index + 1).padStart(2, "0")}
+              </div>
 
-                    <span className='rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-xs font-medium text-zinc-400 tabular-nums'>
-                      {dailyWorkouts.length}{" "}
-                      {dailyWorkouts.length === 1 ? "workout" : "workouts"}
-                    </span>
-                  </div>
+              <div>
+                <h2 className='text-lg font-semibold'>{item.exercises.name}</h2>
 
-                  <div className='grid gap-4 xl:grid-cols-2'>
-                    {dailyWorkouts.map(renderWorkoutCard)}
-                  </div>
+                <p className='mt-1 text-xs text-zinc-500'>
+                  {formatLabel(item.exercises.muscle_group)}
+                  {" · "}
+                  {formatLabel(item.exercises.equipment)}
+                </p>
+              </div>
+            </div>
+
+            {/* EXERCISE TARGETS */}
+
+            <div className='mt-5 grid grid-cols-3 gap-2'>
+              <div className='rounded-xl bg-[#1c1c1c] p-3 text-center'>
+                <p className='font-bold text-[#A4FF00]'>
+                  {item.workout_sets.length}
+                </p>
+
+                <p className='text-xs text-zinc-500'>Target sets</p>
+              </div>
+
+              <div className='rounded-xl bg-[#1c1c1c] p-3 text-center'>
+                <p className='font-bold text-[#A4FF00]'>
+                  {item.target_duration_seconds !== null
+                    ? `${item.target_duration_seconds}s`
+                    : item.target_distance_meters !== null
+                      ? `${item.target_distance_meters}m`
+                      : (item.target_reps ?? "—")}
+                </p>
+
+                <p className='text-xs text-zinc-500'>
+                  {item.target_duration_seconds !== null
+                    ? "Duration"
+                    : item.target_distance_meters !== null
+                      ? "Distance"
+                      : "Target reps"}
+                </p>
+              </div>
+
+              <div className='rounded-xl bg-[#1c1c1c] p-3 text-center'>
+                <p className='font-bold text-[#A4FF00]'>
+                  {item.rest_seconds ?? 0}s
+                </p>
+
+                <p className='text-xs text-zinc-500'>Rest</p>
+              </div>
+            </div>
+
+            {/* SAVED SETS */}
+
+            <div className='mt-5 flex items-center justify-between gap-3'>
+              <p className='text-xs font-semibold uppercase tracking-wider text-zinc-500'>
+                Saved Sets ({item.workout_sets.length})
+              </p>
+
+              {workout.status === "in_progress" && (
+                <div className='flex items-center gap-2'>
+                  <button
+                    type='button'
+                    disabled={
+                      savingSetId !== null ||
+                      cancellingWorkout ||
+                      finishingWorkout ||
+                      !item.workout_sets.some((set) => !set.is_completed)
+                    }
+                    onClick={() => handleRemoveSet(item)}
+                    className='rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:border-red-500/40 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40'
+                  >
+                    Remove Set
+                  </button>
+
+                  <button
+                    type='button'
+                    disabled={
+                      savingSetId !== null ||
+                      cancellingWorkout ||
+                      finishingWorkout
+                    }
+                    onClick={() => handleAddSet(item)}
+                    className='rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:cursor-not-allowed disabled:opacity-40'
+                  >
+                    Add Set
+                  </button>
                 </div>
-              ),
+              )}
+            </div>
+
+            <div className='mt-5 space-y-3'>
+              {item.workout_sets.map((set) => {
+                const trackingType = item.exercises.tracking_type;
+                const inputs = setInputs[set.id] ?? {
+                  weight: "",
+                  reps: "",
+                  duration: "",
+                  distance: "",
+                };
+
+                const disabled =
+                  set.is_completed ||
+                  savingSetId !== null ||
+                  cancellingWorkout ||
+                  finishingWorkout ||
+                  workout.status !== "in_progress";
+
+                const inputClass =
+                  "w-full min-w-0 rounded-lg border border-white/10 bg-[#101010] px-3 py-3 text-sm text-white outline-none focus:border-[#A4FF00] disabled:opacity-50";
+
+                return (
+                  <div
+                    key={set.id}
+                    className={`rounded-xl border p-4 transition ${
+                      set.is_completed
+                        ? "border-[#A4FF00]/30 bg-[#A4FF00]/5"
+                        : "border-white/10 bg-[#181818]"
+                    }`}
+                  >
+                    {/* SET HEADER */}
+
+                    <div className='mb-4 flex items-center justify-between'>
+                      <div className='flex items-center gap-2'>
+                        <span className='text-sm font-semibold'>
+                          Set {set.set_number}
+                        </span>
+                      </div>
+
+                      <span
+                        className={`text-xs ${
+                          set.is_completed ? "text-[#A4FF00]" : "text-zinc-500"
+                        }`}
+                      >
+                        {set.is_completed ? "Completed" : "Pending"}
+                      </span>
+                    </div>
+
+                    {/* PERFORMANCE INPUTS */}
+
+                    <div className='grid grid-cols-2 gap-3'>
+                      {trackingType === "reps_weight" && (
+                        <div>
+                          <label className='mb-2 block text-xs text-zinc-400'>
+                            Weight (
+                            {measurementSystem === "imperial" ? "lbs" : "kg"})
+                          </label>
+
+                          <input
+                            type='number'
+                            min='0'
+                            step='any'
+                            inputMode='decimal'
+                            placeholder='0'
+                            value={inputs.weight}
+                            disabled={disabled}
+                            onChange={(e) =>
+                              updateSetInput(set.id, "weight", e.target.value)
+                            }
+                            className={inputClass}
+                          />
+                        </div>
+                      )}
+
+                      {(trackingType === "reps_weight" ||
+                        trackingType === "reps") && (
+                        <div>
+                          <label className='mb-2 block text-xs text-zinc-400'>
+                            Repetitions
+                          </label>
+
+                          <input
+                            type='number'
+                            min='1'
+                            step='1'
+                            inputMode='numeric'
+                            value={inputs.reps}
+                            disabled={disabled}
+                            onChange={(e) =>
+                              updateSetInput(set.id, "reps", e.target.value)
+                            }
+                            className={inputClass}
+                          />
+                        </div>
+                      )}
+
+                      {(trackingType === "duration" ||
+                        trackingType === "distance") && (
+                        <div>
+                          <label className='mb-2 block text-xs text-zinc-400'>
+                            Duration (seconds)
+                          </label>
+
+                          <input
+                            type='number'
+                            min='1'
+                            step='1'
+                            inputMode='numeric'
+                            value={inputs.duration}
+                            disabled={disabled}
+                            onChange={(e) =>
+                              updateSetInput(set.id, "duration", e.target.value)
+                            }
+                            className={inputClass}
+                          />
+                        </div>
+                      )}
+
+                      {trackingType === "distance" && (
+                        <div>
+                          <label className='mb-2 block text-xs text-zinc-400'>
+                            Distance (
+                            {measurementSystem === "imperial" ? "mi" : "km"})
+                          </label>
+
+                          <input
+                            type='number'
+                            min='0'
+                            step='any'
+                            inputMode='decimal'
+                            value={inputs.distance}
+                            disabled={disabled}
+                            onChange={(e) =>
+                              updateSetInput(set.id, "distance", e.target.value)
+                            }
+                            className={inputClass}
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* COMPLETE SET BUTTON */}
+
+                    <button
+                      type='button'
+                      disabled={disabled}
+                      onClick={() => handleCompleteSet(item, set)}
+                      className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition ${
+                        set.is_completed
+                          ? "bg-[#A4FF00]/10 text-[#A4FF00]"
+                          : "bg-[#A4FF00] text-black hover:bg-[#b6ff40] disabled:opacity-50"
+                      }`}
+                    >
+                      {savingSetId === set.id ? (
+                        <>
+                          <Loader2
+                            size={18}
+                            className='animate-spin'
+                          />
+                          Saving...
+                        </>
+                      ) : set.is_completed ? (
+                        "✓ Set Completed"
+                      ) : (
+                        "Complete Set"
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <p className='mt-6 text-center text-xs text-zinc-500'>
+        Measurement system: {formatLabel(measurementSystem)}
+      </p>
+
+      {/* FINISH WORKOUT BUTTON */}
+      {workout.status === "in_progress" && (
+        <div className='mt-8 rounded-2xl border border-white/10 bg-[#111111] p-5'>
+          <h2 className='text-lg font-semibold'>Finish Workout</h2>
+
+          <p className='mt-2 text-sm text-zinc-400'>
+            You have completed {completedSets} of {totalSets} sets. Your
+            recorded performance will be saved.
+          </p>
+
+          <button
+            type='button'
+            disabled={
+              finishingWorkout ||
+              cancellingWorkout ||
+              savingSetId !== null ||
+              completedSets === 0
+            }
+            onClick={() => {
+              if (
+                window.confirm("Are you sure you want to finish this workout?")
+              ) {
+                handleFinishWorkout();
+              }
+            }}
+            className='mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-4 py-4 font-bold text-black transition hover:bg-[#b6ff40] disabled:opacity-50'
+          >
+            {finishingWorkout ? (
+              <>
+                <Loader2
+                  size={20}
+                  className='animate-spin'
+                />
+                Finishing Workout...
+              </>
+            ) : (
+              "Finish Workout"
             )}
-          </div>
-        ) : (
-          <div className={cardClass}>
-            <p className='text-sm text-zinc-400'>
-              Your completed workouts will appear here.
-            </p>
-          </div>
-        )}
-      </section>
-
-      {/* CANCELLED WORKOUTS */}
-      <section className='mt-10'>
-        <div className='mb-4 flex items-center gap-3'>
-          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10'>
-            <AlertCircle
-              size={18}
-              className='text-red-400'
-            />
-          </div>
-
-          <h2 className='text-xl font-semibold tracking-tight text-white'>
-            Cancelled Workouts
-          </h2>
-
-          <span className='rounded-full border border-red-500/25 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-400 tabular-nums'>
-            {cancelledWorkouts.length}
-          </span>
+          </button>
         </div>
+      )}
 
-        {cancelledWorkouts.length > 0 ? (
-          <div className='grid gap-4 xl:grid-cols-2'>
-            {cancelledWorkouts.map(renderWorkoutCard)}
+      {/* CANCEL WORKOUT BUTTON */}
+      {workout.status === "in_progress" && (
+        <div className='mt-4'>
+          <button
+            type='button'
+            disabled={
+              cancellingWorkout || finishingWorkout || savingSetId !== null
+            }
+            onClick={() => {
+              if (
+                window.confirm(
+                  "Are you sure you want to cancel this workout? Your recorded sets will be preserved, but this workout will not count toward your completed workout statistics.",
+                )
+              ) {
+                handleCancelWorkout();
+              }
+            }}
+            className='flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50'
+          >
+            {cancellingWorkout ? (
+              <>
+                <Loader2
+                  size={18}
+                  className='animate-spin'
+                />
+                Cancelling Workout...
+              </>
+            ) : (
+              "Cancel Workout"
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* DELETE WORKOUT BUTTON */}
+      {["planned", "completed", "cancelled"].includes(workout.status) && (
+        <div className='mt-6'>
+          <button
+            type='button'
+            disabled={deletingWorkout || startingWorkout}
+            onClick={() => {
+              if (
+                window.confirm(
+                  "Are you sure you want to permanently delete this workout? All associated exercises and recorded sets will be deleted. This action cannot be undone.",
+                )
+              ) {
+                handleDeleteWorkout();
+              }
+            }}
+            className='flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50'
+          >
+            {deletingWorkout ? (
+              <>
+                <Loader2
+                  size={18}
+                  className='animate-spin'
+                />
+                Deleting Workout...
+              </>
+            ) : (
+              "Delete Workout"
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* ACTION ERROR NOTIFICATION */}
+      {actionError && (
+        <div
+          role='alert'
+          className='fixed inset-x-4 top-4 z-[1000] sm:inset-x-auto sm:right-6 sm:w-96'
+        >
+          <div className='flex items-start gap-3 rounded-xl border border-red-500/30 bg-[#251515] p-4 shadow-xl'>
+            <AlertCircle
+              size={20}
+              className='mt-0.5 shrink-0 text-red-400'
+            />
+
+            <div className='flex-1'>
+              <p className='text-sm font-semibold text-red-400'>
+                Unable to complete set
+              </p>
+
+              <p className='mt-1 text-sm text-red-300'>{actionError}</p>
+            </div>
+
+            <button
+              type='button'
+              aria-label='Dismiss error'
+              onClick={() => setActionError("")}
+              className='text-xl leading-none text-red-400 hover:text-white'
+            >
+              ×
+            </button>
           </div>
-        ) : (
-          <div className={cardClass}>
-            <p className='text-sm text-zinc-400'>
-              You have no cancelled workouts.
-            </p>
+        </div>
+      )}
+
+      {/* FLOATING REST TIMER */}
+      {isRestTimerActive && (
+        <div className='fixed inset-x-4 bottom-24 z-999 sm:inset-x-auto sm:right-6 sm:w-80 lg:bottom-6'>
+          <div className='rounded-2xl border border-[#A4FF00]/30 bg-[#111111] p-5 shadow-2xl'>
+            {/* HEADER */}
+            <div className='flex items-center justify-between'>
+              <div className='flex items-center gap-2'>
+                <Clock
+                  size={20}
+                  className='text-[#A4FF00]'
+                />
+                <h3 className='font-semibold text-white'>Rest Timer</h3>
+              </div>
+
+              <span className='text-xs text-zinc-400'>
+                {isRestTimerPaused ? "Paused" : "Recover"}
+              </span>
+            </div>
+
+            {/* COUNTDOWN */}
+            <div className='my-5 text-center'>
+              <p className='text-5xl font-bold tabular-nums text-[#A4FF00]'>
+                {String(Math.floor(restSecondsRemaining / 60)).padStart(2, "0")}
+                :{String(restSecondsRemaining % 60).padStart(2, "0")}
+              </p>
+
+              <p className='mt-2 text-xs uppercase tracking-widest text-zinc-500'>
+                Rest Remaining
+              </p>
+            </div>
+
+            {/* PROGRESS BAR */}
+            <div className='mb-5 h-2 overflow-hidden rounded-full bg-white/10'>
+              <div
+                className='h-full rounded-full bg-[#A4FF00] transition-all duration-500'
+                style={{
+                  width: `${
+                    restTotalSeconds > 0
+                      ? (restSecondsRemaining / restTotalSeconds) * 100
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
+
+            {/* TIMER CONTROLS */}
+            <div className='grid grid-cols-3 gap-2'>
+              <button
+                type='button'
+                onClick={() => adjustRestTimer(-15)}
+                className='rounded-xl bg-white/10 py-3 text-sm font-semibold text-white hover:bg-white/20'
+              >
+                -15 sec
+              </button>
+
+              <button
+                type='button'
+                onClick={toggleRestTimerPause}
+                className='rounded-xl bg-white/10 py-3 text-sm font-semibold text-white hover:bg-white/20'
+              >
+                {isRestTimerPaused ? "Resume" : "Pause"}
+              </button>
+
+              <button
+                type='button'
+                onClick={() => adjustRestTimer(15)}
+                className='rounded-xl bg-white/10 py-3 text-sm font-semibold text-white hover:bg-white/20'
+              >
+                +15 sec
+              </button>
+            </div>
+
+            {/* SKIP REST */}
+            <button
+              type='button'
+              onClick={skipRestTimer}
+              className='mt-3 w-full rounded-xl bg-[#A4FF00] py-3 text-sm font-bold text-black hover:bg-[#b6ff40]'
+            >
+              Skip Rest
+            </button>
           </div>
-        )}
-      </section>
+        </div>
+      )}
     </main>
   );
 }
