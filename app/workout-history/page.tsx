@@ -198,3 +198,10 @@ export default function WorkoutHistoryPage() {
     });
   }
 
+  const calendarDays =
+    view === "month"
+      ? getMonthDays(displayDate)
+      : getWeekDays(displayDate);
+
+  const selectedWorkouts = workoutsByDate[getDateKey(selectedDate)] ?? [];
+
