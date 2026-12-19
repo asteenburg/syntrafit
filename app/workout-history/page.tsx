@@ -182,4 +182,19 @@ export default function WorkoutHistoryPage() {
     setDisplayDate(nextDate);
   }
 
+  function formatMonthYear(date: Date) {
+    return date.toLocaleDateString("en-CA", {
+      month: "long",
+      year: "numeric",
+    });
+  }
+
+  function formatSelectedDate(date: Date) {
+    return date.toLocaleDateString("en-CA", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
 
