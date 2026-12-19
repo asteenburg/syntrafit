@@ -226,6 +226,47 @@ export default function WorkoutHistoryPage() {
     </div>
   </div>
 </div>
+<div className={cardClass}>
+  <div className="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 className="text-lg font-semibold">
+        {formatMonthYear(displayDate)}
+      </h2>
+      <p className="mt-1 text-sm text-white/45">
+        Select a day to view your completed workouts.
+      </p>
+    </div>
+
+    <div className="flex items-center gap-2">
+      <button
+        onClick={() => navigateCalendar(-1)}
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08]"
+        aria-label="Previous period"
+      >
+        <ChevronLeft size={18} />
+      </button>
+
+      <button
+        onClick={() => {
+          const today = new Date();
+          setDisplayDate(today);
+          setSelectedDate(today);
+        }}
+        className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/70 transition hover:bg-white/[0.08]"
+      >
+        Today
+      </button>
+
+      <button
+        onClick={() => navigateCalendar(1)}
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08]"
+        aria-label="Next period"
+      >
+        <ChevronRight size={18} />
+      </button>
+    </div>
+  </div>
+</div>
     </div>
   );
 }
