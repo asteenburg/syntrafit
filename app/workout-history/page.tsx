@@ -208,8 +208,24 @@ export default function WorkoutHistoryPage() {
   return (
     <div className="min-h-screen bg-[#070807] px-4 py-8 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-8">
+  <div className="flex items-center gap-3">
+    <Link
+      href="/workouts"
+      className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08] hover:text-white"
+    >
+      <ArrowLeft size={18} />
+    </Link>
 
-      </div>
+    <div>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        Workout History
+      </h1>
+      <p className="mt-1 text-sm text-white/45">
+        Your training activity at a glance.
+      </p>
+    </div>
+  </div>
+</div>
     </div>
   );
 }
