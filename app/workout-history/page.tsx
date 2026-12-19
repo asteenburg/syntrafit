@@ -5,18 +5,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import {
-  Activity,
   ArrowLeft,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   Dumbbell,
   Clock,
   Layers,
   Loader2,
   AlertCircle,
   Trophy,
-  CalendarRange,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -47,10 +42,6 @@ export default function WorkoutHistoryPage() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const [view, setView] = useState<"month" | "week">("month");
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [displayDate, setDisplayDate] = useState(new Date());
 
   useEffect(() => {
     async function loadWorkouts() {
@@ -105,168 +96,56 @@ export default function WorkoutHistoryPage() {
       }
     }
 
-
     loadWorkouts();
   }, []);
 
-  
-  const workoutsByDate = workouts.reduce<Record<string, Workout[]>>(
-    (groups, workout) => {
-      if (!workout.completed_at) return groups;
-
-      const date = new Date(workout.completed_at);
-      const dateKey = [
-        date.getFullYear(),
-        String(date.getMonth() + 1).padStart(2, "0"),
-        String(date.getDate()).padStart(2, "0"),
-      ].join("-");
-
-      if (!groups[dateKey]) groups[dateKey] = [];
-      groups[dateKey].push(workout);
-
-      return groups;
-    },
-    {},
-  );
-
-  function getDateKey(date: Date) {
-    return [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, "0"),
-      String(date.getDate()).padStart(2, "0"),
-    ].join("-");
-  }
-
-  function getMonthDays(date: Date) {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    const days: (Date | null)[] = [
-      ...Array(firstDay).fill(null),
-      ...Array.from(
-        { length: daysInMonth },
-        (_, index) => new Date(year, month, index + 1),
-      ),
-    ];
-
-    while (days.length % 7 !== 0) {
-      days.push(null);
-    }
-
-    return days;
-  }
-
-  function getWeekDays(date: Date) {
-    const start = new Date(date);
-    start.setDate(start.getDate() - start.getDay());
-
-    return Array.from({ length: 7 }, (_, index) => {
-      const day = new Date(start);
-      day.setDate(start.getDate() + index);
-      return day;
-    });
-  }
-
-  function navigateCalendar(direction: number) {
-    const nextDate = new Date(displayDate);
-
-    if (view === "month") {
-      nextDate.setMonth(nextDate.getMonth() + direction);
-    } else {
-      nextDate.setDate(nextDate.getDate() + direction * 7);
-    }
-
-    setDisplayDate(nextDate);
-  }
-
-  function formatMonthYear(date: Date) {
-    return date.toLocaleDateString("en-CA", {
-      month: "long",
-      year: "numeric",
-    });
-  }
-
-  function formatSelectedDate(date: Date) {
-    return date.toLocaleDateString("en-CA", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
-  }
-
-  const calendarDays =
-    view === "month"
-      ? getMonthDays(displayDate)
-      : getWeekDays(displayDate);
-
-  const selectedWorkouts = workoutsByDate[getDateKey(selectedDate)] ?? [];
-  
   return (
     <div className="min-h-screen bg-[#070807] px-4 py-8 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-8">
-  <div className="flex items-center gap-3">
-    <Link
-      href="/workouts"
-      className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08] hover:text-white"
-    >
-      <ArrowLeft size={18} />
-    </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/workouts"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08] hover:text-white"
+          >
+            <ArrowLeft size={18} />
+          </Link>
 
-    <div>
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-        Workout History
-      </h1>
-      <p className="mt-1 text-sm text-white/45">
-        Your training activity at a glance.
-      </p>
-    </div>
-  </div>
-</div>
-<div className={cardClass}>
-  <div className="flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h2 className="text-lg font-semibold">
-        {formatMonthYear(displayDate)}
-      </h2>
-      <p className="mt-1 text-sm text-white/45">
-        Select a day to view your completed workouts.
-      </p>
-    </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Workout History
+            </h1>
+            <p className="mt-1 text-sm text-white/45">
+              Your training activity at a glance.
+            </p>
+          </div>
+        </div>
 
-    <div className="flex items-center gap-2">
-      <button
-        onClick={() => navigateCalendar(-1)}
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08]"
-        aria-label="Previous period"
-      >
-        <ChevronLeft size={18} />
-      </button>
+        {loading && (
+          <div className="flex items-center justify-center gap-3 py-16 text-white/50">
+            <Loader2 className="animate-spin" size={20} />
+            <span>Loading workout history...</span>
+          </div>
+        )}
 
-      <button
-        onClick={() => {
-          const today = new Date();
-          setDisplayDate(today);
-          setSelectedDate(today);
-        }}
-        className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/70 transition hover:bg-white/[0.08]"
-      >
-        Today
-      </button>
+        {error && (
+          <div className="flex items-center gap-3 rounded-2xl border border-red-500/20 bg-red-500/5 p-5 text-red-300">
+            <AlertCircle size={20} />
+            <span>{error}</span>
+          </div>
+        )}
 
-      <button
-        onClick={() => navigateCalendar(1)}
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08]"
-        aria-label="Next period"
-      >
-        <ChevronRight size={18} />
-      </button>
-    </div>
-  </div>
-</div>
+        {!loading && !error && workouts.length === 0 && (
+          <div className={cardClass}>
+            <div className="py-12 text-center">
+              <Dumbbell className="mx-auto mb-4 text-white/30" size={32} />
+              <h2 className="text-lg font-semibold">No completed workouts yet</h2>
+              <p className="mt-2 text-sm text-white/45">
+                Your completed workouts will appear here.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
