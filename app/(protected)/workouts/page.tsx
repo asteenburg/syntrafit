@@ -48,6 +48,9 @@ export default function WorkoutsPage() {
   const [error, setError] = useState("");
 
   const [workoutPRCounts, setWorkoutPRCounts] = useState<
+  const [calendarView, setCalendarView] = useState<"month" | "week">("month");
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [displayDate, setDisplayDate] = useState(new Date());
     Record<string, number>
   >({});
 
@@ -151,27 +154,102 @@ export default function WorkoutsPage() {
         new Date(b.completed_at ?? b.created_at).getTime() -
         new Date(a.completed_at ?? a.created_at).getTime(),
     );
-  const groupedCompletedWorkouts = completedWorkouts.reduce<
-    Record<string, Workout[]>
-  >((groups, workout) => {
-    const date = workout.completed_at
-      ? new Date(workout.completed_at).toLocaleDateString("en-CA", {
-          weekday: "long",
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
-      : "Completion date unavailable";
+  const workoutsByDate = completedWorkouts.reduce<
+  Record<string, Workout[]>
+>((groups, workout) => {
+  if (!workout.completed_at) return groups;
 
-    if (!groups[date]) {
-      groups[date] = [];
-    }
+  const dateKey = getDateKey(new Date(workout.completed_at));
 
-    groups[date].push(workout);
+  if (!groups[dateKey]) {
+    groups[dateKey] = [];
+  }
 
-    return groups;
-  }, {});
+  groups[dateKey].push(workout);
 
+  return groups;
+}, {});
+
+const calendarDays =
+  calendarView === "month"
+    ? getMonthDays(displayDate)
+    : getWeekDays(displayDate);
+
+const selectedWorkouts = workoutsByDate[getDateKey(selectedDate)] ?? [];
+
+  function getDateKey(date: Date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
+function getMonthDays(date: Date) {
+  const year = date.getFullYear();
+  const month = date.getMonth();
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const days: (Date | null)[] = [
+    ...Array(firstDay).fill(null),
+    ...Array.from(
+      { length: daysInMonth },
+      (_, index) => new Date(year, month, index + 1),
+    ),
+  ];
+
+  while (days.length % 7 !== 0) {
+    days.push(null);
+  }
+
+  return days;
+}
+
+function getWeekDays(date: Date) {
+  const start = new Date(date);
+  start.setDate(start.getDate() - start.getDay());
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(start);
+    day.setDate(start.getDate() + index);
+    return day;
+  });
+}
+
+function navigateCalendar(direction: number) {
+  if (calendarView === "month") {
+    setDisplayDate(
+      new Date(
+        displayDate.getFullYear(),
+        displayDate.getMonth() + direction,
+        1,
+      ),
+    );
+  } else {
+    const nextDate = new Date(displayDate);
+    nextDate.setDate(nextDate.getDate() + direction * 7);
+    setDisplayDate(nextDate);
+  }
+}
+
+function formatMonthYear(date: Date) {
+  return date.toLocaleDateString("en-CA", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatSelectedDate(date: Date) {
+  return date.toLocaleDateString("en-CA", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+  
   function getWorkoutStats(workout: Workout) {
     const exerciseCount = workout.workout_exercises.length;
 
