@@ -204,4 +204,12 @@ export default function WorkoutHistoryPage() {
       : getWeekDays(displayDate);
 
   const selectedWorkouts = workoutsByDate[getDateKey(selectedDate)] ?? [];
+  
+  return (
+    <div className="min-h-screen bg-[#070807] px-4 py-8 text-white sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-8">
 
+      </div>
+    </div>
+  );
+}
