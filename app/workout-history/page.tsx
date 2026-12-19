@@ -105,6 +105,81 @@ export default function WorkoutHistoryPage() {
       }
     }
 
+
     loadWorkouts();
   }, []);
+
+  
+  const workoutsByDate = workouts.reduce<Record<string, Workout[]>>(
+    (groups, workout) => {
+      if (!workout.completed_at) return groups;
+
+      const date = new Date(workout.completed_at);
+      const dateKey = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+      ].join("-");
+
+      if (!groups[dateKey]) groups[dateKey] = [];
+      groups[dateKey].push(workout);
+
+      return groups;
+    },
+    {},
+  );
+
+  function getDateKey(date: Date) {
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+  }
+
+  function getMonthDays(date: Date) {
+    const year = date.getFullYear();
+    const month = date.getMonth();
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const days: (Date | null)[] = [
+      ...Array(firstDay).fill(null),
+      ...Array.from(
+        { length: daysInMonth },
+        (_, index) => new Date(year, month, index + 1),
+      ),
+    ];
+
+    while (days.length % 7 !== 0) {
+      days.push(null);
+    }
+
+    return days;
+  }
+
+  function getWeekDays(date: Date) {
+    const start = new Date(date);
+    start.setDate(start.getDate() - start.getDay());
+
+    return Array.from({ length: 7 }, (_, index) => {
+      const day = new Date(start);
+      day.setDate(start.getDate() + index);
+      return day;
+    });
+  }
+
+  function navigateCalendar(direction: number) {
+    const nextDate = new Date(displayDate);
+
+    if (view === "month") {
+      nextDate.setMonth(nextDate.getMonth() + direction);
+    } else {
+      nextDate.setDate(nextDate.getDate() + direction * 7);
+    }
+
+    setDisplayDate(nextDate);
+  }
+
 
