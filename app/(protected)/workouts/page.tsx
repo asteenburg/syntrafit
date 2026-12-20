@@ -16,6 +16,10 @@ import {
   Zap,
   Trophy,
   Target,
+  CalendarDays,
+  CalendarRange,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -48,11 +52,12 @@ export default function WorkoutsPage() {
   const [error, setError] = useState("");
 
   const [workoutPRCounts, setWorkoutPRCounts] = useState<
+    Record<string, number>
+  >({});
+
   const [calendarView, setCalendarView] = useState<"month" | "week">("month");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [displayDate, setDisplayDate] = useState(new Date());
-    Record<string, number>
-  >({});
 
   useEffect(() => {
     async function loadWorkouts() {
@@ -154,102 +159,103 @@ export default function WorkoutsPage() {
         new Date(b.completed_at ?? b.created_at).getTime() -
         new Date(a.completed_at ?? a.created_at).getTime(),
     );
-  const workoutsByDate = completedWorkouts.reduce<
-  Record<string, Workout[]>
->((groups, workout) => {
-  if (!workout.completed_at) return groups;
+  const workoutsByDate = completedWorkouts.reduce<Record<string, Workout[]>>(
+    (groups, workout) => {
+      if (!workout.completed_at) return groups;
 
-  const dateKey = getDateKey(new Date(workout.completed_at));
+      const dateKey = getDateKey(new Date(workout.completed_at));
 
-  if (!groups[dateKey]) {
-    groups[dateKey] = [];
-  }
+      if (!groups[dateKey]) {
+        groups[dateKey] = [];
+      }
 
-  groups[dateKey].push(workout);
+      groups[dateKey].push(workout);
 
-  return groups;
-}, {});
+      return groups;
+    },
+    {},
+  );
 
-const calendarDays =
-  calendarView === "month"
-    ? getMonthDays(displayDate)
-    : getWeekDays(displayDate);
+  const calendarDays =
+    calendarView === "month"
+      ? getMonthDays(displayDate)
+      : getWeekDays(displayDate);
 
-const selectedWorkouts = workoutsByDate[getDateKey(selectedDate)] ?? [];
+  const selectedWorkouts = workoutsByDate[getDateKey(selectedDate)] ?? [];
 
   function getDateKey(date: Date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-}
-
-function getMonthDays(date: Date) {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const days: (Date | null)[] = [
-    ...Array(firstDay).fill(null),
-    ...Array.from(
-      { length: daysInMonth },
-      (_, index) => new Date(year, month, index + 1),
-    ),
-  ];
-
-  while (days.length % 7 !== 0) {
-    days.push(null);
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
   }
 
-  return days;
-}
+  function getMonthDays(date: Date) {
+    const year = date.getFullYear();
+    const month = date.getMonth();
 
-function getWeekDays(date: Date) {
-  const start = new Date(date);
-  start.setDate(start.getDate() - start.getDay());
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-  return Array.from({ length: 7 }, (_, index) => {
-    const day = new Date(start);
-    day.setDate(start.getDate() + index);
-    return day;
-  });
-}
-
-function navigateCalendar(direction: number) {
-  if (calendarView === "month") {
-    setDisplayDate(
-      new Date(
-        displayDate.getFullYear(),
-        displayDate.getMonth() + direction,
-        1,
+    const days: (Date | null)[] = [
+      ...Array(firstDay).fill(null),
+      ...Array.from(
+        { length: daysInMonth },
+        (_, index) => new Date(year, month, index + 1),
       ),
-    );
-  } else {
-    const nextDate = new Date(displayDate);
-    nextDate.setDate(nextDate.getDate() + direction * 7);
-    setDisplayDate(nextDate);
+    ];
+
+    while (days.length % 7 !== 0) {
+      days.push(null);
+    }
+
+    return days;
   }
-}
 
-function formatMonthYear(date: Date) {
-  return date.toLocaleDateString("en-CA", {
-    month: "long",
-    year: "numeric",
-  });
-}
+  function getWeekDays(date: Date) {
+    const start = new Date(date);
+    start.setDate(start.getDate() - start.getDay());
 
-function formatSelectedDate(date: Date) {
-  return date.toLocaleDateString("en-CA", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-  
+    return Array.from({ length: 7 }, (_, index) => {
+      const day = new Date(start);
+      day.setDate(start.getDate() + index);
+      return day;
+    });
+  }
+
+  function navigateCalendar(direction: number) {
+    if (calendarView === "month") {
+      setDisplayDate(
+        new Date(
+          displayDate.getFullYear(),
+          displayDate.getMonth() + direction,
+          1,
+        ),
+      );
+    } else {
+      const nextDate = new Date(displayDate);
+      nextDate.setDate(nextDate.getDate() + direction * 7);
+      setDisplayDate(nextDate);
+    }
+  }
+
+  function formatMonthYear(date: Date) {
+    return date.toLocaleDateString("en-CA", {
+      month: "long",
+      year: "numeric",
+    });
+  }
+
+  function formatSelectedDate(date: Date) {
+    return date.toLocaleDateString("en-CA", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
   function getWorkoutStats(workout: Workout) {
     const exerciseCount = workout.workout_exercises.length;
 
@@ -360,25 +366,22 @@ function formatSelectedDate(date: Date) {
       >
         {/* WORKOUT HEADER */}
 
-        <div className='flex items-start justify-between gap-3'>
-          <div className='flex min-w-0 items-start gap-3'>
-            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition duration-200 group-hover:border-[#A4FF00]/45 group-hover:bg-[#A4FF00]/15'>
-              <Dumbbell
-                size={22}
-                className='text-[#A4FF00]'
-              />
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition duration-200 group-hover:border-[#A4FF00]/45 group-hover:bg-[#A4FF00]/15">
+              <Dumbbell size={22} className="text-[#A4FF00]" />
             </div>
 
-            <div className='min-w-0'>
-              <h3 className='truncate font-bold text-white transition-colors group-hover:text-[#A4FF00]'>
+            <div className="min-w-0">
+              <h3 className="truncate font-bold text-white transition-colors group-hover:text-[#A4FF00]">
                 {workout.name}
               </h3>
 
-              <p className='mt-1 text-xs font-medium text-zinc-400'>
+              <p className="mt-1 text-xs font-medium text-zinc-400">
                 {formatLabel(workout.source)}
               </p>
 
-              <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
+              <p className="mt-1 text-xs text-zinc-400 tabular-nums">
                 {getWorkoutTimestamp(workout)}
               </p>
             </div>
@@ -398,8 +401,8 @@ function formatSelectedDate(date: Date) {
         {/* PERSONAL RECORD ACHIEVEMENTS */}
 
         {isCompleted && prCount > 0 && (
-          <div className='mt-4'>
-            <span className='inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/35 bg-gradient-to-r from-[#FACC15]/15 to-[#FACC15]/[0.06] px-3 py-1.5 text-xs font-bold text-[#FACC15] shadow-[0_0_18px_-6px_rgba(250,204,21,0.45)]'>
+          <div className="mt-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FACC15]/35 bg-gradient-to-r from-[#FACC15]/15 to-[#FACC15]/[0.06] px-3 py-1.5 text-xs font-bold text-[#FACC15] shadow-[0_0_18px_-6px_rgba(250,204,21,0.45)]">
               <Trophy size={14} />
               {prCount === 1 ? "New PR" : `${prCount} New PRs`}
             </span>
@@ -408,62 +411,53 @@ function formatSelectedDate(date: Date) {
 
         {/* WORKOUT STATISTICS */}
 
-        <div className='mt-5 grid grid-cols-3 gap-2'>
-          <div className='rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3'>
-            <Dumbbell
-              size={16}
-              className='mb-2 text-[#A4FF00]/80'
-            />
+        <div className="mt-5 grid grid-cols-3 gap-2">
+          <div className="rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3">
+            <Dumbbell size={16} className="mb-2 text-[#A4FF00]/80" />
 
-            <p className='font-extrabold text-white tabular-nums'>
+            <p className="font-extrabold text-white tabular-nums">
               {stats.exerciseCount}
             </p>
 
-            <p className='text-xs text-zinc-400'>Exercises</p>
+            <p className="text-xs text-zinc-400">Exercises</p>
           </div>
 
-          <div className='rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3'>
-            <Layers
-              size={16}
-              className='mb-2 text-[#A4FF00]/80'
-            />
+          <div className="rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3">
+            <Layers size={16} className="mb-2 text-[#A4FF00]/80" />
 
-            <p className='font-extrabold text-white tabular-nums'>
+            <p className="font-extrabold text-white tabular-nums">
               {stats.completedSets}/{stats.totalSets}
             </p>
 
-            <p className='text-xs text-zinc-400'>Sets</p>
+            <p className="text-xs text-zinc-400">Sets</p>
           </div>
 
-          <div className='rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3'>
-            <Clock
-              size={16}
-              className='mb-2 text-[#A4FF00]/80'
-            />
+          <div className="rounded-xl border border-white/[0.07] bg-[#1A1C18] p-3">
+            <Clock size={16} className="mb-2 text-[#A4FF00]/80" />
 
-            <p className='font-extrabold text-white tabular-nums'>
+            <p className="font-extrabold text-white tabular-nums">
               {formatDuration(workout.duration_seconds)}
             </p>
 
-            <p className='text-xs text-zinc-400'>Duration</p>
+            <p className="text-xs text-zinc-400">Duration</p>
           </div>
         </div>
 
         {/* WORKOUT PROGRESS */}
 
         {(isActive || isCompleted) && (
-          <div className='mt-5'>
-            <div className='mb-2 flex justify-between text-xs'>
-              <span className='font-medium text-zinc-400'>Sets completed</span>
+          <div className="mt-5">
+            <div className="mb-2 flex justify-between text-xs">
+              <span className="font-medium text-zinc-400">Sets completed</span>
 
-              <span className='font-bold text-[#A4FF00] tabular-nums'>
+              <span className="font-bold text-[#A4FF00] tabular-nums">
                 {stats.progress}%
               </span>
             </div>
 
-            <div className='h-2 overflow-hidden rounded-full border border-white/[0.05] bg-black/50'>
+            <div className="h-2 overflow-hidden rounded-full border border-white/[0.05] bg-black/50">
               <div
-                className='h-full rounded-full bg-gradient-to-r from-[#8CE800] to-[#A4FF00] shadow-[0_0_12px_rgba(164,255,0,0.45)] transition-all duration-300'
+                className="h-full rounded-full bg-gradient-to-r from-[#8CE800] to-[#A4FF00] shadow-[0_0_12px_rgba(164,255,0,0.45)] transition-all duration-300"
                 style={{ width: `${stats.progress}%` }}
               />
             </div>
@@ -484,7 +478,7 @@ function formatSelectedDate(date: Date) {
 
           <ArrowRight
             size={16}
-            className='transition-transform duration-150 group-hover:translate-x-0.5'
+            className="transition-transform duration-150 group-hover:translate-x-0.5"
           />
         </Link>
       </article>
@@ -493,12 +487,9 @@ function formatSelectedDate(date: Date) {
 
   if (loading) {
     return (
-      <div className='flex min-h-[70vh] items-center justify-center'>
-        <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[0_0_28px_rgba(164,255,0,0.18)]'>
-          <Loader2
-            size={30}
-            className='animate-spin text-[#A4FF00]'
-          />
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[0_0_28px_rgba(164,255,0,0.18)]">
+          <Loader2 size={30} className="animate-spin text-[#A4FF00]" />
         </div>
       </div>
     );
@@ -506,12 +497,9 @@ function formatSelectedDate(date: Date) {
 
   if (error) {
     return (
-      <main className='mx-auto max-w-6xl px-4 py-10 text-white'>
-        <div className='flex items-center gap-3 rounded-xl border border-red-500/30 bg-gradient-to-r from-red-950/50 to-red-950/20 p-4 text-sm text-red-300 shadow-[0_10px_24px_-14px_rgba(239,68,68,0.45)]'>
-          <AlertCircle
-            size={20}
-            className='shrink-0 text-red-400'
-          />
+      <main className="mx-auto max-w-6xl px-4 py-10 text-white">
+        <div className="flex items-center gap-3 rounded-xl border border-red-500/30 bg-gradient-to-r from-red-950/50 to-red-950/20 p-4 text-sm text-red-300 shadow-[0_10px_24px_-14px_rgba(239,68,68,0.45)]">
+          <AlertCircle size={20} className="shrink-0 text-red-400" />
           {error}
         </div>
       </main>
@@ -519,33 +507,33 @@ function formatSelectedDate(date: Date) {
   }
 
   return (
-    <main className='relative mx-auto max-w-6xl px-4 py-8 text-white selection:bg-[#A4FF00] selection:text-black sm:px-8 lg:py-10'>
+    <main className="relative mx-auto max-w-6xl px-4 py-8 text-white selection:bg-[#A4FF00] selection:text-black sm:px-8 lg:py-10">
       <div
-        aria-hidden='true'
-        className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] bg-[radial-gradient(ellipse_at_top,rgba(164,255,0,0.13),transparent_68%)]'
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] bg-[radial-gradient(ellipse_at_top,rgba(164,255,0,0.13),transparent_68%)]"
       />
 
       {/* PAGE HEADER */}
 
-      <div className='mb-8 flex flex-wrap items-center justify-between gap-4'>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase'>
-            <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
+          <p className="mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]" />
             Training
           </p>
 
-          <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl'>
+          <h1 className="bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
             My Workouts
           </h1>
 
-          <p className='mt-2 text-sm text-zinc-400'>
+          <p className="mt-2 text-sm text-zinc-400">
             Manage your training and review your performance.
           </p>
         </div>
 
         <Link
-          href='/generator'
-          className='flex items-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-extrabold text-black shadow-[0_12px_28px_-8px_rgba(164,255,0,0.42)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)]'
+          href="/generator"
+          className="flex items-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-extrabold text-black shadow-[0_12px_28px_-8px_rgba(164,255,0,0.42)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)]"
         >
           <Zap size={18} />
           Generate Workout
@@ -553,19 +541,19 @@ function formatSelectedDate(date: Date) {
       </div>
 
       <Link
-        href='/goals'
-        className='group mb-8 flex items-center justify-between gap-4 rounded-2xl border border-[#A4FF00]/25 bg-gradient-to-r from-[#A4FF00]/[0.12] via-[#141712] to-[#0E0F0D] p-4 shadow-[0_12px_28px_-14px_rgba(164,255,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/50 sm:p-5'
+        href="/goals"
+        className="group mb-8 flex items-center justify-between gap-4 rounded-2xl border border-[#A4FF00]/25 bg-gradient-to-r from-[#A4FF00]/[0.12] via-[#141712] to-[#0E0F0D] p-4 shadow-[0_12px_28px_-14px_rgba(164,255,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/50 sm:p-5"
       >
-        <div className='flex items-center gap-4'>
-          <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/15 text-[#A4FF00] shadow-[0_0_18px_-6px_rgba(164,255,0,0.4)]'>
+        <div className="flex items-center gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/15 text-[#A4FF00] shadow-[0_0_18px_-6px_rgba(164,255,0,0.4)]">
             <Target size={22} />
           </div>
 
           <div>
-            <h2 className='font-semibold text-white transition-colors group-hover:text-[#A4FF00]'>
+            <h2 className="font-semibold text-white transition-colors group-hover:text-[#A4FF00]">
               Set Your Fitness Goals
             </h2>
-            <p className='mt-1 text-xs text-zinc-400 sm:text-sm'>
+            <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
               Set targets, track progress and stay motivated.
             </p>
           </div>
@@ -573,88 +561,76 @@ function formatSelectedDate(date: Date) {
 
         <ArrowRight
           size={20}
-          className='shrink-0 text-[#A4FF00] transition duration-200 group-hover:translate-x-1'
+          className="shrink-0 text-[#A4FF00] transition duration-200 group-hover:translate-x-1"
         />
       </Link>
 
       {/* SUMMARY STATISTICS */}
 
-      <div className='mb-10 grid grid-cols-3 gap-3'>
+      <div className="mb-10 grid grid-cols-3 gap-3">
         <div
           className={`${cardClass} hover:-translate-y-0.5 hover:border-[#A4FF00]/30`}
         >
-          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
-            <Activity
-              size={20}
-              className='text-[#A4FF00]'
-            />
+          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10">
+            <Activity size={20} className="text-[#A4FF00]" />
           </div>
 
-          <p className='text-3xl font-extrabold text-white tabular-nums'>
+          <p className="text-3xl font-extrabold text-white tabular-nums">
             {activeWorkouts.length}
           </p>
 
-          <p className='mt-1 text-xs font-medium text-zinc-400'>Active</p>
+          <p className="mt-1 text-xs font-medium text-zinc-400">Active</p>
         </div>
 
         <div
           className={`${cardClass} hover:-translate-y-0.5 hover:border-[#A4FF00]/30`}
         >
-          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
-            <Bookmark
-              size={20}
-              className='text-[#A4FF00]'
-            />
+          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10">
+            <Bookmark size={20} className="text-[#A4FF00]" />
           </div>
 
-          <p className='text-3xl font-extrabold text-white tabular-nums'>
+          <p className="text-3xl font-extrabold text-white tabular-nums">
             {savedWorkouts.length}
           </p>
 
-          <p className='mt-1 text-xs font-medium text-zinc-400'>Saved</p>
+          <p className="mt-1 text-xs font-medium text-zinc-400">Saved</p>
         </div>
 
         <div
           className={`${cardClass} hover:-translate-y-0.5 hover:border-[#A4FF00]/30`}
         >
-          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
-            <CheckCircle2
-              size={20}
-              className='text-[#A4FF00]'
-            />
+          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10">
+            <CheckCircle2 size={20} className="text-[#A4FF00]" />
           </div>
 
-          <p className='text-3xl font-extrabold text-white tabular-nums'>
+          <p className="text-3xl font-extrabold text-white tabular-nums">
             {completedWorkouts.length}
           </p>
 
-          <p className='mt-1 text-xs font-medium text-zinc-400'>Completed</p>
+          <p className="mt-1 text-xs font-medium text-zinc-400">Completed</p>
         </div>
       </div>
 
       {/* ACTIVE WORKOUTS */}
 
-      <section className='mb-10'>
-        <div className='mb-4 flex items-center gap-2.5'>
-          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
-            <Activity
-              size={17}
-              className='text-[#A4FF00]'
-            />
+      <section className="mb-10">
+        <div className="mb-4 flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10">
+            <Activity size={17} className="text-[#A4FF00]" />
           </div>
 
-          <h2 className='text-xl font-bold tracking-tight text-white'>
+          <h2 className="text-xl font-bold tracking-tight text-white">
             Active Workouts
           </h2>
         </div>
 
         {activeWorkouts.length > 0 ? (
-          <div className='grid gap-4 xl:grid-cols-2'>
+          <div className="grid gap-4 xl:grid-cols-2">
             {activeWorkouts.map(renderWorkoutCard)}
           </div>
         ) : (
           <div className={cardClass}>
-            <p className='text-sm text-zinc-400'>
+            <p className="text-sm text-zinc-400">
               You have no active workouts.
             </p>
           </div>
@@ -663,75 +639,200 @@ function formatSelectedDate(date: Date) {
 
       {/* SAVED WORKOUTS */}
 
-      <section className='mb-10'>
-        <div className='mb-4 flex items-center gap-2.5'>
-          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
-            <Bookmark
-              size={17}
-              className='text-[#A4FF00]'
-            />
+      <section className="mb-10">
+        <div className="mb-4 flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10">
+            <Bookmark size={17} className="text-[#A4FF00]" />
           </div>
 
-          <h2 className='text-xl font-bold tracking-tight text-white'>
+          <h2 className="text-xl font-bold tracking-tight text-white">
             Saved Workouts
           </h2>
         </div>
 
         {savedWorkouts.length > 0 ? (
-          <div className='grid gap-4 xl:grid-cols-2'>
+          <div className="grid gap-4 xl:grid-cols-2">
             {savedWorkouts.map(renderWorkoutCard)}
           </div>
         ) : (
           <div className={cardClass}>
-            <p className='text-sm text-zinc-400'>You have no saved workouts.</p>
+            <p className="text-sm text-zinc-400">You have no saved workouts.</p>
           </div>
         )}
       </section>
 
       {/* COMPLETED WORKOUT HISTORY */}
 
-      <section>
-        <div className='mb-4 flex items-center gap-2.5'>
-          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
-            <CheckCircle2
-              size={17}
-              className='text-[#A4FF00]'
-            />
+      <section className="mb-10">
+        <div className="mb-4 flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10">
+            <CheckCircle2 size={17} className="text-[#A4FF00]" />
           </div>
 
-          <h2 className='text-xl font-bold tracking-tight text-white'>
+          <h2 className="text-xl font-bold tracking-tight text-white">
             Workout History
           </h2>
         </div>
 
         {completedWorkouts.length > 0 ? (
-          <div className='space-y-8'>
-            {Object.entries(groupedCompletedWorkouts).map(
-              ([date, dailyWorkouts]) => (
-                <div key={date}>
-                  <div className='mb-4 flex items-center gap-3'>
-                    <h3 className='text-sm font-semibold text-zinc-300'>
-                      {date}
-                    </h3>
+          <div className={cardClass}>
+            {/* CALENDAR HEADER */}
 
-                    <div className='h-px flex-1 bg-gradient-to-r from-white/15 to-transparent' />
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigateCalendar(-1)}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:border-[#A4FF00]/30 hover:text-[#A4FF00]"
+                  aria-label="Previous month or week"
+                >
+                  <ChevronLeft size={18} />
+                </button>
 
-                    <span className='rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-xs font-medium text-zinc-400 tabular-nums'>
-                      {dailyWorkouts.length}{" "}
-                      {dailyWorkouts.length === 1 ? "workout" : "workouts"}
-                    </span>
-                  </div>
+                <h3 className="min-w-[150px] text-lg font-bold text-white">
+                  {formatMonthYear(displayDate)}
+                </h3>
 
-                  <div className='grid gap-4 xl:grid-cols-2'>
-                    {dailyWorkouts.map(renderWorkoutCard)}
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => navigateCalendar(1)}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:border-[#A4FF00]/30 hover:text-[#A4FF00]"
+                  aria-label="Next month or week"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDisplayDate(new Date());
+                    setSelectedDate(new Date());
+                  }}
+                  className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:border-[#A4FF00]/30 hover:text-[#A4FF00]"
+                >
+                  Today
+                </button>
+
+                <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-black/20 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setCalendarView("month")}
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${
+                      calendarView === "month"
+                        ? "bg-[#A4FF00]/15 text-[#A4FF00]"
+                        : "text-zinc-400 hover:text-white"
+                    }`}
+                    aria-label="Month view"
+                    title="Month view"
+                  >
+                    <CalendarDays size={18} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setCalendarView("week")}
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${
+                      calendarView === "week"
+                        ? "bg-[#A4FF00]/15 text-[#A4FF00]"
+                        : "text-zinc-400 hover:text-white"
+                    }`}
+                    aria-label="Week view"
+                    title="Week view"
+                  >
+                    <CalendarRange size={18} />
+                  </button>
                 </div>
-              ),
-            )}
+              </div>
+            </div>
+
+            {/* CALENDAR GRID */}
+
+            <div className="grid grid-cols-7 gap-1 sm:gap-2">
+              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+                <div
+                  key={day}
+                  className="py-2 text-center text-[10px] font-bold tracking-wider text-zinc-500 uppercase sm:text-xs"
+                >
+                  {day}
+                </div>
+              ))}
+
+              {calendarDays.map((day, index) => {
+                if (!day) {
+                  return <div key={`empty-${index}`} />;
+                }
+
+                const dateKey = getDateKey(day);
+                const dayWorkouts = workoutsByDate[dateKey] ?? [];
+                const isSelected = getDateKey(selectedDate) === dateKey;
+                const isToday = getDateKey(new Date()) === dateKey;
+
+                return (
+                  <button
+                    key={dateKey}
+                    type="button"
+                    onClick={() => setSelectedDate(day)}
+                    className={`relative flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border transition sm:min-h-[68px] ${
+                      isSelected
+                        ? "border-[#A4FF00]/60 bg-[#A4FF00]/15 text-[#A4FF00] shadow-[0_0_16px_-6px_rgba(164,255,0,0.35)]"
+                        : dayWorkouts.length > 0
+                          ? "border-[#A4FF00]/20 bg-[#A4FF00]/[0.04] text-white hover:border-[#A4FF00]/50"
+                          : "border-transparent bg-white/[0.02] text-zinc-400 hover:border-white/10 hover:bg-white/[0.05]"
+                    }`}
+                  >
+                    <span
+                      className={`text-sm font-semibold tabular-nums sm:text-base ${
+                        isToday && !isSelected ? "text-[#A4FF00]" : ""
+                      }`}
+                    >
+                      {day.getDate()}
+                    </span>
+
+                    {dayWorkouts.length > 0 && (
+                      <span className="flex items-center gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#A4FF00]" />
+                        <span className="text-[9px] font-bold text-[#A4FF00]">
+                          {dayWorkouts.length}
+                        </span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* SELECTED DATE WORKOUTS */}
+
+            <div className="mt-7 border-t border-white/10 pt-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold text-white">
+                  {formatSelectedDate(selectedDate)}
+                </h3>
+
+                <span className="text-xs font-medium text-zinc-400">
+                  {selectedWorkouts.length}{" "}
+                  {selectedWorkouts.length === 1 ? "workout" : "workouts"}
+                </span>
+              </div>
+
+              {selectedWorkouts.length > 0 ? (
+                <div className="grid gap-4 xl:grid-cols-2">
+                  {selectedWorkouts.map(renderWorkoutCard)}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-white/[0.07] bg-black/20 p-5 text-center">
+                  <p className="text-sm text-zinc-400">
+                    No completed workouts on this date.
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         ) : (
           <div className={cardClass}>
-            <p className='text-sm text-zinc-400'>
+            <p className="text-sm text-zinc-400">
               Your completed workouts will appear here.
             </p>
           </div>
@@ -739,31 +840,28 @@ function formatSelectedDate(date: Date) {
       </section>
 
       {/* CANCELLED WORKOUTS */}
-      <section className='mt-10'>
-        <div className='mb-4 flex items-center gap-3'>
-          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10'>
-            <AlertCircle
-              size={18}
-              className='text-red-400'
-            />
+      <section className="mt-10">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10">
+            <AlertCircle size={18} className="text-red-400" />
           </div>
 
-          <h2 className='text-xl font-semibold tracking-tight text-white'>
+          <h2 className="text-xl font-semibold tracking-tight text-white">
             Cancelled Workouts
           </h2>
 
-          <span className='rounded-full border border-red-500/25 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-400 tabular-nums'>
+          <span className="rounded-full border border-red-500/25 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-400 tabular-nums">
             {cancelledWorkouts.length}
           </span>
         </div>
 
         {cancelledWorkouts.length > 0 ? (
-          <div className='grid gap-4 xl:grid-cols-2'>
+          <div className="grid gap-4 xl:grid-cols-2">
             {cancelledWorkouts.map(renderWorkoutCard)}
           </div>
         ) : (
           <div className={cardClass}>
-            <p className='text-sm text-zinc-400'>
+            <p className="text-sm text-zinc-400">
               You have no cancelled workouts.
             </p>
           </div>
