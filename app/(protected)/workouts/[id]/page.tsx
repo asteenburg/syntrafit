@@ -3,7 +3,14 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Dumbbell, Clock, Layers, Loader2, AlertCircle } from "lucide-react";
+import {
+  Dumbbell,
+  Clock,
+  Layers,
+  Loader2,
+  AlertCircle,
+  Pencil,
+} from "lucide-react";
 
 const supabase = createClient();
 
@@ -1446,9 +1453,9 @@ export default function WorkoutTrackerPage() {
                               workout.status !== "in_progress"
                             }
                             onClick={() => setEditingSetId(set.id)}
-                            className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#A4FF00]/30 bg-[#A4FF00]/10 text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
                           >
-                            Edit
+                            <Pencil size={14} />
                           </button>
                         )}
 
