@@ -1453,7 +1453,7 @@ export default function WorkoutTrackerPage() {
                               workout.status !== "in_progress"
                             }
                             onClick={() => setEditingSetId(set.id)}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#A4FF00]/30 bg-[#A4FF00]/10 text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#FFF]/30 bg-[#000]/10 text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
                           >
                             <Pencil size={14} />
                           </button>
