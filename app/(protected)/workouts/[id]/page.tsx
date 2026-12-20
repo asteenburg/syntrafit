@@ -1448,7 +1448,7 @@ export default function WorkoutTrackerPage() {
                               workout.status !== "in_progress"
                             }
                             onClick={() => setEditingSetId(set.id)}
-                            className="rounded-lg border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-1 text-xs font-semibold text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
+                            className="rounded-lg border border-[#FFFFFF]/30 bg-[#000000]/10 px-3 py-1 text-xs font-semibold text-[#FFFFFF] transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
                           >
                             Edit
                           </button>
