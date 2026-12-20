@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -59,7 +58,8 @@ export default function WorkoutHistoryPage() {
 
         const { data, error: workoutError } = await supabase
           .from("workouts")
-          .select(`
+          .select(
+            `
             id,
             name,
             status,
@@ -76,7 +76,8 @@ export default function WorkoutHistoryPage() {
                 is_completed
               )
             )
-          `)
+          `,
+          )
           .eq("user_id", user.id)
           .eq("status", "completed")
           .order("completed_at", { ascending: false });
@@ -138,7 +139,9 @@ export default function WorkoutHistoryPage() {
           <div className={cardClass}>
             <div className="py-12 text-center">
               <Dumbbell className="mx-auto mb-4 text-white/30" size={32} />
-              <h2 className="text-lg font-semibold">No completed workouts yet</h2>
+              <h2 className="text-lg font-semibold">
+                No completed workouts yet
+              </h2>
               <p className="mt-2 text-sm text-white/45">
                 Your completed workouts will appear here.
               </p>
