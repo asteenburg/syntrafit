@@ -1427,8 +1427,6 @@ export default function WorkoutTrackerPage() {
                   >
                     {/* SET HEADER */}
 
-                    {/* SET HEADER */}
-
                     <div className="mb-4 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold">
@@ -1448,7 +1446,7 @@ export default function WorkoutTrackerPage() {
                               workout.status !== "in_progress"
                             }
                             onClick={() => setEditingSetId(set.id)}
-                            className="rounded-lg border border-[#FFFFFF]/30 bg-[#000000]/10 px-3 py-1 text-xs font-semibold text-[#FFFFFF] transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
+                            className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
                           >
                             Edit
                           </button>
