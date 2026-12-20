@@ -1428,7 +1428,7 @@ export default function WorkoutTrackerPage() {
                     key={set.id}
                     className={`rounded-xl border p-4 transition ${
                       set.is_completed
-                        ? "border-[#A4FF00]/30 bg-[#A4FF00]/5"
+                        ? "border-[#FFF]/30 bg-[#000]/5"
                         : "border-white/10 bg-[#181818]"
                     }`}
                   >
