@@ -1427,6 +1427,8 @@ export default function WorkoutTrackerPage() {
                   >
                     {/* SET HEADER */}
 
+                    {/* SET HEADER */}
+
                     <div className="mb-4 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold">
@@ -1434,13 +1436,34 @@ export default function WorkoutTrackerPage() {
                         </span>
                       </div>
 
-                      <span
-                        className={`text-xs ${
-                          set.is_completed ? "text-[#A4FF00]" : "text-zinc-500"
-                        }`}
-                      >
-                        {set.is_completed ? "Completed" : "Pending"}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {set.is_completed && !isEditing && (
+                          <button
+                            type="button"
+                            disabled={
+                              savingSetId !== null ||
+                              editingSetId !== null ||
+                              cancellingWorkout ||
+                              finishingWorkout ||
+                              workout.status !== "in_progress"
+                            }
+                            onClick={() => setEditingSetId(set.id)}
+                            className="rounded-lg border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-1 text-xs font-semibold text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
+                          >
+                            Edit
+                          </button>
+                        )}
+
+                        <span
+                          className={`text-xs ${
+                            set.is_completed
+                              ? "text-[#A4FF00]"
+                              : "text-zinc-500"
+                          }`}
+                        >
+                          {set.is_completed ? "Completed" : "Pending"}
+                        </span>
+                      </div>
                     </div>
 
                     {/* PERFORMANCE INPUTS */}
@@ -1567,22 +1590,7 @@ export default function WorkoutTrackerPage() {
                           Cancel
                         </button>
                       </div>
-                    ) : set.is_completed ? (
-                      <button
-                        type="button"
-                        disabled={
-                          savingSetId !== null ||
-                          editingSetId !== null ||
-                          cancellingWorkout ||
-                          finishingWorkout ||
-                          workout.status !== "in_progress"
-                        }
-                        onClick={() => setEditingSetId(set.id)}
-                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-4 py-3 text-sm font-bold text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:opacity-50"
-                      >
-                        Edit Set
-                      </button>
-                    ) : (
+                    ) : !set.is_completed ? (
                       <button
                         type="button"
                         disabled={disabled}
@@ -1598,7 +1606,7 @@ export default function WorkoutTrackerPage() {
                           "Complete Set"
                         )}
                       </button>
-                    )}
+                    ) : null}
                   </div>
                 );
               })}
