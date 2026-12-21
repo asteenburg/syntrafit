@@ -10,6 +10,7 @@ import {
   Loader2,
   AlertCircle,
   Pencil,
+  ChevronDown,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -84,6 +85,9 @@ export default function WorkoutTrackerPage() {
 
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [exercises, setExercises] = useState<WorkoutExercise[]>([]);
+  const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(
+    null,
+  );
   const [measurementSystem, setMeasurementSystem] = useState("imperial");
 
   const [loading, setLoading] = useState(true);
@@ -1332,21 +1336,39 @@ export default function WorkoutTrackerPage() {
             key={item.id}
             className={cardClass}
           >
-            <div className='flex items-start gap-4'>
-              <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A4FF00]/10 font-bold text-white'>
-                {String(index + 1).padStart(2, "0")}
+            <button
+              type='button'
+              onClick={() =>
+                setExpandedExerciseId(
+                  expandedExerciseId === item.id ? null : item.id,
+                )
+              }
+              className='flex w-full items-start justify-between gap-4 text-left'
+            >
+              <div className='flex items-start gap-4'>
+                <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A4FF00]/10 font-bold text-white'>
+                  {String(index + 1).padStart(2, "0")}
+                </div>
+
+                <div>
+                  <h2 className='text-lg font-semibold'>
+                    {item.exercises.name}
+                  </h2>
+
+                  <p className='mt-1 text-xs text-[#8E8E93]'>
+                    {formatLabel(item.exercises.muscle_group)}
+                    {" · "}
+                    {formatLabel(item.exercises.equipment)}
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <h2 className='text-lg font-semibold'>{item.exercises.name}</h2>
-
-                <p className='mt-1 text-xs text-[#8E8E93]'>
-                  {formatLabel(item.exercises.muscle_group)}
-                  {" · "}
-                  {formatLabel(item.exercises.equipment)}
-                </p>
-              </div>
-            </div>
+              <ChevronDown
+                className={`mt-2 h-5 w-5 shrink-0 text-[#8E8E93] transition-transform ${
+                  expandedExerciseId === item.id ? "rotate-180" : ""
+                }`}
+              />
+            </button>
 
             {/* EXERCISE TARGETS */}
 
@@ -1388,264 +1410,284 @@ export default function WorkoutTrackerPage() {
 
             {/* SAVED SETS */}
 
-            <div className='mt-5 flex items-center justify-between gap-3'>
-              <p className='text-xs font-semibold uppercase tracking-wider text-[#8E8E93]'>
-                Saved Sets ({item.workout_sets.length})
-              </p>
+            {expandedExerciseId === item.id && (
+              <>
+                <div className='mt-5 flex items-center justify-between gap-3'>
+                  <p className='text-xs font-semibold uppercase tracking-wider text-[#8E8E93]'>
+                    Saved Sets ({item.workout_sets.length})
+                  </p>
 
-              {workout.status === "in_progress" && (
-                <div className='flex items-center gap-2'>
-                  <button
-                    type='button'
-                    disabled={
+                  {workout.status === "in_progress" && (
+                    <div className='flex items-center gap-2'>
+                      <button
+                        type='button'
+                        disabled={
+                          savingSetId !== null ||
+                          cancellingWorkout ||
+                          finishingWorkout ||
+                          !item.workout_sets.some((set) => !set.is_completed)
+                        }
+                        onClick={() => handleRemoveSet(item)}
+                        className='rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-[#8E8E93] transition hover:border-red-500/40 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40'
+                      >
+                        Remove Set
+                      </button>
+
+                      <button
+                        type='button'
+                        disabled={
+                          savingSetId !== null ||
+                          cancellingWorkout ||
+                          finishingWorkout
+                        }
+                        onClick={() => handleAddSet(item)}
+                        className='rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:cursor-not-allowed disabled:opacity-40'
+                      >
+                        Add Set
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className='mt-5 space-y-3'>
+                  {item.workout_sets.map((set) => {
+                    const trackingType = item.exercises.tracking_type;
+                    const inputs = setInputs[set.id] ?? {
+                      weight: "",
+                      reps: "",
+                      duration: "",
+                      distance: "",
+                    };
+
+                    const isEditing = editingSetId === set.id;
+
+                    const disabled =
+                      (set.is_completed ? !isEditing : editingSetId !== null) ||
                       savingSetId !== null ||
                       cancellingWorkout ||
                       finishingWorkout ||
-                      !item.workout_sets.some((set) => !set.is_completed)
-                    }
-                    onClick={() => handleRemoveSet(item)}
-                    className='rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-[#8E8E93] transition hover:border-red-500/40 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40'
-                  >
-                    Remove Set
-                  </button>
+                      workout.status !== "in_progress";
 
-                  <button
-                    type='button'
-                    disabled={
-                      savingSetId !== null ||
-                      cancellingWorkout ||
-                      finishingWorkout
-                    }
-                    onClick={() => handleAddSet(item)}
-                    className='rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:cursor-not-allowed disabled:opacity-40'
-                  >
-                    Add Set
-                  </button>
-                </div>
-              )}
-            </div>
+                    const inputClass =
+                      "w-full min-w-0 rounded-lg border border-white/15 bg-[#101010] px-3 py-3 text-sm text-white outline-none focus:border-[#A4FF00] disabled:opacity-50";
 
-            <div className='mt-5 space-y-3'>
-              {item.workout_sets.map((set) => {
-                const trackingType = item.exercises.tracking_type;
-                const inputs = setInputs[set.id] ?? {
-                  weight: "",
-                  reps: "",
-                  duration: "",
-                  distance: "",
-                };
+                    return (
+                      <div
+                        key={set.id}
+                        className={`rounded-xl border p-4 transition ${
+                          set.is_completed
+                            ? "border-[#A4FF00]/30 bg-[#A4FF00]/5"
+                            : "border-white/15 bg-[#181818]"
+                        }`}
+                      >
+                        {/* SET HEADER */}
 
-                const isEditing = editingSetId === set.id;
+                        <div className='mb-4 flex items-center justify-between'>
+                          <div className='flex items-center gap-2'>
+                            <span className='text-sm font-semibold'>
+                              Set {set.set_number}
+                            </span>
+                          </div>
 
-                const disabled =
-                  (set.is_completed ? !isEditing : editingSetId !== null) ||
-                  savingSetId !== null ||
-                  cancellingWorkout ||
-                  finishingWorkout ||
-                  workout.status !== "in_progress";
+                          <div className='flex items-center gap-2'>
+                            {set.is_completed && !isEditing && (
+                              <button
+                                type='button'
+                                disabled={
+                                  savingSetId !== null ||
+                                  editingSetId !== null ||
+                                  cancellingWorkout ||
+                                  finishingWorkout ||
+                                  workout.status !== "in_progress"
+                                }
+                                onClick={() => setEditingSetId(set.id)}
+                                className='flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition hover:bg-white/10 disabled:opacity-50'
+                              >
+                                <Pencil size={14} />
+                              </button>
+                            )}
 
-                const inputClass =
-                  "w-full min-w-0 rounded-lg border border-white/15 bg-[#101010] px-3 py-3 text-sm text-white outline-none focus:border-[#A4FF00] disabled:opacity-50";
+                            <span
+                              className={`text-xs ${
+                                set.is_completed
+                                  ? "text-[#A4FF00]"
+                                  : "text-[#8E8E93]"
+                              }`}
+                            >
+                              {set.is_completed ? "Completed" : "Pending"}
+                            </span>
+                          </div>
+                        </div>
 
-                return (
-                  <div
-                    key={set.id}
-                    className={`rounded-xl border p-4 transition ${
-                      set.is_completed
-                        ? "border-[#A4FF00]/30 bg-[#A4FF00]/5"
-                        : "border-white/15 bg-[#181818]"
-                    }`}
-                  >
-                    {/* SET HEADER */}
+                        {/* PERFORMANCE INPUTS */}
 
-                    <div className='mb-4 flex items-center justify-between'>
-                      <div className='flex items-center gap-2'>
-                        <span className='text-sm font-semibold'>
-                          Set {set.set_number}
-                        </span>
-                      </div>
+                        <div className='grid grid-cols-2 gap-3'>
+                          {trackingType === "reps_weight" && (
+                            <div>
+                              <label className='mb-2 block text-xs text-[#8E8E93]'>
+                                Weight (
+                                {measurementSystem === "imperial"
+                                  ? "lbs"
+                                  : "kg"}
+                                )
+                              </label>
 
-                      <div className='flex items-center gap-2'>
-                        {set.is_completed && !isEditing && (
+                              <input
+                                type='number'
+                                min='0'
+                                step='any'
+                                inputMode='decimal'
+                                placeholder='0'
+                                value={inputs.weight}
+                                disabled={disabled}
+                                onChange={(e) =>
+                                  updateSetInput(
+                                    set.id,
+                                    "weight",
+                                    e.target.value,
+                                  )
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          )}
+
+                          {(trackingType === "reps_weight" ||
+                            trackingType === "reps") && (
+                            <div>
+                              <label className='mb-2 block text-xs text-[#8E8E93]'>
+                                Repetitions
+                              </label>
+
+                              <input
+                                type='number'
+                                min='1'
+                                step='1'
+                                inputMode='numeric'
+                                value={inputs.reps}
+                                disabled={disabled}
+                                onChange={(e) =>
+                                  updateSetInput(set.id, "reps", e.target.value)
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          )}
+
+                          {(trackingType === "duration" ||
+                            trackingType === "distance") && (
+                            <div>
+                              <label className='mb-2 block text-xs text-[#8E8E93]'>
+                                Duration (seconds)
+                              </label>
+
+                              <input
+                                type='number'
+                                min='1'
+                                step='1'
+                                inputMode='numeric'
+                                value={inputs.duration}
+                                disabled={disabled}
+                                onChange={(e) =>
+                                  updateSetInput(
+                                    set.id,
+                                    "duration",
+                                    e.target.value,
+                                  )
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          )}
+
+                          {trackingType === "distance" && (
+                            <div>
+                              <label className='mb-2 block text-xs text-[#8E8E93]'>
+                                Distance (
+                                {measurementSystem === "imperial" ? "mi" : "km"}
+                                )
+                              </label>
+
+                              <input
+                                type='number'
+                                min='0'
+                                step='any'
+                                inputMode='decimal'
+                                value={inputs.distance}
+                                disabled={disabled}
+                                onChange={(e) =>
+                                  updateSetInput(
+                                    set.id,
+                                    "distance",
+                                    e.target.value,
+                                  )
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* COMPLETE SET BUTTON */}
+
+                        {/* SET ACTION BUTTONS */}
+
+                        {isEditing ? (
+                          <div className='mt-4 grid grid-cols-2 gap-2'>
+                            <button
+                              type='button'
+                              disabled={savingSetId !== null}
+                              onClick={() => handleSaveSetEdit(item, set)}
+                              className='flex w-full items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-4 py-3 text-sm font-bold text-black transition hover:bg-[#A4FF00]/90 disabled:opacity-50'
+                            >
+                              {savingSetId === set.id ? (
+                                <>
+                                  <Loader2
+                                    size={18}
+                                    className='animate-spin'
+                                  />
+                                  Saving...
+                                </>
+                              ) : (
+                                "Save Changes"
+                              )}
+                            </button>
+
+                            <button
+                              type='button'
+                              disabled={savingSetId !== null}
+                              onClick={() => handleCancelSetEdit(item, set)}
+                              className='w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-[#8E8E93] transition hover:bg-white/10 disabled:opacity-50'
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : !set.is_completed ? (
                           <button
                             type='button'
-                            disabled={
-                              savingSetId !== null ||
-                              editingSetId !== null ||
-                              cancellingWorkout ||
-                              finishingWorkout ||
-                              workout.status !== "in_progress"
-                            }
-                            onClick={() => setEditingSetId(set.id)}
-                            className='flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition hover:bg-white/10 disabled:opacity-50'
+                            disabled={disabled}
+                            onClick={() => handleCompleteSet(item, set)}
+                            className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#A4FF00] to-[#A4FF00] px-4 py-3 text-sm font-bold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)] disabled:opacity-50'
                           >
-                            <Pencil size={14} />
+                            {savingSetId === set.id ? (
+                              <>
+                                <Loader2
+                                  size={18}
+                                  className='animate-spin'
+                                />
+                                Saving...
+                              </>
+                            ) : (
+                              "Complete Set"
+                            )}
                           </button>
-                        )}
-
-                        <span
-                          className={`text-xs ${
-                            set.is_completed
-                              ? "text-[#A4FF00]"
-                              : "text-[#8E8E93]"
-                          }`}
-                        >
-                          {set.is_completed ? "Completed" : "Pending"}
-                        </span>
+                        ) : null}
                       </div>
-                    </div>
-
-                    {/* PERFORMANCE INPUTS */}
-
-                    <div className='grid grid-cols-2 gap-3'>
-                      {trackingType === "reps_weight" && (
-                        <div>
-                          <label className='mb-2 block text-xs text-[#8E8E93]'>
-                            Weight (
-                            {measurementSystem === "imperial" ? "lbs" : "kg"})
-                          </label>
-
-                          <input
-                            type='number'
-                            min='0'
-                            step='any'
-                            inputMode='decimal'
-                            placeholder='0'
-                            value={inputs.weight}
-                            disabled={disabled}
-                            onChange={(e) =>
-                              updateSetInput(set.id, "weight", e.target.value)
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-                      )}
-
-                      {(trackingType === "reps_weight" ||
-                        trackingType === "reps") && (
-                        <div>
-                          <label className='mb-2 block text-xs text-[#8E8E93]'>
-                            Repetitions
-                          </label>
-
-                          <input
-                            type='number'
-                            min='1'
-                            step='1'
-                            inputMode='numeric'
-                            value={inputs.reps}
-                            disabled={disabled}
-                            onChange={(e) =>
-                              updateSetInput(set.id, "reps", e.target.value)
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-                      )}
-
-                      {(trackingType === "duration" ||
-                        trackingType === "distance") && (
-                        <div>
-                          <label className='mb-2 block text-xs text-[#8E8E93]'>
-                            Duration (seconds)
-                          </label>
-
-                          <input
-                            type='number'
-                            min='1'
-                            step='1'
-                            inputMode='numeric'
-                            value={inputs.duration}
-                            disabled={disabled}
-                            onChange={(e) =>
-                              updateSetInput(set.id, "duration", e.target.value)
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-                      )}
-
-                      {trackingType === "distance" && (
-                        <div>
-                          <label className='mb-2 block text-xs text-[#8E8E93]'>
-                            Distance (
-                            {measurementSystem === "imperial" ? "mi" : "km"})
-                          </label>
-
-                          <input
-                            type='number'
-                            min='0'
-                            step='any'
-                            inputMode='decimal'
-                            value={inputs.distance}
-                            disabled={disabled}
-                            onChange={(e) =>
-                              updateSetInput(set.id, "distance", e.target.value)
-                            }
-                            className={inputClass}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* COMPLETE SET BUTTON */}
-
-                    {/* SET ACTION BUTTONS */}
-
-                    {isEditing ? (
-                      <div className='mt-4 grid grid-cols-2 gap-2'>
-                        <button
-                          type='button'
-                          disabled={savingSetId !== null}
-                          onClick={() => handleSaveSetEdit(item, set)}
-                          className='flex w-full items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-4 py-3 text-sm font-bold text-black transition hover:bg-[#A4FF00]/90 disabled:opacity-50'
-                        >
-                          {savingSetId === set.id ? (
-                            <>
-                              <Loader2
-                                size={18}
-                                className='animate-spin'
-                              />
-                              Saving...
-                            </>
-                          ) : (
-                            "Save Changes"
-                          )}
-                        </button>
-
-                        <button
-                          type='button'
-                          disabled={savingSetId !== null}
-                          onClick={() => handleCancelSetEdit(item, set)}
-                          className='w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-[#8E8E93] transition hover:bg-white/10 disabled:opacity-50'
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : !set.is_completed ? (
-                      <button
-                        type='button'
-                        disabled={disabled}
-                        onClick={() => handleCompleteSet(item, set)}
-                        className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#A4FF00] to-[#A4FF00] px-4 py-3 text-sm font-bold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)] disabled:opacity-50'
-                      >
-                        {savingSetId === set.id ? (
-                          <>
-                            <Loader2
-                              size={18}
-                              className='animate-spin'
-                            />
-                            Saving...
-                          </>
-                        ) : (
-                          "Complete Set"
-                        )}
-                      </button>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </section>
         ))}
       </div>
