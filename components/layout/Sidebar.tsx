@@ -181,7 +181,7 @@ export default function Sidebar() {
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
                       active
-                        ? "bg-[#A4FF00] text-black"
+                        ? "border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black shadow-[0_6px_18px_-6px_rgba(164,255,0,0.25)]"
                         : "text-zinc-400 hover:bg-white/5 hover:text-white"
                     }`}
                   >
