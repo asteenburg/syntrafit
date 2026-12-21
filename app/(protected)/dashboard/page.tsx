@@ -110,7 +110,7 @@ export default async function DashboardPage() {
     );
 
     return (
-      <main className='min-h-screen bg-[#070807] p-8 text-white'>
+      <main className='min-h-screen bg-[#070707] p-8 text-white'>
         <div className='mx-auto max-w-xl rounded-2xl border border-red-500/25 bg-red-950/20 p-6'>
           <h1 className='text-2xl font-bold tracking-tight text-white'>
             Unable to load dashboard
@@ -171,16 +171,16 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <main className='relative min-h-screen overflow-x-clip bg-[#070807] text-white selection:bg-[#A4FF00] selection:text-black'>
+    <main className='relative min-h-screen overflow-x-clip bg-[#070707] text-white selection:bg-[#A4FF00] selection:text-black'>
       <div
         aria-hidden='true'
-        className='pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(164,255,0,0.14),transparent_68%)]'
+        className='pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.035),transparent_68%)]'
       />
 
       <div className='relative mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-12'>
         {/* Branding */}
         <div className='mb-10 flex items-center gap-2.5'>
-          <div className='flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/10 shadow-[0_0_24px_rgba(164,255,0,0.16)]'>
+          <div className='flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] shadow-[0_0_24px_rgba(0,0,0,0.25)]'>
             <Activity
               size={22}
               className='text-[#A4FF00]'
@@ -240,7 +240,7 @@ export default async function DashboardPage() {
         </section>
 
         {/* Featured workout */}
-        <section className='relative mb-8 overflow-hidden rounded-3xl border border-[#C6FF4D]/50 bg-gradient-to-br from-[#B8FF2C] via-[#A4FF00] to-[#84E600] p-7 text-black shadow-[0_20px_60px_-15px_rgba(164,255,0,0.38)] sm:p-10'>
+        <section className='relative mb-8 overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#252529] via-[#1C1C20] to-[#141416] p-7 text-black shadow-[0_20px_60px_-15px_rgba(0,0,0,0.75)] sm:p-10'>
           <div
             aria-hidden='true'
             className='pointer-events-none absolute -top-20 -right-12 h-72 w-72 rounded-full bg-white/25 blur-2xl'
@@ -252,22 +252,22 @@ export default async function DashboardPage() {
           />
 
           <div className='relative z-10'>
-            <p className='mb-3 inline-block rounded-full bg-black/10 px-3 py-1 text-xs font-extrabold tracking-[0.18em] text-black uppercase'>
+            <p className='mb-3 inline-block rounded-full bg-black/10 px-3 py-1 text-xs font-extrabold tracking-[0.18em] text-white uppercase'>
               TRAIN SMARTER
             </p>
 
-            <h2 className='max-w-lg text-3xl font-extrabold tracking-tight text-black sm:text-4xl'>
+            <h2 className='max-w-lg text-3xl font-extrabold tracking-tight text-white sm:text-4xl'>
               Build your next workout.
             </h2>
 
-            <p className='mt-3 max-w-md font-medium text-black/75'>
+            <p className='mt-3 max-w-md font-medium text-[#8E8E93]'>
               Personalized training designed around your fitness goals,
               experience and equipment.
             </p>
 
             <Link
               href='/generator'
-              className='group mt-6 inline-flex items-center gap-3 rounded-xl bg-black px-5 py-3.5 font-semibold text-[#A4FF00] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.45)] ring-1 ring-white/15 transition duration-200 hover:-translate-y-0.5 hover:bg-zinc-900 hover:text-[#B8FF2C]'
+              className='group mt-6 inline-flex items-center gap-3 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3.5 font-semibold text-black shadow-[0_10px_25px_-5px_rgba(164,255,0,0.25)]'
             >
               Generate Workout
               <ArrowRight
@@ -282,18 +282,18 @@ export default async function DashboardPage() {
         <section className='mb-8'>
           <Link
             href='/progress'
-            className='group flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-gradient-to-r from-[#141612] via-[#111210] to-[#0E0F0D] p-5 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.85)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/45 hover:shadow-[0_14px_34px_-10px_rgba(164,255,0,0.16)] sm:p-6'
+            className='group flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-gradient-to-r from-[#252529] via-[#1C1C20] to-[#141416] p-5 transition duration-200 hover:border-white/20 sm:p-6'
           >
             <div className='flex min-w-0 items-center gap-4'>
-              <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition duration-200 group-hover:border-[#A4FF00]/50 group-hover:bg-[#A4FF00]/15'>
+              <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'>
                 <ChartNoAxesCombined
                   size={24}
-                  className='text-[#A4FF00]'
+                  className='text-white'
                 />
               </div>
 
               <div className='min-w-0'>
-                <h2 className='font-semibold text-white transition-colors group-hover:text-[#A4FF00]'>
+                <h2 className='font-semibold text-white transition-colors'>
                   Check in on your progress
                 </h2>
                 <p className='mt-1 text-sm text-zinc-400'>
@@ -314,17 +314,17 @@ export default async function DashboardPage() {
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35 sm:p-6'
+              className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'
             >
               <div
                 aria-hidden='true'
-                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#A4FF00]/[0.06] blur-xl transition duration-300 group-hover:bg-[#A4FF00]/[0.14]'
+                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
               />
 
-              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
                 <stat.icon
                   size={20}
-                  className='text-[#A4FF00]'
+                  className='text-white'
                 />
               </div>
 
@@ -346,11 +346,11 @@ export default async function DashboardPage() {
           </h2>
 
           {recentWorkouts.length === 0 ? (
-            <div className='rounded-2xl border border-dashed border-white/15 bg-gradient-to-b from-[#131411] to-[#0C0D0B] px-6 py-12 text-center'>
+            <div className='rounded-2xl border border-dashed border-white/15 bg-gradient-to-b from-[#1C1C20] to-[#141416] px-6 py-12 text-center'>
               <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]'>
                 <Dumbbell
                   size={28}
-                  className='text-zinc-500'
+                  className='text-white'
                 />
               </div>
 
@@ -367,12 +367,12 @@ export default async function DashboardPage() {
               {recentWorkouts.map((workout) => (
                 <div
                   key={workout.id}
-                  className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-r from-[#141612] to-[#0E0F0D] p-5 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:border-[#A4FF00]/35 hover:bg-[#161914]'
+                  className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-r from-[#1C1C20] to-[#141416] p-5 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:border-white/20'
                 >
-                  <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10 transition duration-200 group-hover:border-[#A4FF00]/45 group-hover:bg-[#A4FF00]/15'>
+                  <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'>
                     <Dumbbell
                       size={22}
-                      className='text-[#A4FF00]'
+                      className='text-white'
                     />
                   </div>
 
