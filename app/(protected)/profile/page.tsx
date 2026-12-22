@@ -14,6 +14,9 @@ import {
   Settings2,
   Camera,
   X,
+  Ruler,
+  ArrowRight,
+  Link,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -929,6 +932,40 @@ export default function ProfilePage() {
             Leave these unselected if you prefer balanced full-body training
             without specific muscle priorities.
           </p>
+        </section>
+
+        {/* MEASUREMENTS */}
+
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <Ruler
+                className='text-[#A4FF00]'
+                size={23}
+              />
+            </div>
+
+            <div>
+              <h2 className='font-semibold'>Measurements</h2>
+              <p className='text-xs text-zinc-500'>
+                Track your body measurements and progress
+              </p>
+            </div>
+          </div>
+
+          <p className='mb-6 text-sm leading-relaxed text-zinc-400'>
+            Record your weight, body fat, and body measurements to monitor
+            changes over time.
+          </p>
+
+          <Link
+            href='/measurements'
+            className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:border-[#A4FF00]/40 hover:bg-white/10'
+          >
+            <Ruler size={16} />
+            Add Measurements
+            <ArrowRight size={16} />
+          </Link>
         </section>
       </div>
       <div className='mt-6'>
