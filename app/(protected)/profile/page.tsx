@@ -413,7 +413,7 @@ export default function ProfilePage() {
       {/* PAGE HEADER */}
 
       <div className='mb-8'>
-        <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A4FF00]'>
+        <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#8E8E93]'>
           Account Settings
         </p>
 
@@ -451,7 +451,7 @@ export default function ProfilePage() {
 
         <section className={cardClass}>
           <div className='mb-6 flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-[#A4FF00]/10'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
               <User
                 className='text-[#A4FF00]'
                 size={23}
@@ -467,7 +467,7 @@ export default function ProfilePage() {
           </div>
 
           <div className='mb-6 flex items-center gap-5'>
-            <div className='flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#A4FF00]/40 bg-[#1c1c1c]'>
+            <div className='flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/25 bg-[#1c1c1c]'>
               {avatarPreview || avatarUrl ? (
                 <img
                   src={avatarPreview || avatarUrl}
@@ -493,7 +493,7 @@ export default function ProfilePage() {
               <button
                 type='button'
                 onClick={() => fileInputRef.current?.click()}
-                className='mt-3 flex items-center gap-2 rounded-lg border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-[#A4FF00]/20'
+                className='mt-3 flex items-center gap-2 rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-white/10'
               >
                 <Camera size={15} />
                 Choose Image
@@ -511,7 +511,7 @@ export default function ProfilePage() {
                   type='button'
                   onClick={uploadAvatar}
                   disabled={uploadingAvatar}
-                  className='mt-3 flex items-center gap-2 rounded-lg bg-[#A4FF00] px-4 py-2 text-xs font-bold text-black transition hover:bg-[#b6ff40] disabled:cursor-not-allowed disabled:opacity-50'
+                  className='mt-3 flex items-center gap-2 rounded-lg border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-2 text-xs font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
                 >
                   {uploadingAvatar ? (
                     <>
@@ -584,7 +584,7 @@ export default function ProfilePage() {
                     onClick={() => setMeasurementSystem(system)}
                     className={`rounded-xl border px-4 py-3 text-sm font-medium capitalize transition ${
                       measurementSystem === system
-                        ? "border-[#A4FF00] bg-[#A4FF00]/10 text-[#A4FF00]"
+                        ? "border-[#A4FF00] bg-white/5 text-white"
                         : "border-white/10 bg-[#1c1c1c] text-zinc-400"
                     }`}
                   >
@@ -694,7 +694,7 @@ export default function ProfilePage() {
 
         <section className={cardClass}>
           <div className='mb-6 flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-[#A4FF00]/10'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
               <Target
                 className='text-[#A4FF00]'
                 size={23}
@@ -757,7 +757,7 @@ export default function ProfilePage() {
                     onClick={() => setExperienceLevel(level.value)}
                     className={`rounded-xl border p-4 text-left transition ${
                       experienceLevel === level.value
-                        ? "border-[#A4FF00] bg-[#A4FF00]/5"
+                        ? "border-[#A4FF00] bg-white/5"
                         : "border-white/10 bg-[#1c1c1c]"
                     }`}
                   >
@@ -809,7 +809,7 @@ export default function ProfilePage() {
                     onClick={() => setWorkoutsPerWeek(days)}
                     className={`rounded-lg border py-3 text-sm font-semibold transition ${
                       workoutsPerWeek === days
-                        ? "border-[#A4FF00] bg-[#A4FF00] text-black"
+                        ? "border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black"
                         : "border-white/10 bg-[#1c1c1c] text-zinc-400"
                     }`}
                   >
@@ -830,7 +830,7 @@ export default function ProfilePage() {
 
         <section className={cardClass}>
           <div className='mb-6 flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-[#A4FF00]/10'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
               <Dumbbell
                 className='text-[#A4FF00]'
                 size={23}
@@ -857,7 +857,7 @@ export default function ProfilePage() {
                   aria-pressed={selected}
                   className={`flex items-center gap-2 rounded-xl border p-3 text-left text-sm transition ${
                     selected
-                      ? "border-[#A4FF00] bg-[#A4FF00]/5 text-[#A4FF00]"
+                      ? "border-[#A4FF00]/60 bg-white/5 text-white"
                       : "border-white/10 bg-[#1c1c1c] text-zinc-400"
                   }`}
                 >
@@ -888,7 +888,7 @@ export default function ProfilePage() {
 
         <section className={cardClass}>
           <div className='mb-6 flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-[#A4FF00]/10'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
               <Settings2
                 className='text-[#A4FF00]'
                 size={23}
@@ -915,7 +915,7 @@ export default function ProfilePage() {
                   onClick={() => toggleMuscleGroup(group)}
                   className={`rounded-full border px-4 py-2.5 text-sm font-medium transition ${
                     selected
-                      ? "border-[#A4FF00] bg-[#A4FF00]/10 text-[#A4FF00]"
+                      ? "border-[#A4FF00]/60 bg-white/5 text-white"
                       : "border-white/10 bg-[#1c1c1c] text-zinc-400"
                   }`}
                 >
@@ -945,7 +945,7 @@ export default function ProfilePage() {
           type='button'
           onClick={saveProfile}
           disabled={saving || !userId}
-          className='flex items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-7 py-3.5 text-sm font-bold text-black transition hover:bg-[#b6ff40] disabled:cursor-not-allowed disabled:opacity-50'
+          className='flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-7 py-3.5 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
         >
           {saving ? (
             <Loader2
