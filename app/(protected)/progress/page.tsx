@@ -18,10 +18,15 @@ import {
   ResponsiveContainer,
   LineChart,
   Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
+  Brush,
+  Bar,
+  BarChart,
 } from "recharts";
 
 const supabase = createClient();
@@ -1539,6 +1544,11 @@ export default function ProgressPage() {
                     />
 
                     <Tooltip
+                      cursor={{
+                        stroke: "#A4FF00",
+                        strokeWidth: 1,
+                        strokeDasharray: "4 4",
+                      }}
                       contentStyle={{
                         backgroundColor: "#181818",
                         border: "1px solid #333333",
@@ -1579,7 +1589,7 @@ export default function ProgressPage() {
                     />
 
                     <Line
-                      type='linear'
+                      type='monotone'
                       dataKey='duration'
                       name='Duration (seconds)'
                       stroke='#8E8E93'
@@ -1599,7 +1609,12 @@ export default function ProgressPage() {
                           />
                         );
                       }}
-                      activeDot={{ r: 8 }}
+                      activeDot={{
+                        r: 7,
+                        fill: "#A4FF00",
+                        stroke: "#FFFFFF",
+                        strokeWidth: 2,
+                      }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -1627,6 +1642,26 @@ export default function ProgressPage() {
                     data={weightChartData}
                     margin={{ top: 10, right: 15, left: 0, bottom: 10 }}
                   >
+                    <defs>
+                      <linearGradient
+                        id='weightGradient'
+                        x1='0'
+                        y1='0'
+                        x2='0'
+                        y2='1'
+                      >
+                        <stop
+                          offset='0%'
+                          stopColor='#A4FF00'
+                          stopOpacity={0.35}
+                        />
+                        <stop
+                          offset='100%'
+                          stopColor='#A4FF00'
+                          stopOpacity={0.02}
+                        />
+                      </linearGradient>
+                    </defs>
                     <CartesianGrid
                       stroke='#292929'
                       strokeDasharray='3 3'
@@ -1647,6 +1682,11 @@ export default function ProgressPage() {
                     />
 
                     <Tooltip
+                      cursor={{
+                        stroke: "#A4FF00",
+                        strokeWidth: 1,
+                        strokeDasharray: "4 4",
+                      }}
                       contentStyle={{
                         backgroundColor: "#181818",
                         border: "1px solid #333333",
@@ -1682,8 +1722,27 @@ export default function ProgressPage() {
                       }}
                     />
 
+                    <Brush
+                      dataKey='performance'
+                      height={5}
+                      stroke='#5E9EFF'
+                      fill='#181818'
+                      travellerWidth={10}
+                      gap={1}
+                    />
+
+                    <Area
+                      type='monotone'
+                      dataKey='weight'
+                      baseValue={0}
+                      stroke='none'
+                      fill='#A4FF00'
+                      fillOpacity={0.25}
+                      isAnimationActive={false}
+                    />
+
                     <Line
-                      type='linear'
+                      type='monotone'
                       dataKey='weight'
                       name='Weight'
                       stroke='#8E8E93'
@@ -1703,7 +1762,12 @@ export default function ProgressPage() {
                           />
                         );
                       }}
-                      activeDot={{ r: 8 }}
+                      activeDot={{
+                        r: 7,
+                        fill: "#A4FF00",
+                        stroke: "#FFFFFF",
+                        strokeWidth: 2,
+                      }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -1753,6 +1817,11 @@ export default function ProgressPage() {
                     />
 
                     <Tooltip
+                      cursor={{
+                        stroke: "#A4FF00",
+                        strokeWidth: 1,
+                        strokeDasharray: "4 4",
+                      }}
                       contentStyle={{
                         backgroundColor: "#181818",
                         border: "1px solid #333333",
@@ -1788,8 +1857,17 @@ export default function ProgressPage() {
                       }}
                     />
 
+                    <Brush
+                      dataKey='performance'
+                      height={5}
+                      stroke='#5E9EFF'
+                      fill='#181818'
+                      travellerWidth={10}
+                      gap={1}
+                    />
+
                     <Line
-                      type='linear'
+                      type='monotone'
                       dataKey='reps'
                       name='Repetitions'
                       stroke='#8E8E93'
@@ -1809,7 +1887,12 @@ export default function ProgressPage() {
                           />
                         );
                       }}
-                      activeDot={{ r: 8 }}
+                      activeDot={{
+                        r: 7,
+                        fill: "#A4FF00",
+                        stroke: "#FFFFFF",
+                        strokeWidth: 2,
+                      }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -1857,6 +1940,11 @@ export default function ProgressPage() {
                     />
 
                     <Tooltip
+                      cursor={{
+                        stroke: "#A4FF00",
+                        strokeWidth: 1,
+                        strokeDasharray: "4 4",
+                      }}
                       contentStyle={{
                         backgroundColor: "#181818",
                         border: "1px solid #333333",
@@ -1892,10 +1980,19 @@ export default function ProgressPage() {
                       }}
                     />
 
+                    <Brush
+                      dataKey='performance'
+                      height={5}
+                      stroke='#5E9EFF'
+                      fill='#181818'
+                      travellerWidth={10}
+                      gap={1}
+                    />
+
                     <Line
-                      type='linear'
-                      dataKey='distance'
-                      name='Distance'
+                      type='monotone'
+                      dataKey='reps'
+                      name='Repetitions'
                       stroke='#8E8E93'
                       strokeWidth={3}
                       dot={({ cx, cy, payload }) => {
@@ -1912,7 +2009,12 @@ export default function ProgressPage() {
                           />
                         );
                       }}
-                      activeDot={{ r: 8 }}
+                      activeDot={{
+                        r: 7,
+                        fill: "#A4FF00",
+                        stroke: "#FFFFFF",
+                        strokeWidth: 2,
+                      }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -1967,6 +2069,11 @@ export default function ProgressPage() {
                     />
 
                     <Tooltip
+                      cursor={{
+                        stroke: "#A4FF00",
+                        strokeWidth: 1,
+                        strokeDasharray: "4 4",
+                      }}
                       contentStyle={{
                         backgroundColor: "#181818",
                         border: "1px solid #333333",
@@ -2006,10 +2113,19 @@ export default function ProgressPage() {
                       }}
                     />
 
+                    <Brush
+                      dataKey='performance'
+                      height={5}
+                      stroke='#5E9EFF'
+                      fill='#181818'
+                      travellerWidth={10}
+                      gap={1}
+                    />
+
                     <Line
-                      type='linear'
-                      dataKey='pace'
-                      name='Average Pace'
+                      type='monotone'
+                      dataKey='reps'
+                      name='Repetitions'
                       stroke='#8E8E93'
                       strokeWidth={3}
                       dot={({ cx, cy, payload }) => {
@@ -2026,7 +2142,12 @@ export default function ProgressPage() {
                           />
                         );
                       }}
-                      activeDot={{ r: 8 }}
+                      activeDot={{
+                        r: 7,
+                        fill: "#A4FF00",
+                        stroke: "#FFFFFF",
+                        strokeWidth: 2,
+                      }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -2078,6 +2199,11 @@ export default function ProgressPage() {
                     />
 
                     <Tooltip
+                      cursor={{
+                        stroke: "#A4FF00",
+                        strokeWidth: 1,
+                        strokeDasharray: "4 4",
+                      }}
                       contentStyle={{
                         backgroundColor: "#181818",
                         border: "1px solid #333333",
@@ -2113,8 +2239,17 @@ export default function ProgressPage() {
                       }}
                     />
 
+                    <Brush
+                      dataKey='performance'
+                      height={5}
+                      stroke='#5E9EFF'
+                      fill='#181818'
+                      travellerWidth={10}
+                      gap={1}
+                    />
+
                     <Line
-                      type='linear'
+                      type='monotone'
                       dataKey='volume'
                       name='Set Volume'
                       stroke='#8E8E93'
@@ -2134,7 +2269,12 @@ export default function ProgressPage() {
                           />
                         );
                       }}
-                      activeDot={{ r: 8 }}
+                      activeDot={{
+                        r: 7,
+                        fill: "#A4FF00",
+                        stroke: "#FFFFFF",
+                        strokeWidth: 2,
+                      }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -2186,6 +2326,11 @@ export default function ProgressPage() {
                     />
 
                     <Tooltip
+                      cursor={{
+                        stroke: "#A4FF00",
+                        strokeWidth: 1,
+                        strokeDasharray: "4 4",
+                      }}
                       contentStyle={{
                         backgroundColor: "#181818",
                         border: "1px solid #333333",
@@ -2221,8 +2366,17 @@ export default function ProgressPage() {
                       }}
                     />
 
+                    <Brush
+                      dataKey='performance'
+                      height={5}
+                      stroke='#5E9EFF'
+                      fill='#181818'
+                      travellerWidth={10}
+                      gap={1}
+                    />
+
                     <Line
-                      type='linear'
+                      type='monotone'
                       dataKey='estimated1RM'
                       name='Estimated 1RM'
                       stroke='#8E8E93'
@@ -2242,7 +2396,12 @@ export default function ProgressPage() {
                           />
                         );
                       }}
-                      activeDot={{ r: 8 }}
+                      activeDot={{
+                        r: 7,
+                        fill: "#A4FF00",
+                        stroke: "#FFFFFF",
+                        strokeWidth: 2,
+                      }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
