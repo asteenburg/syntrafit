@@ -272,7 +272,7 @@ export default function NotificationSettings({ userId }: { userId: string }) {
               type='button'
               onClick={enabled ? disableNotifications : enableNotifications}
               disabled={busy || permission === "unsupported"}
-              className='flex items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#b6ff40] disabled:cursor-not-allowed disabled:opacity-50'
+              className='flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
             >
               {busy ? (
                 <Loader2
