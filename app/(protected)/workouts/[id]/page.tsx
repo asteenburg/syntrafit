@@ -1248,10 +1248,10 @@ export default function WorkoutTrackerPage() {
       {/* ELAPSED WORKOUT TIMER */}
       <div className='mb-6 rounded-2xl border border-white/15 bg-[#1C1C20] p-5'>
         <div className='flex items-center gap-4'>
-          <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-[#A4FF00]/10'>
+          <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/10'>
             <Clock
               size={24}
-              className='text-[#A4FF00]'
+              className='text-white'
             />
           </div>
 
@@ -1346,7 +1346,7 @@ export default function WorkoutTrackerPage() {
               className='flex w-full items-start justify-between gap-4 text-left'
             >
               <div className='flex items-start gap-4'>
-                <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A4FF00]/10 font-bold text-white'>
+                <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 font-bold text-white'>
                   {String(index + 1).padStart(2, "0")}
                 </div>
 
@@ -1667,7 +1667,7 @@ export default function WorkoutTrackerPage() {
                             type='button'
                             disabled={disabled}
                             onClick={() => handleCompleteSet(item, set)}
-                            className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#A4FF00] to-[#A4FF00] px-4 py-3 text-sm font-bold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)] disabled:opacity-50'
+                            className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#B8FF33] to-[#8CE800] px-4 py-3 text-sm font-bold text-black transition disabled:opacity-50'
                           >
                             {savingSetId === set.id ? (
                               <>
@@ -1721,7 +1721,7 @@ export default function WorkoutTrackerPage() {
                 handleFinishWorkout();
               }
             }}
-            className='mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#A4FF00] to-[#A4FF00] px-4 py-4 font-bold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)] disabled:opacity-50'
+            className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#B8FF33] to-[#8CE800] px-4 py-3 text-sm font-bold text-black transition disabled:opacity-50'
           >
             {finishingWorkout ? (
               <>
@@ -1912,7 +1912,7 @@ export default function WorkoutTrackerPage() {
             <button
               type='button'
               onClick={skipRestTimer}
-              className='mt-3 w-full rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#A4FF00] to-[#A4FF00] py-3 text-sm font-bold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)]'
+              className='mt-3 w-full rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#B8FF33] to-[#8CE800] py-3 text-sm font-bold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)]'
             >
               Skip Rest
             </button>

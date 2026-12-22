@@ -12,11 +12,43 @@ import {
   AlertCircle,
   X,
   ArrowRight,
+  ChevronDown,
 } from "lucide-react";
 
-interface ExerciseCategory {
-  muscle_group: string;
-}
+const exerciseCategories = [
+  {
+    name: "upper_body",
+    label: "Upper Body",
+    groups: ["chest", "back", "shoulders", "biceps", "triceps", "forearms"],
+  },
+  {
+    name: "lower_body",
+    label: "Lower Body",
+    groups: [
+      "quadriceps",
+      "hamstrings",
+      "glutes",
+      "calves",
+      "adductors",
+      "tibialis",
+    ],
+  },
+  {
+    name: "core",
+    label: "Core",
+    groups: ["core"],
+  },
+  {
+    name: "cardio",
+    label: "Cardio",
+    groups: ["cardio"],
+  },
+  {
+    name: "full_body",
+    label: "Full Body",
+    groups: ["full_body"],
+  },
+];
 
 function formatLabel(value: string) {
   return value
@@ -33,6 +65,15 @@ export default function ExerciseLibraryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
+
+  function toggleCategory(category: string) {
+    setExpandedCategories((current) =>
+      current.includes(category)
+        ? current.filter((item) => item !== category)
+        : [...current, category],
+    );
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -108,105 +149,130 @@ export default function ExerciseLibraryPage() {
     );
   }, [categories, search]);
 
-  return (
-    <main className='relative mx-auto max-w-7xl px-4 py-8 text-white selection:bg-[#A4FF00] selection:text-black sm:px-6 lg:px-10'>
-      <div
-        aria-hidden='true'
-        className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] bg-[radial-gradient(ellipse_at_top,rgba(164,255,0,0.13),transparent_68%)]'
-      />
+  const groupedCategories = useMemo(() => {
+    return exerciseCategories
+      .map((section) => ({
+        ...section,
+        groups: section.groups.flatMap((group) => {
+          const match = filteredCategories.find(
+            (category) => category.name === group,
+          );
 
+          return match ? [match] : [];
+        }),
+      }))
+      .filter((section) => section.groups.length > 0);
+  }, [filteredCategories]);
+
+  return (
+    <main className='relative mx-auto max-w-7xl px-4 py-8 text-white selection:bg-white/20 selection:text-white sm:px-6 lg:px-10'>
       <header className='mb-8'>
-        <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
+        <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
+          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
           SyntraFit / Training
         </p>
 
-        <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl'>
+        <h1 className='text-3xl font-bold tracking-tight text-white sm:text-4xl'>
           Exercise Library
         </h1>
 
-        <p className='mt-2 text-sm text-zinc-400'>
+        <p className='mt-2 text-sm text-[#8E8E93]'>
           Explore exercises by muscle group and build better workouts.
         </p>
       </header>
 
       {loading ? (
         <div className='flex min-h-64 flex-col items-center justify-center gap-4'>
-          <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[0_0_28px_rgba(164,255,0,0.18)]'>
+          <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5'>
             <LoaderCircle
               size={30}
               className='animate-spin text-[#A4FF00]'
             />
           </div>
-          <p className='text-sm text-zinc-400'>Loading exercise library...</p>
+          <p className='text-sm text-[#8E8E93]'>Loading exercise library...</p>
         </div>
       ) : error ? (
-        <div className='rounded-2xl border border-red-500/30 bg-gradient-to-r from-red-950/50 to-red-950/20 p-6 shadow-[0_12px_28px_-14px_rgba(239,68,68,0.45)]'>
+        <div className='rounded-2xl border border-red-500/30 bg-red-500/10 p-6'>
           <AlertCircle className='mb-3 text-red-400' />
 
           <h2 className='font-semibold text-red-300'>
             Unable to load exercises
           </h2>
 
-          <p className='mt-2 text-sm text-zinc-400'>{error}</p>
+          <p className='mt-2 text-sm text-[#8E8E93]'>{error}</p>
 
           <button
             onClick={() => window.location.reload()}
-            className='mt-4 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:border-[#A4FF00]/40 hover:bg-white/15'
+            className='mt-4 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-[#8E8E93] transition hover:bg-white/10 hover:text-white'
           >
             Try again
           </button>
         </div>
       ) : (
         <>
-          <section className='mb-8 grid grid-cols-2 gap-3 lg:grid-cols-3'>
-            <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-4 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35 sm:p-5'>
-              <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+          <section className='mb-10 grid grid-cols-2 gap-4 lg:grid-cols-3'>
+            <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'>
+              <div
+                aria-hidden='true'
+                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
+              />
+
+              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
                 <Dumbbell
                   size={20}
-                  className='text-[#A4FF00]'
+                  className='text-white'
                 />
               </div>
 
-              <p className='text-3xl font-extrabold text-white tabular-nums'>
+              <p className='relative text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-3xl'>
                 {totalExercises}
               </p>
 
-              <p className='mt-1 text-xs font-medium text-zinc-400 sm:text-sm'>
+              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
                 Total exercises
               </p>
             </div>
 
-            <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-4 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35 sm:p-5'>
-              <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'>
+              <div
+                aria-hidden='true'
+                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
+              />
+
+              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
                 <Layers
                   size={20}
-                  className='text-[#A4FF00]'
+                  className='text-white'
                 />
               </div>
 
-              <p className='text-3xl font-extrabold text-white tabular-nums'>
+              <p className='relative text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-3xl'>
                 {categories.length}
               </p>
 
-              <p className='mt-1 text-xs font-medium text-zinc-400 sm:text-sm'>
+              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
                 Muscle groups
               </p>
             </div>
 
-            <div className='group relative hidden overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35 lg:block'>
-              <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <div className='group relative hidden overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 lg:block sm:p-6'>
+              <div
+                aria-hidden='true'
+                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
+              />
+
+              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
                 <Dumbbell
                   size={20}
-                  className='text-[#A4FF00]'
+                  className='text-white'
                 />
               </div>
 
-              <p className='text-3xl font-extrabold text-white tabular-nums'>
+              <p className='relative text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-3xl'>
                 {equipmentCount}
               </p>
 
-              <p className='mt-1 text-sm font-medium text-zinc-400'>
+              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
                 Equipment types
               </p>
             </div>
@@ -216,7 +282,7 @@ export default function ExerciseLibraryPage() {
             <div className='relative'>
               <Search
                 size={20}
-                className='absolute top-1/2 left-4 -translate-y-1/2 text-zinc-400'
+                className='absolute top-1/2 left-4 -translate-y-1/2 text-[#8E8E93]'
               />
 
               <input
@@ -225,7 +291,7 @@ export default function ExerciseLibraryPage() {
                 placeholder='Search muscle groups...'
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className='w-full rounded-xl border border-white/10 bg-[#181A16] py-3.5 pr-12 pl-12 text-sm text-white shadow-[0_10px_24px_-14px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.04)] outline-none transition placeholder:text-zinc-500 focus:border-[#A4FF00]/70 focus:ring-2 focus:ring-[#A4FF00]/15'
+                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] py-3.5 pr-12 pl-12 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-[#A4FF00]'
               />
 
               {search && (
@@ -233,7 +299,7 @@ export default function ExerciseLibraryPage() {
                   type='button'
                   aria-label='Clear search'
                   onClick={() => setSearch("")}
-                  className='absolute top-1/2 right-4 -translate-y-1/2 rounded-md p-1 text-zinc-400 transition hover:bg-white/10 hover:text-white'
+                  className='absolute top-1/2 right-4 -translate-y-1/2 rounded-md p-1 text-[#8E8E93] transition hover:bg-white/10 hover:text-white'
                 >
                   <X size={18} />
                 </button>
@@ -241,28 +307,28 @@ export default function ExerciseLibraryPage() {
             </div>
           </section>
 
-          <div className='mb-4 flex items-center justify-between'>
+          <div className='mb-5 flex items-center justify-between'>
             <div>
               <h2 className='text-lg font-bold tracking-tight text-white'>
-                Browse by muscle group
+                Browse by category
               </h2>
 
-              <p className='mt-1 text-xs text-zinc-400'>
-                Select a muscle group to explore its exercises.
+              <p className='mt-1 text-xs text-[#8E8E93]'>
+                Select a category to explore muscle groups.
               </p>
             </div>
 
-            <span className='rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs font-medium text-zinc-400 tabular-nums'>
+            <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-[#8E8E93] tabular-nums'>
               {filteredCategories.length} groups
             </span>
           </div>
 
-          {filteredCategories.length === 0 ? (
-            <div className='rounded-2xl border border-dashed border-white/15 bg-gradient-to-b from-[#151813] to-[#0C0D0B] px-6 py-12 text-center'>
-              <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]'>
+          {groupedCategories.length === 0 ? (
+            <div className='rounded-2xl border border-dashed border-white/15 bg-[#111111] px-6 py-12 text-center'>
+              <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5'>
                 <Search
                   size={28}
-                  className='text-zinc-500'
+                  className='text-[#8E8E93]'
                 />
               </div>
 
@@ -270,47 +336,98 @@ export default function ExerciseLibraryPage() {
                 No muscle groups found
               </h2>
 
-              <p className='mt-2 text-sm text-zinc-400'>Try another search.</p>
+              <p className='mt-2 text-sm text-[#8E8E93]'>Try another search.</p>
 
               <button
                 onClick={() => setSearch("")}
-                className='mt-5 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-2.5 text-sm font-bold text-black shadow-[0_10px_24px_-8px_rgba(164,255,0,0.45)] transition hover:-translate-y-0.5'
+                className='mt-5 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10'
               >
                 Clear search
               </button>
             </div>
           ) : (
-            <section className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
-              {filteredCategories.map((category) => (
-                <Link
-                  key={category.name}
-                  href={`/exercises/${encodeURIComponent(category.name)}`}
-                  className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-4 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/40 hover:bg-[#191C17] hover:shadow-[0_14px_30px_-12px_rgba(164,255,0,0.16)]'
-                >
-                  <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#A4FF00]/25 bg-[#A4FF00]/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition duration-200 group-hover:border-[#A4FF00]/45 group-hover:bg-[#A4FF00]/15'>
-                    <Dumbbell
-                      size={22}
-                      className='text-[#A4FF00]'
-                    />
+            <section className='space-y-3'>
+              {groupedCategories.map((section) => {
+                const isExpanded = search.trim()
+                  ? true
+                  : expandedCategories.includes(section.name);
+
+                const sectionCount = section.groups.reduce(
+                  (total, group) => total + group.count,
+                  0,
+                );
+
+                return (
+                  <div
+                    key={section.name}
+                    className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:border-white/20'
+                  >
+                    <button
+                      type='button'
+                      onClick={() => toggleCategory(section.name)}
+                      aria-expanded={isExpanded}
+                      className='flex w-full items-center justify-between gap-4 p-5 text-left transition hover:bg-white/[0.02] sm:p-6'
+                    >
+                      <div className='flex min-w-0 items-center gap-4'>
+                        <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
+                          <Dumbbell
+                            size={20}
+                            className='text-white'
+                          />
+                        </div>
+
+                        <div className='min-w-0'>
+                          <h3 className='text-base font-bold tracking-tight text-white sm:text-lg'>
+                            {section.label}
+                          </h3>
+
+                          <p className='mt-1 text-xs text-zinc-400'>
+                            {section.groups.length} muscle groups ·{" "}
+                            {sectionCount} exercises
+                          </p>
+                        </div>
+                      </div>
+
+                      <ChevronDown
+                        size={20}
+                        className={`shrink-0 text-zinc-400 transition-transform duration-200 ${
+                          isExpanded ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isExpanded && (
+                      <div className='border-t border-white/10 px-4 py-3 sm:px-6'>
+                        <div className='space-y-1'>
+                          {section.groups.map((group) => (
+                            <Link
+                              key={group.name}
+                              href={`/exercises/${encodeURIComponent(group.name)}`}
+                              className='group/item flex items-center justify-between gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.05]'
+                            >
+                              <div className='min-w-0'>
+                                <p className='text-sm font-semibold text-white transition-colors group-hover/item:text-zinc-300'>
+                                  {formatLabel(group.name)}
+                                </p>
+
+                                <p className='mt-1 text-xs text-zinc-500 tabular-nums'>
+                                  {group.count}{" "}
+                                  {group.count === 1 ? "exercise" : "exercises"}
+                                </p>
+                              </div>
+
+                              <ArrowRight
+                                size={17}
+                                className='shrink-0 text-zinc-500 transition-transform duration-200 group-hover/item:translate-x-1 group-hover/item:text-white'
+                              />
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-
-                  <div className='min-w-0 flex-1'>
-                    <h3 className='truncate text-sm font-bold text-white transition-colors group-hover:text-[#A4FF00]'>
-                      {formatLabel(category.name)}
-                    </h3>
-
-                    <p className='mt-1 text-xs text-zinc-400 tabular-nums'>
-                      {category.count}{" "}
-                      {category.count === 1 ? "exercise" : "exercises"}
-                    </p>
-                  </div>
-
-                  <ArrowRight
-                    size={18}
-                    className='shrink-0 text-zinc-500 transition duration-200 group-hover:translate-x-1 group-hover:text-[#A4FF00]'
-                  />
-                </Link>
-              ))}
+                );
+              })}
             </section>
           )}
         </>

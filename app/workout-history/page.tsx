@@ -101,35 +101,38 @@ export default function WorkoutHistoryPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#070807] px-4 py-8 text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <div className="flex items-center gap-3">
+    <div className='min-h-screen bg-[#070807] px-4 py-8 text-white sm:px-6 lg:px-8'>
+      <div className='mx-auto max-w-6xl space-y-8'>
+        <div className='flex items-center gap-3'>
           <Link
-            href="/workouts"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08] hover:text-white"
+            href='/workouts'
+            className='flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/[0.08] hover:text-white'
           >
             <ArrowLeft size={18} />
           </Link>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className='text-2xl font-bold tracking-tight sm:text-3xl'>
               Workout History
             </h1>
-            <p className="mt-1 text-sm text-white/45">
+            <p className='mt-1 text-sm text-white/45'>
               Your training activity at a glance.
             </p>
           </div>
         </div>
 
         {loading && (
-          <div className="flex items-center justify-center gap-3 py-16 text-white/50">
-            <Loader2 className="animate-spin" size={20} />
+          <div className='flex items-center justify-center gap-3 py-16 text-white/50'>
+            <Loader2
+              className='animate-spin'
+              size={20}
+            />
             <span>Loading workout history...</span>
           </div>
         )}
 
         {error && (
-          <div className="flex items-center gap-3 rounded-2xl border border-red-500/20 bg-red-500/5 p-5 text-red-300">
+          <div className='flex items-center gap-3 rounded-2xl border border-red-500/20 bg-red-500/5 p-5 text-red-300'>
             <AlertCircle size={20} />
             <span>{error}</span>
           </div>
@@ -137,12 +140,15 @@ export default function WorkoutHistoryPage() {
 
         {!loading && !error && workouts.length === 0 && (
           <div className={cardClass}>
-            <div className="py-12 text-center">
-              <Dumbbell className="mx-auto mb-4 text-white/30" size={32} />
-              <h2 className="text-lg font-semibold">
+            <div className='py-12 text-center'>
+              <Dumbbell
+                className='mx-auto mb-4 text-white/30'
+                size={32}
+              />
+              <h2 className='text-lg font-semibold'>
                 No completed workouts yet
               </h2>
-              <p className="mt-2 text-sm text-white/45">
+              <p className='mt-2 text-sm text-white/45'>
                 Your completed workouts will appear here.
               </p>
             </div>
