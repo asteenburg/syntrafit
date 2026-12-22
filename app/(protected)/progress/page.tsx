@@ -1065,8 +1065,8 @@ export default function ProgressPage() {
       {/* PAGE HEADER */}
 
       <div className='mb-8'>
-        <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
+        <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
+          <span className='h-1.5 w-1.5 rounded-full bg-[#8E8E93]' />
           Performance
         </p>
 
@@ -1084,8 +1084,8 @@ export default function ProgressPage() {
       <div className='mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4'>
         {/* COMPLETED WORKOUTS */}
 
-        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35'>
-          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-[#1C1C20] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] hover:border-white/25'>
+          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#252529]'>
             <Dumbbell
               size={20}
               className='text-[#A4FF00]'
@@ -1103,7 +1103,7 @@ export default function ProgressPage() {
 
         {/* PERSONAL RECORDS */}
 
-        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#FACC15]/35'>
+        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-[#1C1C20] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] hover:border-[#FACC15]/35'>
           <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FACC15]/25 bg-[#FACC15]/10 shadow-[0_0_18px_-6px_rgba(250,204,21,0.35)]'>
             <Trophy
               size={20}
@@ -1122,8 +1122,8 @@ export default function ProgressPage() {
 
         {/* TRAINING TIME */}
 
-        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35'>
-          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-[#1C1C20] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] hover:border-white/25'>
+          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#252529]'>
             <Clock
               size={20}
               className='text-[#A4FF00]'
@@ -1141,8 +1141,8 @@ export default function ProgressPage() {
 
         {/* WEEKLY STREAK */}
 
-        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#161814] to-[#0E0F0D] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-[#A4FF00]/35'>
-          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+        <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-[#1C1C20] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] hover:border-white/25'>
+          <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#252529]'>
             <Flame
               size={20}
               className='text-[#A4FF00]'
@@ -1161,13 +1161,13 @@ export default function ProgressPage() {
       </div>
 
       {/* SHARE MY PROGRESS */}
-      <section className='mb-8 rounded-2xl border border-[#A4FF00]/20 bg-gradient-to-b from-[#151914] to-[#0D0F0C] p-5 sm:p-6'>
+      <section className='mb-8 rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
         <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
           <div>
             <div className='flex items-center gap-3'>
               <Share2
                 size={22}
-                className='text-[#A4FF00]'
+                className='text-white'
               />
               <h2 className='text-xl font-bold'>Share Progress</h2>
             </div>
@@ -1179,7 +1179,7 @@ export default function ProgressPage() {
           <button
             type='button'
             onClick={() => setShowShareCard(!showShareCard)}
-            className='inline-flex items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#b8ff33]'
+            className='inline-flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110'
           >
             <Share2 size={17} />
             {showShareCard ? "Close Share Options" : "Share Options"}
@@ -1203,7 +1203,7 @@ export default function ProgressPage() {
               ).map(([key, label]) => (
                 <label
                   key={key}
-                  className='flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#080808] p-3 text-sm text-zinc-300'
+                  className='flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#111113] p-3 text-sm text-zinc-300'
                 >
                   <input
                     type='checkbox'
@@ -1223,17 +1223,17 @@ export default function ProgressPage() {
 
             <div
               ref={shareCardRef}
-              className='relative mx-auto mt-6 flex aspect-[9/16] w-full max-w-[540px] flex-col justify-between overflow-hidden rounded-2xl border border-[#A4FF00]/30 bg-gradient-to-br from-[#1B2415] via-[#080808] to-[#080808] p-8 sm:p-10 shadow-[0_0_50px_rgba(164,255,0,0.08)]'
+              className='relative mx-auto mt-6 flex aspect-[9/16] w-full max-w-[540px] flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#252529] via-[#111113] to-[#080808] p-8 sm:p-10 shadow-xl shadow-black/30'
             >
               <div className='flex items-center justify-between'>
-                <p className='text-sm font-black uppercase tracking-[0.3em] text-[#A4FF00]'>
+                <p className='text-sm font-black uppercase tracking-[0.3em] text-white'>
                   SYNTRAFIT
                 </p>
-                <div className='h-1.5 w-12 rounded-full bg-[#A4FF00]' />
+                <div className='h-1.5 w-12 rounded-full bg-[#8E8E93]' />
               </div>
               <h3 className='mt-4 text-4xl font-black leading-tight tracking-tight text-white'>
                 MY TRAINING
-                <span className='block text-[#A4FF00]'>PROGRESS</span>
+                <span className='block text-white'>PROGRESS</span>
               </h3>
               <p className='mt-1 text-sm text-zinc-400'>
                 Every workout counts.
@@ -1242,7 +1242,7 @@ export default function ProgressPage() {
               <div className='my-auto grid grid-cols-2 gap-x-5 gap-y-10 py-10'>
                 {shareOptions.workouts && (
                   <div>
-                    <p className='text-5xl font-black tracking-tight text-[#A4FF00]'>
+                    <p className='text-5xl font-black tracking-tight text-white'>
                       {summary.completedWorkouts}
                     </p>
                     <p className='mt-2 text-sm font-semibold uppercase tracking-wider text-zinc-400'>
@@ -1264,7 +1264,7 @@ export default function ProgressPage() {
 
                 {shareOptions.trainingTime && (
                   <div>
-                    <p className='text-5xl font-black tracking-tight text-[#A4FF00]'>
+                    <p className='text-5xl font-black tracking-tight text-white'>
                       {formatTrainingTime(summary.totalTrainingSeconds)}
                     </p>
                     <p className='mt-2 text-sm font-semibold uppercase tracking-wider text-zinc-400'>
@@ -1275,7 +1275,7 @@ export default function ProgressPage() {
 
                 {shareOptions.streak && (
                   <div>
-                    <p className='text-5xl font-black tracking-tight text-[#A4FF00]'>
+                    <p className='text-5xl font-black tracking-tight text-white'>
                       {summary.currentStreak}
                     </p>
                     <p className='mt-2 text-sm font-semibold uppercase tracking-wider text-zinc-400'>
@@ -1289,7 +1289,7 @@ export default function ProgressPage() {
                 <p className='text-lg font-bold text-white'>
                   STRONGER EVERY SESSION.
                 </p>
-                <p className='mt-2 text-xs font-medium uppercase tracking-[0.2em] text-[#A4FF00]'>
+                <p className='mt-2 text-xs font-medium uppercase tracking-[0.2em] text-[#8E8E93]'>
                   BUILT WITH SYNTRAFIT
                 </p>
               </div>
@@ -1311,7 +1311,7 @@ export default function ProgressPage() {
               <button
                 type='button'
                 onClick={shareProgressCard}
-                className='flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-5 py-3 text-sm font-bold text-black transition hover:bg-[#b8ff33]'
+                className='flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110'
               >
                 <Share2 size={17} />
                 Share Progress
@@ -1345,7 +1345,7 @@ export default function ProgressPage() {
             value={selectedExerciseId}
             onChange={(e) => handleExerciseChange(e.target.value)}
             disabled={exerciseHistory.length === 0}
-            className='w-full rounded-xl border border-white/10 bg-[#080808] px-4 py-3 text-sm text-white outline-none focus:border-[#A4FF00] disabled:opacity-50'
+            className='w-full rounded-xl border border-white/10 bg-[#1C1C20] px-4 py-3 text-sm text-white outline-none focus:border-white/30 disabled:opacity-50'
           >
             {exerciseHistory.length === 0 && (
               <option value=''>No exercise history available</option>
@@ -1385,8 +1385,8 @@ export default function ProgressPage() {
                   onClick={() => setDateRange(range.value)}
                   className={`rounded-lg border px-2 py-2.5 text-sm font-semibold transition-colors ${
                     dateRange === range.value
-                      ? "border-[#A4FF00] bg-[#A4FF00] text-black"
-                      : "border-white/10 bg-[#080808] text-zinc-400 hover:border-[#A4FF00]/50 hover:text-white"
+                      ? "border-white/30 bg-[#252529] text-white"
+                      : "border-white/10 bg-[#111113] text-zinc-400 hover:border-white/25 hover:text-white"
                   }`}
                 >
                   {range.label}
@@ -1497,7 +1497,7 @@ export default function ProgressPage() {
           !performanceError &&
           durationChartData.length > 0 && (
             <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-zinc-300'>
+              <h3 className='mb-4 text-sm font-semibold text-white'>
                 Duration Progress
               </h3>
 
@@ -1582,7 +1582,7 @@ export default function ProgressPage() {
                       type='linear'
                       dataKey='duration'
                       name='Duration (seconds)'
-                      stroke='#A4FF00'
+                      stroke='#8E8E93'
                       strokeWidth={3}
                       dot={({ cx, cy, payload }) => {
                         const isPR = payload?.isPR === true;
@@ -1593,8 +1593,8 @@ export default function ProgressPage() {
                             cx={cx}
                             cy={cy}
                             r={isPR ? 6 : 4}
-                            fill={isPR ? "#FACC15" : "#A4FF00"}
-                            stroke={isPR ? "#FACC15" : "none"}
+                            fill={isPR ? "#FFD60A" : "#8E8E93"}
+                            stroke={isPR ? "#FFD60A" : "none"}
                             strokeWidth={isPR ? 1 : 0}
                           />
                         );
@@ -1614,7 +1614,7 @@ export default function ProgressPage() {
           !performanceError &&
           weightChartData.length > 0 && (
             <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-zinc-300'>
+              <h3 className='mb-4 text-sm font-semibold text-white'>
                 Weight Progress
               </h3>
 
@@ -1686,7 +1686,7 @@ export default function ProgressPage() {
                       type='linear'
                       dataKey='weight'
                       name='Weight'
-                      stroke='#A4FF00'
+                      stroke='#8E8E93'
                       strokeWidth={3}
                       dot={({ cx, cy, payload }) => {
                         const isPR = payload?.isPR === true;
@@ -1697,8 +1697,8 @@ export default function ProgressPage() {
                             cx={cx}
                             cy={cy}
                             r={isPR ? 6 : 4}
-                            fill={isPR ? "#FACC15" : "#A4FF00"}
-                            stroke={isPR ? "#FACC15" : "none"}
+                            fill={isPR ? "#FFD60A" : "#A4FF00"}
+                            stroke={isPR ? "#FFD60A" : "none"}
                             strokeWidth={isPR ? 1 : 0}
                           />
                         );
@@ -1719,7 +1719,7 @@ export default function ProgressPage() {
           !performanceError &&
           repetitionChartData.length > 0 && (
             <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-zinc-300'>
+              <h3 className='mb-4 text-sm font-semibold text-white'>
                 Repetition Progress
               </h3>
 
@@ -1792,7 +1792,7 @@ export default function ProgressPage() {
                       type='linear'
                       dataKey='reps'
                       name='Repetitions'
-                      stroke='#A4FF00'
+                      stroke='#8E8E93'
                       strokeWidth={3}
                       dot={({ cx, cy, payload }) => {
                         const isPR = payload?.isPR === true;
@@ -1803,8 +1803,8 @@ export default function ProgressPage() {
                             cx={cx}
                             cy={cy}
                             r={isPR ? 6 : 4}
-                            fill={isPR ? "#FACC15" : "#A4FF00"}
-                            stroke={isPR ? "#FACC15" : "none"}
+                            fill={isPR ? "#FFD60A" : "#A4FF00"}
+                            stroke={isPR ? "#FFD60A" : "none"}
                             strokeWidth={isPR ? 1 : 0}
                           />
                         );
@@ -1824,7 +1824,7 @@ export default function ProgressPage() {
           !performanceError &&
           distanceChartData.length > 0 && (
             <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-zinc-300'>
+              <h3 className='mb-4 text-sm font-semibold text-white'>
                 Distance Progress
               </h3>
 
@@ -1896,7 +1896,7 @@ export default function ProgressPage() {
                       type='linear'
                       dataKey='distance'
                       name='Distance'
-                      stroke='#A4FF00'
+                      stroke='#8E8E93'
                       strokeWidth={3}
                       dot={({ cx, cy, payload }) => {
                         const isPR = payload?.isPR === true;
@@ -1907,8 +1907,7 @@ export default function ProgressPage() {
                             cx={cx}
                             cy={cy}
                             r={isPR ? 6 : 4}
-                            fill={isPR ? "#FACC15" : "#A4FF00"}
-                            stroke={isPR ? "#FACC15" : "none"}
+                            stroke={isPR ? "#FFD60A" : "none"}
                             strokeWidth={isPR ? 1 : 0}
                           />
                         );
@@ -1928,7 +1927,7 @@ export default function ProgressPage() {
           !performanceError &&
           paceChartData.length > 0 && (
             <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-zinc-300'>
+              <h3 className='mb-4 text-sm font-semibold text-white'>
                 Pace Progress
               </h3>
 
@@ -2011,7 +2010,7 @@ export default function ProgressPage() {
                       type='linear'
                       dataKey='pace'
                       name='Average Pace'
-                      stroke='#A4FF00'
+                      stroke='#8E8E93'
                       strokeWidth={3}
                       dot={({ cx, cy, payload }) => {
                         const isPR = payload?.isPR === true;
@@ -2022,8 +2021,7 @@ export default function ProgressPage() {
                             cx={cx}
                             cy={cy}
                             r={isPR ? 6 : 4}
-                            fill={isPR ? "#FACC15" : "#A4FF00"}
-                            stroke={isPR ? "#FACC15" : "none"}
+                            stroke={isPR ? "#FFD60A" : "none"}
                             strokeWidth={isPR ? 1 : 0}
                           />
                         );
@@ -2047,7 +2045,7 @@ export default function ProgressPage() {
           !performanceError &&
           volumeChartData.length > 0 && (
             <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-zinc-300'>
+              <h3 className='mb-4 text-sm font-semibold text-white'>
                 Training Volume Progress
               </h3>
 
@@ -2119,7 +2117,7 @@ export default function ProgressPage() {
                       type='linear'
                       dataKey='volume'
                       name='Set Volume'
-                      stroke='#A4FF00'
+                      stroke='#8E8E93'
                       strokeWidth={3}
                       dot={({ cx, cy, payload }) => {
                         const isPR = payload?.isPR === true;
@@ -2130,8 +2128,8 @@ export default function ProgressPage() {
                             cx={cx}
                             cy={cy}
                             r={isPR ? 6 : 4}
-                            fill={isPR ? "#FACC15" : "#A4FF00"}
-                            stroke={isPR ? "#FACC15" : "none"}
+                            fill={isPR ? "#FFD60A" : "#A4FF00"}
+                            stroke={isPR ? "#FFD60A" : "none"}
                             strokeWidth={isPR ? 1 : 0}
                           />
                         );
@@ -2155,7 +2153,7 @@ export default function ProgressPage() {
           !performanceError &&
           estimated1RMChartData.length > 0 && (
             <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-zinc-300'>
+              <h3 className='mb-4 text-sm font-semibold text-white'>
                 Estimated 1RM Progress
               </h3>
 
@@ -2227,7 +2225,7 @@ export default function ProgressPage() {
                       type='linear'
                       dataKey='estimated1RM'
                       name='Estimated 1RM'
-                      stroke='#A4FF00'
+                      stroke='#8E8E93'
                       strokeWidth={3}
                       dot={({ cx, cy, payload }) => {
                         const isPR = payload?.isPR === true;
@@ -2238,8 +2236,8 @@ export default function ProgressPage() {
                             cx={cx}
                             cy={cy}
                             r={isPR ? 6 : 4}
-                            fill={isPR ? "#FACC15" : "#A4FF00"}
-                            stroke={isPR ? "#FACC15" : "none"}
+                            fill={isPR ? "#FFD60A" : "#A4FF00"}
+                            stroke={isPR ? "#FFD60A" : "none"}
                             strokeWidth={isPR ? 1 : 0}
                           />
                         );
@@ -2280,7 +2278,7 @@ export default function ProgressPage() {
       {/* PROGRESSIVE OVERLOAD */}
 
       {selectedExercise && !performanceLoading && !performanceError && (
-        <section className='mb-8 rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6'>
+        <section className='mb-8 rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
           <h2 className='text-xl font-bold'>Progressive Overload</h2>
 
           <p className='mt-1 text-sm text-zinc-400'>
@@ -2288,7 +2286,7 @@ export default function ProgressPage() {
             selected date range.
           </p>
 
-          <p className='mt-3 text-sm font-semibold text-[#A4FF00]'>
+          <p className='mt-3 text-sm font-semibold text-white'>
             {selectedExercise.name}
           </p>
 
@@ -2301,7 +2299,7 @@ export default function ProgressPage() {
 
                 const trendColor =
                   progression.trend === "improving"
-                    ? "text-[#A4FF00]"
+                    ? "text-[#30D158]"
                     : progression.trend === "declining"
                       ? "text-red-400"
                       : "text-zinc-400";
@@ -2399,7 +2397,7 @@ export default function ProgressPage() {
 
       {/* RECENT PERSONAL RECORD ACHIEVEMENTS */}
 
-      <section className='mb-8 rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6'>
+      <section className='mb-8 rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
         <div className='flex items-center gap-3'>
           <Trophy
             size={24}
@@ -2458,7 +2456,7 @@ export default function ProgressPage() {
                       )}
 
                       {record.improvement_percentage !== null && (
-                        <span className='text-xs font-semibold text-[#A4FF00]'>
+                        <span className='text-xs font-semibold text-[#30D158]'>
                           +{record.improvement_percentage}% improvement
                         </span>
                       )}
