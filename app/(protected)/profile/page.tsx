@@ -418,8 +418,8 @@ export default function ProfilePage() {
 
       <div className='mb-8'>
         <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#8E8E93]'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' /> Account
-          Settings
+          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' /> TEST
+          Account Settings
         </p>
 
         <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
