@@ -13,8 +13,6 @@ import {
   Trophy,
 } from "lucide-react";
 
-const supabase = createClient();
-
 interface Workout {
   id: string;
   name: string;
@@ -46,6 +44,8 @@ export default function WorkoutHistoryPage() {
     async function loadWorkouts() {
       setLoading(true);
       setError("");
+
+      const supabase = createClient();
 
       try {
         const {
