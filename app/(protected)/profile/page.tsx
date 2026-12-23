@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import NotificationSettings from "@/components/layout/pwa/NotificationSettings";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
 import {
   User,
   Target,
@@ -16,7 +17,6 @@ import {
   X,
   Ruler,
   ArrowRight,
-  Link,
 } from "lucide-react";
 
 const supabase = createClient();
