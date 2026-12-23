@@ -17,6 +17,7 @@ import {
   X,
   Ruler,
   ArrowRight,
+  ShieldCheck,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -417,8 +418,10 @@ export default function ProfilePage() {
 
       <div className='mb-8'>
         <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#8E8E93]'>
-        <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] Account Settings
-        </span></p>
+          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' /> Account{" "}
+          <span />
+          Settings
+        </p>
 
         <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
           Your Profile
@@ -725,6 +728,45 @@ export default function ProfilePage() {
             Add Measurements
             <ArrowRight size={16} />
           </Link>
+        </section>
+
+        {/* VERIFIED BADGE */}
+
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <ShieldCheck
+                className='text-[#A4FF00]'
+                size={23}
+              />
+            </div>
+
+            <div>
+              <h2 className='font-semibold'>SyntraFit Verified</h2>
+              <p className='text-xs text-zinc-500'>
+                Verify your identity and earn your badge
+              </p>
+            </div>
+          </div>
+
+          <p className='mb-6 text-sm leading-relaxed text-zinc-400'>
+            Confirm your identity to receive a verified badge on your SyntraFit
+            profile. Your badge remains active while your subscription is
+            maintained.
+          </p>
+
+          <button
+            type='button'
+            disabled
+            className='flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-zinc-500 opacity-70'
+          >
+            Get Verified
+            <ArrowRight size={16} />
+          </button>
+
+          <p className='mt-3 text-center text-xs text-zinc-500'>
+            Identity verification and subscriptions coming soon.
+          </p>
         </section>
 
         {/* FITNESS PREFERENCES */}
