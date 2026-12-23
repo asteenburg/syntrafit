@@ -198,7 +198,7 @@ export default async function DashboardPage() {
         {/* Welcome */}
         <section className='mb-8 flex items-center justify-between gap-5'>
           <div className='min-w-0'>
-            <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#A4FF00] uppercase'>
+            <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
               <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
               YOUR FITNESS JOURNEY
             </p>
