@@ -63,6 +63,11 @@ const labelClass = "mb-2 block text-sm font-medium text-zinc-400";
 
 const cardClass = "rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6";
 
+type ProfileBadge = {
+  id: string;
+  badge_type: "founder" | "team";
+};
+
 export default function ProfilePage() {
   const handleAvatarSelect = (file: File | undefined) => {
     if (!file) return;
@@ -209,6 +214,7 @@ export default function ProfilePage() {
   };
 
   const [userId, setUserId] = useState("");
+  const [badges, setBadges] = useState<ProfileBadge[]>([]);
   const [email, setEmail] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -251,6 +257,15 @@ export default function ProfilePage() {
 
         setUserId(user.id);
         setEmail(user.email ?? "");
+
+        const { data: badgeData, error: badgeError } = await supabase
+          .from("user_badges")
+          .select("id, badge_type")
+          .eq("user_id", user.id);
+
+        if (badgeError) throw badgeError;
+
+        setBadges(badgeData ?? []);
 
         const [profileResult, preferencesResult] = await Promise.all([
           supabase.from("profiles").select("*").eq("id", user.id).single(),
@@ -458,9 +473,45 @@ export default function ProfilePage() {
           Account Settings
         </p>
 
-        <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
-          Your Profile
-        </h1>
+        <div className='flex flex-wrap items-center gap-3'>
+          <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
+            Your Profile
+          </h1>
+
+          {badges.map((badge) => (
+            <span
+              key={badge.id}
+              title={
+                badge.badge_type === "founder"
+                  ? "SyntraFit Founder"
+                  : "SyntraFit Team"
+              }
+              className='inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-white'
+            >
+              <svg
+                width='18'
+                height='18'
+                viewBox='0 0 24 24'
+                fill='none'
+                aria-hidden='true'
+              >
+                <path
+                  d='M12 2L3.5 5.2V11C3.5 16.4 7.1 21.1 12 22.5C16.9 21.1 20.5 16.4 20.5 11V5.2L12 2Z'
+                  fill='#1877F2'
+                />
+                <path
+                  d='M8.5 12.1L10.8 14.3L15.8 9.4'
+                  stroke='#FFFFFF'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                />
+              </svg>
+
+              {badge.badge_type === "founder" ? "Founder" : "Team"}
+            </span>
+          ))}
+        </div>
 
         <p className='mt-2 text-sm text-zinc-400'>
           Personalize your SyntraFit training experience.
