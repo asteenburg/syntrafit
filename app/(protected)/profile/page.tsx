@@ -234,6 +234,7 @@ export default function ProfilePage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [startingVerification, setStartingVerification] = useState(false);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
@@ -385,6 +386,41 @@ export default function ProfilePage() {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function startIdentityVerification() {
+    if (startingVerification) return;
+
+    setStartingVerification(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch("/api/stripe/identity", {
+        method: "POST",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to start identity verification.",
+        );
+      }
+
+      if (!result.url) {
+        throw new Error("Stripe did not return a verification URL.");
+      }
+
+      window.location.assign(result.url);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to start identity verification.",
+      );
+      setStartingVerification(false);
     }
   }
 
@@ -756,15 +792,27 @@ export default function ProfilePage() {
 
           <button
             type='button'
-            disabled
-            className='flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-zinc-500 opacity-70'
+            onClick={startIdentityVerification}
+            disabled={startingVerification}
+            className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
           >
-            Get Verified
-            <ArrowRight size={16} />
+            {startingVerification ? (
+              <>
+                <Loader2
+                  size={16}
+                  className='animate-spin'
+                />
+                Starting verification...
+              </>
+            ) : (
+              <>
+                Get Verified
+                <ArrowRight size={16} />
+              </>
+            )}
           </button>
-
           <p className='mt-3 text-center text-xs text-zinc-500'>
-            Identity verification and subscriptions coming soon.
+            Identity verification is securely handled by Stripe.
           </p>
         </section>
 
