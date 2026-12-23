@@ -1,401 +1,1041 @@
-import { connection } from "next/server";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import NotificationSettings from "@/components/layout/pwa/NotificationSettings";
+import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
-import NotificationBell from "@/components/NotificationBell";
 import {
-  Activity,
-  Dumbbell,
-  CalendarDays,
-  Clock,
+  User,
   Target,
+  Dumbbell,
+  Save,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  Settings2,
+  Camera,
+  X,
+  Ruler,
   ArrowRight,
-  Zap,
-  ChartNoAxesCombined,
+  ShieldCheck,
 } from "lucide-react";
 
-export default async function DashboardPage() {
-  await connection();
+const supabase = createClient();
 
-  const supabase = await createClient();
+const FITNESS_GOALS = [
+  { value: "build_muscle", label: "Build Muscle" },
+  { value: "lose_weight", label: "Lose Weight" },
+  { value: "increase_strength", label: "Increase Strength" },
+  { value: "improve_endurance", label: "Improve Endurance" },
+  { value: "general_fitness", label: "General Fitness" },
+];
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+const EQUIPMENT = [
+  "Bodyweight",
+  "Dumbbells",
+  "Barbells",
+  "Kettlebells",
+  "Cable Machines",
+  "Resistance Bands",
+  "Gym Machines",
+  "Pull-up Bar",
+  "Bench",
+  "Treadmill",
+];
 
-  if (!user) {
-    redirect("/login");
+const MUSCLE_GROUPS = [
+  "Chest",
+  "Back",
+  "Shoulders",
+  "Biceps",
+  "Triceps",
+  "Quadriceps",
+  "Hamstrings",
+  "Glutes",
+  "Calves",
+  "Core",
+];
+
+const inputClass =
+  "w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]";
+
+const labelClass = "mb-2 block text-sm font-medium text-zinc-400";
+
+const cardClass = "rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6";
+
+export default function ProfilePage() {
+  const handleAvatarSelect = (file: File | undefined) => {
+    if (!file) return;
+
+    const resetFileInput = () => {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    };
+
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
+
+    if (!allowedTypes.includes(file.type)) {
+      alert("Please select a JPG or PNG image.");
+      resetFileInput();
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image must be smaller than 5 MB.");
+      resetFileInput();
+      return;
+    }
+
+    setAvatarFile(file);
+    const previewUrl = URL.createObjectURL(file);
+    setAvatarPreview(previewUrl);
+    resetFileInput();
+  };
+
+  const uploadAvatar = async () => {
+    if (!avatarFile || !userId || uploadingAvatar) return;
+
+    setUploadingAvatar(true);
+    setError("");
+    setSuccess("");
+
+    const extension = avatarFile.type === "image/png" ? "png" : "jpg";
+    const newPath = `${userId}/profile-${Date.now()}.${extension}`;
+
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(newPath, avatarFile, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: avatarFile.type,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: signedData, error: signedError } = await supabase.storage
+        .from("avatars")
+        .createSignedUrl(newPath, 60 * 60);
+
+      if (signedError) {
+        await supabase.storage.from("avatars").remove([newPath]);
+        throw signedError;
+      }
+
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          avatar_url: newPath,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", userId);
+
+      if (profileError) {
+        await supabase.storage.from("avatars").remove([newPath]);
+        throw profileError;
+      }
+
+      const previousPath = avatarPath;
+
+      setAvatarPath(newPath);
+      setAvatarUrl(signedData.signedUrl);
+      setAvatarFile(null);
+      setAvatarPreview("");
+
+      if (previousPath) {
+        await supabase.storage.from("avatars").remove([previousPath]);
+      }
+
+      setSuccess("Profile picture updated successfully.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to upload profile picture.",
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const removeAvatar = async () => {
+    if (!userId || !avatarPath || uploadingAvatar) return;
+
+    if (
+      !window.confirm("Are you sure you want to remove your profile picture?")
+    ) {
+      return;
+    }
+
+    setUploadingAvatar(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          avatar_url: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", userId);
+
+      if (profileError) throw profileError;
+
+      const { error: storageError } = await supabase.storage
+        .from("avatars")
+        .remove([avatarPath]);
+
+      setAvatarPath("");
+      setAvatarUrl("");
+      setAvatarFile(null);
+      setAvatarPreview("");
+
+      if (storageError) {
+        throw storageError;
+      }
+
+      setSuccess("Profile picture removed successfully.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to remove profile picture.",
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const [userId, setUserId] = useState("");
+  const [email, setEmail] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarPath, setAvatarPath] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [fullName, setFullName] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [heightCm, setHeightCm] = useState<number | null>(null);
+  const [weightKg, setWeightKg] = useState<number | null>(null);
+
+  const [experienceLevel, setExperienceLevel] = useState("beginner");
+
+  const [fitnessGoal, setFitnessGoal] = useState("");
+  const [duration, setDuration] = useState(45);
+  const [workoutsPerWeek, setWorkoutsPerWeek] = useState(3);
+
+  const [equipment, setEquipment] = useState<string[]>([]);
+  const [muscleGroups, setMuscleGroups] = useState<string[]>([]);
+
+  const [measurementSystem, setMeasurementSystem] = useState("imperial");
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadProfile() {
+      try {
+        const {
+          data: { user },
+          error: authError,
+        } = await supabase.auth.getUser();
+
+        if (authError) throw authError;
+        if (!user) throw new Error("User not authenticated.");
+
+        setUserId(user.id);
+        setEmail(user.email ?? "");
+
+        const [profileResult, preferencesResult] = await Promise.all([
+          supabase.from("profiles").select("*").eq("id", user.id).single(),
+
+          supabase
+            .from("user_preferences")
+            .select("*")
+            .eq("user_id", user.id)
+            .single(),
+        ]);
+
+        if (profileResult.error) throw profileResult.error;
+        if (preferencesResult.error) {
+          throw preferencesResult.error;
+        }
+
+        const profile = profileResult.data;
+        const preferences = preferencesResult.data;
+
+        setFullName(profile.full_name ?? "");
+        const savedAvatarPath = profile.avatar_url ?? "";
+        setAvatarPath(savedAvatarPath);
+
+        if (savedAvatarPath) {
+          const { data, error } = await supabase.storage
+            .from("avatars")
+            .createSignedUrl(savedAvatarPath, 60 * 60);
+
+          if (error) throw error;
+
+          setAvatarUrl(data.signedUrl);
+        } else {
+          setAvatarUrl("");
+        }
+
+        setDateOfBirth(profile.date_of_birth ?? "");
+
+        setHeightCm(
+          profile.height_cm == null ? null : Number(profile.height_cm),
+        );
+
+        setWeightKg(
+          profile.weight_kg == null ? null : Number(profile.weight_kg),
+        );
+
+        setExperienceLevel(preferences.experience_level ?? "beginner");
+
+        setFitnessGoal(preferences.fitness_goal ?? "");
+        setDuration(preferences.preferred_duration ?? 45);
+        setWorkoutsPerWeek(preferences.workouts_per_week ?? 3);
+
+        setEquipment(preferences.available_equipment ?? []);
+        setMuscleGroups(preferences.preferred_muscle_groups ?? []);
+
+        setMeasurementSystem(preferences.measurement_system ?? "imperial");
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Unable to load your profile.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadProfile();
+  }, []);
+
+  function toggleEquipment(value: string) {
+    setEquipment((previous) =>
+      previous.includes(value)
+        ? previous.filter((item) => item !== value)
+        : [...previous, value],
+    );
   }
 
-  // Calculate the beginning of the current week (UTC).
-  const weekStart = new Date();
-  const day = weekStart.getUTCDay();
-
-  weekStart.setUTCDate(weekStart.getUTCDate() - ((day + 6) % 7));
-
-  weekStart.setUTCHours(0, 0, 0, 0);
-
-  // Retrieve dashboard data.
-  const [
-    profileResult,
-    workoutsResult,
-    weeklyResult,
-    trainingResult,
-    goalsResult,
-    recentResult,
-    notificationsResult,
-  ] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("full_name, avatar_url")
-      .eq("id", user.id)
-      .single(),
-
-    supabase
-      .from("workouts")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .eq("status", "completed"),
-
-    supabase
-      .from("workouts")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .eq("status", "completed")
-      .gte("completed_at", weekStart.toISOString()),
-
-    supabase
-      .from("workouts")
-      .select("duration_seconds")
-      .eq("user_id", user.id)
-      .eq("status", "completed"),
-
-    supabase
-      .from("fitness_goals")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .eq("status", "active"),
-
-    supabase
-      .from("workouts")
-      .select("id, name, workout_type, duration_seconds, completed_at")
-      .eq("user_id", user.id)
-      .eq("status", "completed")
-      .order("completed_at", { ascending: false })
-      .limit(5),
-
-    supabase
-      .from("user_notifications")
-      .select("id, type, title, message, data, read_at, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(20),
-  ]);
-
-  // Check for database errors.
-  const results = [
-    profileResult,
-    workoutsResult,
-    weeklyResult,
-    trainingResult,
-    goalsResult,
-    recentResult,
-    notificationsResult,
-  ];
-
-  if (results.some((result) => result.error)) {
-    console.error(
-      "Dashboard query errors:",
-      results.map((result) => result.error),
+  function toggleMuscleGroup(value: string) {
+    setMuscleGroups((previous) =>
+      previous.includes(value)
+        ? previous.filter((item) => item !== value)
+        : [...previous, value],
     );
+  }
 
+  async function saveProfile() {
+    if (!userId || saving) return;
+
+    setSaving(true);
+    setSuccess("");
+    setError("");
+
+    try {
+      if (heightCm !== null && heightCm <= 0) {
+        throw new Error("Please enter a valid height.");
+      }
+
+      if (weightKg !== null && weightKg <= 0) {
+        throw new Error("Please enter a valid weight.");
+      }
+
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          full_name: fullName.trim() || null,
+          date_of_birth: dateOfBirth || null,
+          height_cm: heightCm === null ? null : Number(heightCm.toFixed(2)),
+          weight_kg: weightKg === null ? null : Number(weightKg.toFixed(2)),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", userId);
+
+      if (profileError) throw profileError;
+
+      const { error: preferencesError } = await supabase
+        .from("user_preferences")
+        .update({
+          experience_level: experienceLevel,
+          fitness_goal: fitnessGoal || null,
+          preferred_duration: duration,
+          workouts_per_week: workoutsPerWeek,
+          available_equipment: equipment,
+          preferred_muscle_groups: muscleGroups,
+          measurement_system: measurementSystem,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", userId);
+
+      if (preferencesError) throw preferencesError;
+
+      setSuccess("Your profile and preferences have been saved.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to save your profile.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const totalInches = heightCm === null ? null : Math.round(heightCm / 2.54);
+
+  const heightFeet = totalInches === null ? "" : Math.floor(totalInches / 12);
+
+  const heightInches = totalInches === null ? "" : totalInches % 12;
+
+  const displayWeight =
+    weightKg === null
+      ? ""
+      : measurementSystem === "imperial"
+        ? Number((weightKg * 2.2046226218).toFixed(1))
+        : Number(weightKg.toFixed(1));
+
+  if (loading) {
     return (
-      <main className='min-h-screen bg-[#070707] p-8 text-white'>
-        <div className='mx-auto max-w-xl rounded-2xl border border-red-500/25 bg-red-950/20 p-6'>
-          <h1 className='text-2xl font-bold tracking-tight text-white'>
-            Unable to load dashboard
-          </h1>
-
-          <p className='mt-3 text-sm text-red-300'>
-            A database error occurred. Please try again.
-          </p>
-        </div>
-      </main>
+      <div className='flex min-h-[70vh] items-center justify-center'>
+        <Loader2
+          className='animate-spin text-[#A4FF00]'
+          size={32}
+        />
+      </div>
     );
   }
-
-  const firstName =
-    profileResult.data?.full_name?.trim().split(/\s+/)[0] || "Athlete";
-  const avatarPath = profileResult.data?.avatar_url;
-
-  let avatarUrl: string | null = null;
-
-  if (avatarPath) {
-    const { data: avatarData } = await supabase.storage
-      .from("avatars")
-      .createSignedUrl(avatarPath, 60 * 60);
-
-    avatarUrl = avatarData?.signedUrl ?? null;
-  }
-
-  const totalSeconds = (trainingResult.data ?? []).reduce(
-    (total, workout) => total + (workout.duration_seconds ?? 0),
-    0,
-  );
-
-  const totalMinutes = Math.floor(totalSeconds / 60);
-
-  const recentWorkouts = recentResult.data ?? [];
-
-  const stats = [
-    {
-      label: "Total Workouts",
-      value: workoutsResult.count ?? 0,
-      icon: Dumbbell,
-    },
-    {
-      label: "This Week",
-      value: weeklyResult.count ?? 0,
-      icon: CalendarDays,
-    },
-    {
-      label: "Training Time",
-      value: `${totalMinutes} min`,
-      icon: Clock,
-    },
-    {
-      label: "Active Goals",
-      value: goalsResult.count ?? 0,
-      icon: Target,
-    },
-  ];
 
   return (
-    <main className='relative min-h-screen overflow-x-clip bg-[#070707] text-white selection:bg-[#A4FF00] selection:text-black'>
-      <div
-        aria-hidden='true'
-        className='pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.035),transparent_68%)]'
-      />
+    <main className='mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-10'>
+      {/* PAGE HEADER */}
 
-      <div className='relative mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-12'>
-        {/* Branding */}
-        <div className='mb-10 flex items-center gap-2.5'>
-          <div className='flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] shadow-[0_0_24px_rgba(0,0,0,0.25)]'>
-            <Activity
-              size={22}
-              className='text-[#A4FF00]'
-            />
-          </div>
+      <div className='mb-8'>
+        <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#8E8E93]'>
+          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' /> TEST
+          Account Settings
+        </p>
 
-          <span className='text-2xl font-extrabold tracking-tight text-white'>
-            Syntra
-            <span className='text-[#A4FF00] drop-shadow-[0_0_12px_rgba(164,255,0,0.35)]'>
-              Fit
-            </span>
-          </span>
+        <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
+          Your Profile
+        </h1>
+
+        <p className='mt-2 text-sm text-zinc-400'>
+          Personalize your SyntraFit training experience.
+        </p>
+      </div>
+
+      {error && (
+        <div className='mb-6 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400'>
+          <AlertCircle
+            size={20}
+            className='shrink-0'
+          />
+          {error}
         </div>
+      )}
 
-        {/* Welcome */}
-        <section className='mb-8 flex items-center justify-between gap-5'>
-          <div className='min-w-0'>
-            <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
-              <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00] shadow-[0_0_8px_#A4FF00]' />
-              YOUR FITNESS JOURNEY
-            </p>
-
-            <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl lg:text-5xl'>
-              Welcome back, {firstName}.
-            </h1>
-
-            <p className='mt-3 text-zinc-400'>
-              Every workout brings you closer to your goals.
-            </p>
-          </div>
-
-          <div className='flex shrink-0 items-center gap-3'>
-            <NotificationBell
-              initialNotifications={notificationsResult.data ?? []}
-            />
-            <Link
-              href='/profile'
-              aria-label='View your profile'
-              className='shrink-0 rounded-full p-1 transition hover:scale-105'
-            >
-              <div className='flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-[#A4FF00]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.18)] sm:h-20 sm:w-20'>
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt='Your profile picture'
-                    className='h-full w-full object-cover'
-                  />
-                ) : (
-                  <Activity
-                    size={30}
-                    className='text-[#A4FF00]'
-                  />
-                )}
-              </div>
-            </Link>
-          </div>
-        </section>
-
-        {/* Featured workout */}
-        <section className='relative mb-8 overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#252529] via-[#1C1C20] to-[#141416] p-7 text-black shadow-[0_20px_60px_-15px_rgba(0,0,0,0.75)] sm:p-10'>
-          <div
-            aria-hidden='true'
-            className='pointer-events-none absolute -top-20 -right-12 h-72 w-72 rounded-full bg-white/25 blur-2xl'
+      {success && (
+        <div className='mb-6 flex items-center gap-3 rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10 p-4 text-sm text-[#A4FF00]'>
+          <CheckCircle2
+            size={20}
+            className='shrink-0'
           />
+          {success}
+        </div>
+      )}
 
-          <Zap
-            size={230}
-            className='pointer-events-none absolute -top-10 -right-10 rotate-12 text-black opacity-[0.12]'
-          />
+      <div className='grid gap-6 lg:grid-cols-2'>
+        {/* PERSONAL INFORMATION */}
 
-          <div className='relative z-10'>
-            <p className='mb-3 inline-block rounded-full bg-black/10 px-3 py-1 text-xs font-extrabold tracking-[0.18em] text-white uppercase'>
-              TRAIN SMARTER
-            </p>
-
-            <h2 className='max-w-lg text-3xl font-extrabold tracking-tight text-white sm:text-4xl'>
-              Build your next workout.
-            </h2>
-
-            <p className='mt-3 max-w-md font-medium text-[#8E8E93]'>
-              Personalized training designed around your fitness goals,
-              experience and equipment.
-            </p>
-
-            <Link
-              href='/generator'
-              className='group mt-6 inline-flex items-center gap-3 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3.5 font-semibold text-black shadow-[0_10px_25px_-5px_rgba(164,255,0,0.25)]'
-            >
-              Generate Workout
-              <ArrowRight
-                size={18}
-                className='transition-transform duration-200 group-hover:translate-x-1'
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <User
+                className='text-[#A4FF00]'
+                size={23}
               />
-            </Link>
+            </div>
+
+            <div>
+              <h2 className='font-semibold'>Personal Information</h2>
+              <p className='text-xs text-zinc-500'>
+                Manage your personal details
+              </p>
+            </div>
           </div>
-        </section>
 
-        {/* Progress shortcut */}
-        <section className='mb-8'>
-          <Link
-            href='/progress'
-            className='group flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-gradient-to-r from-[#252529] via-[#1C1C20] to-[#141416] p-5 transition duration-200 hover:border-white/20 sm:p-6'
-          >
-            <div className='flex min-w-0 items-center gap-4'>
-              <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'>
-                <ChartNoAxesCombined
-                  size={24}
-                  className='text-white'
+          <div className='mb-6 flex items-center gap-5'>
+            <div className='flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/25 bg-[#1c1c1c]'>
+              {avatarPreview || avatarUrl ? (
+                <img
+                  src={avatarPreview || avatarUrl}
+                  alt='Profile picture'
+                  className='h-full w-full object-cover'
                 />
-              </div>
+              ) : (
+                <User
+                  size={32}
+                  className='text-zinc-500'
+                />
+              )}
+            </div>
 
-              <div className='min-w-0'>
-                <h2 className='font-semibold text-white transition-colors'>
-                  Check in on your progress
-                </h2>
-                <p className='mt-1 text-sm text-zinc-400'>
-                  See how your training is paying off.
-                </p>
+            <div>
+              <p className='text-sm font-semibold text-white'>
+                Profile Picture
+              </p>
+              <p className='mt-1 text-xs text-zinc-500'>
+                JPG or PNG, maximum 5 MB
+              </p>
+
+              <button
+                type='button'
+                onClick={() => fileInputRef.current?.click()}
+                className='mt-3 flex items-center gap-2 rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-white/10'
+              >
+                <Camera size={15} />
+                Choose Image
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type='file'
+                accept='image/jpeg,image/jpg,image/png'
+                className='hidden'
+                onChange={(e) => handleAvatarSelect(e.target.files?.[0])}
+              />
+              {avatarFile && (
+                <button
+                  type='button'
+                  onClick={uploadAvatar}
+                  disabled={uploadingAvatar}
+                  className='mt-3 flex items-center gap-2 rounded-lg border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-2 text-xs font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+                >
+                  {uploadingAvatar ? (
+                    <>
+                      <Loader2
+                        size={15}
+                        className='animate-spin'
+                      />
+                      Uploading...
+                    </>
+                  ) : (
+                    "Upload Picture"
+                  )}
+                </button>
+              )}
+              {avatarUrl && !avatarFile && (
+                <button
+                  type='button'
+                  onClick={removeAvatar}
+                  disabled={uploadingAvatar}
+                  className='mt-3 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50'
+                >
+                  <X size={15} />
+                  Remove Picture
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className='space-y-5'>
+            <div>
+              <label className={labelClass}>Full Name</label>
+              <input
+                className={inputClass}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder='Your full name'
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Email Address</label>
+              <input
+                className={`${inputClass} cursor-not-allowed opacity-60`}
+                value={email}
+                readOnly
+              />
+              <p className='mt-2 text-xs text-zinc-500'>
+                Linked to your SyntraFit account.
+              </p>
+            </div>
+
+            <div>
+              <label className={labelClass}>Date of Birth</label>
+              <input
+                type='date'
+                className={`${inputClass} [color-scheme:dark]`}
+                value={dateOfBirth}
+                onChange={(e) => setDateOfBirth(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Measurement System</label>
+
+              <div className='grid grid-cols-2 gap-2'>
+                {["imperial", "metric"].map((system) => (
+                  <button
+                    key={system}
+                    type='button'
+                    onClick={() => setMeasurementSystem(system)}
+                    className={`rounded-xl border px-4 py-3 text-sm font-medium capitalize transition ${
+                      measurementSystem === system
+                        ? "border-[#A4FF00] bg-white/5 text-white"
+                        : "border-white/10 bg-[#1c1c1c] text-zinc-400"
+                    }`}
+                  >
+                    {system}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <ArrowRight
-              size={20}
-              className='shrink-0 text-zinc-500 transition duration-200 group-hover:translate-x-1 group-hover:text-[#A4FF00]'
-            />
+            <div>
+              <label className={labelClass}>Height</label>
+
+              {measurementSystem === "imperial" ? (
+                <div className='grid grid-cols-2 gap-3'>
+                  <div>
+                    <input
+                      type='number'
+                      min='0'
+                      className={inputClass}
+                      placeholder='Feet'
+                      value={heightFeet}
+                      onChange={(e) => {
+                        const feet = Number(e.target.value);
+                        const inches = Number(heightInches || 0);
+
+                        setHeightCm(
+                          e.target.value === "" && inches === 0
+                            ? null
+                            : (feet * 12 + inches) * 2.54,
+                        );
+                      }}
+                    />
+                    <p className='mt-1 text-xs text-zinc-500'>Feet</p>
+                  </div>
+
+                  <div>
+                    <input
+                      type='number'
+                      min='0'
+                      max='11'
+                      className={inputClass}
+                      placeholder='Inches'
+                      value={heightInches}
+                      onChange={(e) => {
+                        const inches = Math.min(
+                          11,
+                          Math.max(0, Number(e.target.value)),
+                        );
+
+                        const feet = Number(heightFeet || 0);
+
+                        setHeightCm((feet * 12 + inches) * 2.54);
+                      }}
+                    />
+                    <p className='mt-1 text-xs text-zinc-500'>Inches</p>
+                  </div>
+                </div>
+              ) : (
+                <input
+                  type='number'
+                  min='0'
+                  step='0.1'
+                  className={inputClass}
+                  placeholder='Height in cm'
+                  value={heightCm === null ? "" : Number(heightCm.toFixed(1))}
+                  onChange={(e) =>
+                    setHeightCm(
+                      e.target.value === "" ? null : Number(e.target.value),
+                    )
+                  }
+                />
+              )}
+            </div>
+
+            <div>
+              <label className={labelClass}>
+                Weight ({measurementSystem === "imperial" ? "lbs" : "kg"})
+              </label>
+
+              <input
+                type='number'
+                min='0'
+                step='0.1'
+                className={inputClass}
+                value={displayWeight}
+                placeholder='Enter your weight'
+                onChange={(e) => {
+                  if (e.target.value === "") {
+                    setWeightKg(null);
+                    return;
+                  }
+
+                  const value = Number(e.target.value);
+
+                  setWeightKg(
+                    measurementSystem === "imperial"
+                      ? value / 2.2046226218
+                      : value,
+                  );
+                }}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* MEASUREMENTS */}
+
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <Ruler
+                className='text-[#A4FF00]'
+                size={23}
+              />
+            </div>
+
+            <div>
+              <h2 className='font-semibold'>Measurements</h2>
+              <p className='text-xs text-zinc-500'>
+                Track your body measurements and progress
+              </p>
+            </div>
+          </div>
+
+          <p className='mb-6 text-sm leading-relaxed text-zinc-400'>
+            Record your weight, body fat, and body measurements to monitor
+            changes over time.
+          </p>
+
+          <Link
+            href='/measurements'
+            className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:border-[#A4FF00]/40 hover:bg-white/10'
+          >
+            <Ruler size={16} />
+            Add Measurements
+            <ArrowRight size={16} />
           </Link>
         </section>
 
-        {/* Statistics */}
-        <section className='mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4'>
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'
-            >
-              <div
-                aria-hidden='true'
-                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
+        {/* VERIFIED BADGE */}
+
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <ShieldCheck
+                className='text-[#A4FF00]'
+                size={23}
               />
+            </div>
 
-              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
-                <stat.icon
-                  size={20}
-                  className='text-white'
-                />
-              </div>
-
-              <p className='relative text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-3xl'>
-                {stat.value}
-              </p>
-
-              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
-                {stat.label}
+            <div>
+              <h2 className='font-semibold'>SyntraFit Verified</h2>
+              <p className='text-xs text-zinc-500'>
+                Verify your identity and earn your badge
               </p>
             </div>
-          ))}
+          </div>
+
+          <p className='mb-6 text-sm leading-relaxed text-zinc-400'>
+            Confirm your identity to receive a verified badge on your SyntraFit
+            profile. Your badge remains active while your subscription is
+            maintained.
+          </p>
+
+          <button
+            type='button'
+            disabled
+            className='flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-zinc-500 opacity-70'
+          >
+            Get Verified
+            <ArrowRight size={16} />
+          </button>
+
+          <p className='mt-3 text-center text-xs text-zinc-500'>
+            Identity verification and subscriptions coming soon.
+          </p>
         </section>
 
-        {/* Recent workouts */}
-        <section>
-          <h2 className='mb-5 text-2xl font-bold tracking-tight text-white'>
-            Recent Workouts
-          </h2>
+        {/* FITNESS PREFERENCES */}
 
-          {recentWorkouts.length === 0 ? (
-            <div className='rounded-2xl border border-dashed border-white/15 bg-gradient-to-b from-[#1C1C20] to-[#141416] px-6 py-12 text-center'>
-              <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]'>
-                <Dumbbell
-                  size={28}
-                  className='text-white'
-                />
-              </div>
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <Target
+                className='text-[#A4FF00]'
+                size={23}
+              />
+            </div>
 
-              <h3 className='text-lg font-semibold text-white'>
-                No workouts yet
-              </h3>
-
-              <p className='mx-auto mt-2 max-w-md text-sm text-zinc-400'>
-                Complete your first workout to begin tracking your progress.
+            <div>
+              <h2 className='font-semibold'>Fitness Preferences</h2>
+              <p className='text-xs text-zinc-500'>
+                Customize your training experience
               </p>
             </div>
-          ) : (
-            <div className='space-y-3'>
-              {recentWorkouts.map((workout) => (
-                <div
-                  key={workout.id}
-                  className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-r from-[#1C1C20] to-[#141416] p-5 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:border-white/20'
-                >
-                  <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'>
-                    <Dumbbell
-                      size={22}
-                      className='text-white'
-                    />
-                  </div>
+          </div>
 
-                  <div className='min-w-0 flex-1'>
-                    <h3 className='truncate font-semibold text-white transition-colors group-hover:text-[#A4FF00]'>
-                      {workout.name}
-                    </h3>
+          <div className='space-y-5'>
+            <div>
+              <label className={labelClass}>Primary Goal</label>
+              <select
+                className={inputClass}
+                value={fitnessGoal}
+                onChange={(e) => setFitnessGoal(e.target.value)}
+              >
+                <option value=''>Select your goal</option>
 
-                    <p className='mt-1 text-sm text-zinc-400 tabular-nums'>
-                      {workout.workout_type || "Workout"}
-                      {" · "}
-                      {Math.floor((workout.duration_seconds ?? 0) / 60)} min
+                {FITNESS_GOALS.map((goal) => (
+                  <option
+                    key={goal.value}
+                    value={goal.value}
+                  >
+                    {goal.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className={labelClass}>Experience Level</label>
+
+              <div className='grid gap-2'>
+                {[
+                  {
+                    value: "beginner",
+                    label: "Beginner",
+                    description: "New to structured training",
+                  },
+                  {
+                    value: "intermediate",
+                    label: "Intermediate",
+                    description: "Regular training experience",
+                  },
+                  {
+                    value: "advanced",
+                    label: "Advanced",
+                    description: "Extensive training experience",
+                  },
+                ].map((level) => (
+                  <button
+                    type='button'
+                    key={level.value}
+                    onClick={() => setExperienceLevel(level.value)}
+                    className={`rounded-xl border p-4 text-left transition ${
+                      experienceLevel === level.value
+                        ? "border-[#A4FF00] bg-white/5"
+                        : "border-white/10 bg-[#1c1c1c]"
+                    }`}
+                  >
+                    <p
+                      className={`text-sm font-semibold ${
+                        experienceLevel === level.value
+                          ? "text-[#A4FF00]"
+                          : "text-white"
+                      }`}
+                    >
+                      {level.label}
                     </p>
+
+                    <p className='mt-1 text-xs text-zinc-500'>
+                      {level.description}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className={labelClass}>Preferred Workout Duration</label>
+
+              <select
+                className={inputClass}
+                value={duration}
+                onChange={(e) => setDuration(Number(e.target.value))}
+              >
+                {[15, 20, 30, 45, 60, 75, 90].map((minutes) => (
+                  <option
+                    key={minutes}
+                    value={minutes}
+                  >
+                    {minutes} minutes
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className={labelClass}>Workouts Per Week</label>
+
+              <div className='grid grid-cols-7 gap-1.5'>
+                {[1, 2, 3, 4, 5, 6, 7].map((days) => (
+                  <button
+                    type='button'
+                    key={days}
+                    onClick={() => setWorkoutsPerWeek(days)}
+                    className={`rounded-lg border py-3 text-sm font-semibold transition ${
+                      workoutsPerWeek === days
+                        ? "border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black"
+                        : "border-white/10 bg-[#1c1c1c] text-zinc-400"
+                    }`}
+                  >
+                    {days}
+                  </button>
+                ))}
+              </div>
+
+              <p className='mt-2 text-xs text-zinc-500'>
+                {workoutsPerWeek} training{" "}
+                {workoutsPerWeek === 1 ? "day" : "days"} per week
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* AVAILABLE EQUIPMENT */}
+
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <Dumbbell
+                className='text-[#A4FF00]'
+                size={23}
+              />
+            </div>
+
+            <div>
+              <h2 className='font-semibold'>Available Equipment</h2>
+              <p className='text-xs text-zinc-500'>
+                Select the equipment you can access
+              </p>
+            </div>
+          </div>
+
+          <div className='grid grid-cols-2 gap-2'>
+            {EQUIPMENT.map((item) => {
+              const selected = equipment.includes(item);
+
+              return (
+                <button
+                  type='button'
+                  key={item}
+                  onClick={() => toggleEquipment(item)}
+                  aria-pressed={selected}
+                  className={`flex items-center gap-2 rounded-xl border p-3 text-left text-sm transition ${
+                    selected
+                      ? "border-[#A4FF00]/60 bg-white/5 text-white"
+                      : "border-white/10 bg-[#1c1c1c] text-zinc-400"
+                  }`}
+                >
+                  <div
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                      selected
+                        ? "border-[#A4FF00] bg-[#A4FF00]"
+                        : "border-zinc-600"
+                    }`}
+                  >
+                    {selected && (
+                      <span className='text-xs font-bold text-black'>✓</span>
+                    )}
                   </div>
 
-                  <span className='shrink-0 rounded-full border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-1 text-xs font-semibold tracking-wide text-[#A4FF00]'>
-                    Completed
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+                  {item}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className='mt-4 text-xs text-zinc-500'>
+            {equipment.length} equipment options selected
+          </p>
         </section>
+
+        {/* PREFERRED MUSCLE GROUPS */}
+
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <Settings2
+                className='text-[#A4FF00]'
+                size={23}
+              />
+            </div>
+
+            <div>
+              <h2 className='font-semibold'>Preferred Muscle Groups</h2>
+              <p className='text-xs text-zinc-500'>
+                Choose your training priorities
+              </p>
+            </div>
+          </div>
+
+          <div className='flex flex-wrap gap-2'>
+            {MUSCLE_GROUPS.map((group) => {
+              const selected = muscleGroups.includes(group);
+
+              return (
+                <button
+                  type='button'
+                  key={group}
+                  aria-pressed={selected}
+                  onClick={() => toggleMuscleGroup(group)}
+                  className={`rounded-full border px-4 py-2.5 text-sm font-medium transition ${
+                    selected
+                      ? "border-[#A4FF00]/60 bg-white/5 text-white"
+                      : "border-white/10 bg-[#1c1c1c] text-zinc-400"
+                  }`}
+                >
+                  {group}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className='mt-4 text-xs leading-relaxed text-zinc-500'>
+            Leave these unselected if you prefer balanced full-body training
+            without specific muscle priorities.
+          </p>
+        </section>
+      </div>
+      <div className='mt-6'>
+        <NotificationSettings userId={userId} />
+      </div>
+      {/* SAVE BUTTON */}
+
+      <div className='mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between'>
+        <p className='text-xs text-zinc-500'>
+          Your preferences will be used to personalize future workouts.
+        </p>
+
+        <button
+          type='button'
+          onClick={saveProfile}
+          disabled={saving || !userId}
+          className='flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-7 py-3.5 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+        >
+          {saving ? (
+            <Loader2
+              size={18}
+              className='animate-spin'
+            />
+          ) : (
+            <Save size={18} />
+          )}
+
+          {saving ? "Saving..." : "Save Profile"}
+        </button>
       </div>
     </main>
   );
