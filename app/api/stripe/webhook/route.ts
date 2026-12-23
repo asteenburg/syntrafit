@@ -1,0 +1,454 @@
+import { NextResponse } from "next/server";
+import Stripe from "stripe";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const runtime = "nodejs";
+
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+
+const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
+
+function normalizeSubscriptionStatus(status: string) {
+  const allowedStatuses = [
+    "active",
+    "past_due",
+    "canceled",
+    "unpaid",
+    "incomplete",
+  ] as const;
+
+  return allowedStatuses.includes(status as (typeof allowedStatuses)[number])
+    ? (status as (typeof allowedStatuses)[number])
+    : "inactive";
+}
+
+export async function POST(request: Request) {
+  let supabase: ReturnType<typeof createAdminClient> | null = null;
+  let eventId: string | null = null;
+
+  try {
+    if (!stripe) {
+      return NextResponse.json(
+        { error: "Stripe is not configured." },
+        { status: 500 },
+      );
+    }
+
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+    if (!webhookSecret) {
+      return NextResponse.json(
+        { error: "Webhook secret is not configured." },
+        { status: 500 },
+      );
+    }
+
+    const signature = request.headers.get("stripe-signature");
+
+    if (!signature) {
+      return NextResponse.json(
+        { error: "Missing Stripe signature." },
+        { status: 400 },
+      );
+    }
+
+    const rawBody = await request.text();
+
+    const event = stripe.webhooks.constructEvent(
+      rawBody,
+      signature,
+      webhookSecret,
+    );
+
+    eventId = event.id;
+    supabase = createAdminClient();
+
+    // CHECK WHETHER THIS EVENT HAS ALREADY BEEN RECEIVED
+    const { error: insertError } = await supabase
+      .from("stripe_webhook_events")
+      .insert({
+        event_id: event.id,
+        event_type: event.type,
+        status: "processing",
+      });
+
+    if (insertError) {
+      if (insertError.code !== "23505") {
+        throw insertError;
+      }
+
+      // EVENT EXISTS: CHECK ITS CURRENT STATUS
+      const { data: existingEvent, error: lookupError } = await supabase
+        .from("stripe_webhook_events")
+        .select("status, processing_started_at")
+        .eq("event_id", event.id)
+        .single();
+
+      if (lookupError || !existingEvent) {
+        throw lookupError ?? new Error("Unable to check webhook event.");
+      }
+
+      // ALREADY PROCESSED: DO NOT PROCESS IT AGAIN
+      if (existingEvent.status === "processed") {
+        return NextResponse.json({
+          received: true,
+          duplicate: true,
+        });
+      }
+
+      // ALLOW FAILED OR STALLED EVENTS TO BE RETRIED
+      const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+
+      let claimQuery = supabase
+        .from("stripe_webhook_events")
+        .update({
+          status: "processing",
+          processing_started_at: new Date().toISOString(),
+          processed_at: null,
+          last_error: null,
+        })
+        .eq("event_id", event.id);
+
+      if (existingEvent.status === "failed") {
+        claimQuery = claimQuery.eq("status", "failed");
+      } else if (existingEvent.status === "processing") {
+        if (existingEvent.processing_started_at >= staleBefore) {
+          return NextResponse.json(
+            { error: "This event is already being processed." },
+            { status: 409 },
+          );
+        }
+
+        claimQuery = claimQuery
+          .eq("status", "processing")
+          .lt("processing_started_at", staleBefore);
+      } else {
+        return NextResponse.json(
+          { error: "Unexpected webhook event status." },
+          { status: 409 },
+        );
+      }
+
+      const { data: claimedEvent, error: claimError } = await claimQuery
+        .select("event_id")
+        .maybeSingle();
+
+      if (claimError) throw claimError;
+
+      // ANOTHER REQUEST CLAIMED THE EVENT
+      if (!claimedEvent) {
+        return NextResponse.json(
+          { error: "This event is already being processed." },
+          { status: 409 },
+        );
+      }
+    }
+
+    // PROCESS STRIPE EVENT
+    switch (event.type) {
+      // IDENTITY VERIFIED
+      case "identity.verification_session.verified": {
+        const session = event.data.object;
+        const userId = session.metadata?.supabase_user_id;
+
+        if (!userId) break;
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            verification_status: "verified",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", userId)
+          .eq("identity_verification_session_id", session.id);
+
+        if (error) throw error;
+
+        break;
+      }
+
+      // IDENTITY REQUIRES INPUT
+      case "identity.verification_session.requires_input": {
+        const session = event.data.object;
+        const userId = session.metadata?.supabase_user_id;
+
+        if (!userId) break;
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            verification_status: "requires_input",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", userId)
+          .eq("identity_verification_session_id", session.id);
+
+        if (error) throw error;
+
+        break;
+      }
+
+      // IDENTITY CANCELED
+      case "identity.verification_session.canceled": {
+        const session = event.data.object;
+        const userId = session.metadata?.supabase_user_id;
+
+        if (!userId) break;
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            verification_status: "unverified",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", userId)
+          .eq("identity_verification_session_id", session.id);
+
+        if (error) throw error;
+
+        break;
+      }
+
+      // CHECKOUT COMPLETED
+      case "checkout.session.completed": {
+        const session = event.data.object;
+
+        if (
+          session.mode !== "subscription" ||
+          typeof session.subscription !== "string"
+        ) {
+          break;
+        }
+
+        const userId = session.metadata?.supabase_user_id;
+
+        if (!userId) break;
+
+        const subscription = await stripe.subscriptions.retrieve(
+          session.subscription,
+        );
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            stripe_customer_id:
+              typeof session.customer === "string" ? session.customer : null,
+            stripe_subscription_id: subscription.id,
+            stripe_price_id: subscription.items.data[0]?.price.id ?? null,
+            subscription_status: normalizeSubscriptionStatus(
+              subscription.status,
+            ),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", userId);
+
+        if (error) throw error;
+
+        break;
+      }
+
+      // SUBSCRIPTION CREATED
+      case "customer.subscription.created": {
+        const eventSubscription = event.data.object;
+
+        const subscription = await stripe.subscriptions.retrieve(
+          eventSubscription.id,
+        );
+
+        const userId = subscription.metadata?.supabase_user_id;
+
+        if (!userId) break;
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            stripe_customer_id:
+              typeof subscription.customer === "string"
+                ? subscription.customer
+                : null,
+            stripe_subscription_id: subscription.id,
+            stripe_price_id: subscription.items.data[0]?.price.id ?? null,
+            subscription_status: normalizeSubscriptionStatus(
+              subscription.status,
+            ),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", userId);
+
+        if (error) throw error;
+
+        break;
+      }
+
+      // SUBSCRIPTION UPDATED
+      case "customer.subscription.updated": {
+        const eventSubscription = event.data.object;
+
+        const subscription = await stripe.subscriptions.retrieve(
+          eventSubscription.id,
+        );
+
+        const userId = subscription.metadata?.supabase_user_id;
+
+        if (!userId) break;
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            stripe_customer_id:
+              typeof subscription.customer === "string"
+                ? subscription.customer
+                : null,
+            stripe_subscription_id: subscription.id,
+            stripe_price_id: subscription.items.data[0]?.price.id ?? null,
+            subscription_status: normalizeSubscriptionStatus(
+              subscription.status,
+            ),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", userId);
+
+        if (error) throw error;
+
+        break;
+      }
+
+      // SUBSCRIPTION DELETED
+      case "customer.subscription.deleted": {
+        const subscription = event.data.object;
+
+        const userId = subscription.metadata?.supabase_user_id;
+
+        if (!userId) break;
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            stripe_subscription_id: subscription.id,
+            stripe_price_id: null,
+            subscription_status: "canceled",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", userId);
+
+        if (error) throw error;
+
+        break;
+      }
+
+      // INVOICE PAID
+      case "invoice.paid": {
+        const invoice = event.data.object;
+
+        const subscriptionDetails =
+          invoice.parent?.type === "subscription_details"
+            ? invoice.parent.subscription_details
+            : null;
+
+        const subscriptionReference = subscriptionDetails?.subscription ?? null;
+
+        const subscriptionId =
+          typeof subscriptionReference === "string"
+            ? subscriptionReference
+            : subscriptionReference?.id;
+
+        if (!subscriptionId) break;
+
+        const subscription =
+          await stripe.subscriptions.retrieve(subscriptionId);
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            subscription_status: normalizeSubscriptionStatus(
+              subscription.status,
+            ),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("stripe_subscription_id", subscriptionId);
+
+        if (error) throw error;
+
+        break;
+      }
+
+      // INVOICE PAYMENT FAILED
+      case "invoice.payment_failed": {
+        const invoice = event.data.object;
+
+        const subscriptionDetails =
+          invoice.parent?.type === "subscription_details"
+            ? invoice.parent.subscription_details
+            : null;
+
+        const subscriptionReference = subscriptionDetails?.subscription ?? null;
+
+        const subscriptionId =
+          typeof subscriptionReference === "string"
+            ? subscriptionReference
+            : subscriptionReference?.id;
+
+        if (!subscriptionId) break;
+
+        const subscription =
+          await stripe.subscriptions.retrieve(subscriptionId);
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            subscription_status: normalizeSubscriptionStatus(
+              subscription.status,
+            ),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("stripe_subscription_id", subscriptionId);
+
+        if (error) throw error;
+
+        break;
+      }
+    }
+
+    // MARK EVENT AS SUCCESSFULLY PROCESSED
+    const { error: completionError } = await supabase
+      .from("stripe_webhook_events")
+      .update({
+        status: "processed",
+        processed_at: new Date().toISOString(),
+        last_error: null,
+      })
+      .eq("event_id", event.id);
+
+    if (completionError) throw completionError;
+
+    return NextResponse.json({
+      received: true,
+      event: event.type,
+    });
+  } catch (error) {
+    console.error("Stripe webhook error:", error);
+
+    // RECORD FAILURE SO STRIPE CAN RETRY THE EVENT
+    if (supabase && eventId) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
+
+      const { error: trackingError } = await supabase
+        .from("stripe_webhook_events")
+        .update({
+          status: "failed",
+          last_error: errorMessage.slice(0, 1000),
+        })
+        .eq("event_id", eventId);
+
+      if (trackingError) {
+        console.error("Webhook tracking error:", trackingError);
+      }
+    }
+
+    return NextResponse.json(
+      { error: "Webhook processing failed." },
+      { status: 400 },
+    );
+  }
+}

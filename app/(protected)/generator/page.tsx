@@ -392,8 +392,8 @@ export default function GeneratorPage() {
 
       <div className='mb-8'>
         <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
-          Intelligent Training
+          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' /> Account
+          Settings
         </p>
 
         <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl'>
