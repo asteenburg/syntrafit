@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Search,
-  ShieldCheck,
   Loader2,
   UserRound,
   CheckCircle2,
   XCircle,
   RefreshCw,
+  ShieldCheck,
+  Users,
+  Award,
 } from "lucide-react";
 
 type Badge = {
@@ -24,6 +26,38 @@ type AdminUser = {
   full_name: string | null;
   badges: Badge[];
 };
+
+const cardClass = "rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6";
+
+const inputClass =
+  "w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]";
+
+const labelClass = "mb-2 block text-sm font-medium text-zinc-400";
+
+function VerifiedShield({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox='0 0 24 24'
+      fill='none'
+      xmlns='http://www.w3.org/2000/svg'
+      aria-hidden='true'
+    >
+      <path
+        d='M12 2L3.5 5.2V11C3.5 16.4 7.1 21.1 12 22.5C16.9 21.1 20.5 16.4 20.5 11V5.2L12 2Z'
+        fill='#1877F2'
+      />
+      <path
+        d='M8.5 12.1L10.8 14.3L15.8 9.4'
+        stroke='#FFFFFF'
+        strokeWidth='2'
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+    </svg>
+  );
+}
 
 export default function AdminBadgesPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -45,7 +79,6 @@ export default function AdminBadgesPage() {
       }
 
       const response = await fetch(`/api/admin/badges?${params.toString()}`);
-
       const result = await response.json();
 
       if (!response.ok) {
@@ -101,100 +134,196 @@ export default function AdminBadgesPage() {
   }
 
   return (
-    <main className='min-h-screen bg-[#090909] px-4 py-8 text-white sm:px-6 lg:px-8'>
-      <div className='mx-auto max-w-5xl'>
-        <div className='mb-8'>
-          <div className='mb-3 flex items-center gap-3'>
-            <div className='flex h-11 w-11 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
-              <ShieldCheck className='h-6 w-6 text-[#A4FF00]' />
+    <main className='mx-auto max-w-6xl px-4 py-8 text-white sm:px-8 lg:py-10'>
+      {/* PAGE HEADER */}
+
+      <div className='mb-8'>
+        <p className='mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#8E8E93]'>
+          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
+          Administration
+        </p>
+
+        <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
+          Badge Management
+        </h1>
+
+        <p className='mt-2 text-sm text-zinc-400'>
+          Manage official SyntraFit badges and team recognition.
+        </p>
+      </div>
+
+      {/* STATUS MESSAGES */}
+
+      {error && (
+        <div className='mb-6 flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400'>
+          <XCircle
+            size={20}
+            className='shrink-0'
+          />
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className='mb-6 flex items-center gap-3 rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10 p-4 text-sm text-[#A4FF00]'>
+          <CheckCircle2
+            size={20}
+            className='shrink-0'
+          />
+          {success}
+        </div>
+      )}
+
+      <div className='grid gap-6 lg:grid-cols-2'>
+        {/* SEARCH USERS */}
+
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <Search
+                className='text-[#A4FF00]'
+                size={23}
+              />
             </div>
 
             <div>
-              <h1 className='text-2xl font-bold'>Badge Management</h1>
-              <p className='text-sm text-zinc-400'>
-                Manage official SyntraFit badges.
+              <h2 className='font-semibold'>Find Users</h2>
+              <p className='text-xs text-zinc-500'>
+                Search by name or email address
               </p>
             </div>
           </div>
-        </div>
-
-        <div className='mb-6 rounded-2xl border border-white/10 bg-[#111111] p-4 sm:p-5'>
-          <label
-            htmlFor='user-search'
-            className='mb-2 block text-sm font-medium text-zinc-300'
-          >
-            Search users
-          </label>
 
           <form
             onSubmit={(event) => {
               event.preventDefault();
               loadUsers(search);
             }}
-            className='flex gap-2'
           >
-            <div className='relative flex-1'>
-              <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500' />
+            <label
+              htmlFor='user-search'
+              className={labelClass}
+            >
+              Search Users
+            </label>
 
-              <input
-                id='user-search'
-                type='text'
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder='Search by name or email...'
-                className='w-full rounded-xl border border-white/10 bg-black py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#A4FF00]/50'
-              />
-            </div>
+            <input
+              id='user-search'
+              type='text'
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder='Enter a name or email...'
+              className={inputClass}
+            />
 
             <button
               type='submit'
               disabled={loading}
-              className='rounded-xl bg-[#A4FF00] px-5 text-sm font-semibold text-black transition hover:bg-[#b8ff33] disabled:opacity-50'
+              className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
             >
-              Search
+              <Search size={17} />
+              Search Users
             </button>
           </form>
-        </div>
+        </section>
 
-        {error && (
-          <div className='mb-5 flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400'>
-            <XCircle className='mt-0.5 h-4 w-4 shrink-0' />
-            {error}
+        {/* BADGE INFORMATION */}
+
+        <section className={cardClass}>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
+              <Award
+                className='text-[#A4FF00]'
+                size={23}
+              />
+            </div>
+
+            <div>
+              <h2 className='font-semibold'>Official Badges</h2>
+              <p className='text-xs text-zinc-500'>SyntraFit recognition</p>
+            </div>
           </div>
-        )}
 
-        {success && (
-          <div className='mb-5 flex items-start gap-2 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-400'>
-            <CheckCircle2 className='mt-0.5 h-4 w-4 shrink-0' />
-            {success}
+          <div className='space-y-5'>
+            <div className='flex items-center gap-3'>
+              <VerifiedShield size={27} />
+              <div>
+                <p className='text-sm font-semibold'>Founder</p>
+                <p className='text-xs text-zinc-500'>
+                  Permanent recognition for the creator.
+                </p>
+              </div>
+            </div>
+
+            <div className='flex items-center gap-3'>
+              <VerifiedShield size={27} />
+              <div>
+                <p className='text-sm font-semibold'>Team</p>
+                <p className='text-xs text-zinc-500'>
+                  Manually awarded to approved team members.
+                </p>
+              </div>
+            </div>
+
+            <div className='flex items-center gap-3'>
+              <VerifiedShield size={27} />
+              <div>
+                <p className='text-sm font-semibold'>Verified</p>
+                <p className='text-xs text-zinc-500'>
+                  Identity verification and subscription recognition.
+                </p>
+              </div>
+            </div>
           </div>
-        )}
+        </section>
+      </div>
 
-        <div className='mb-4 flex items-center justify-between'>
-          <h2 className='font-semibold'>SyntraFit users</h2>
+      {/* USER RESULTS */}
+
+      <div className='mt-8'>
+        <div className='mb-6 flex items-center justify-between'>
+          <div>
+            <h2 className='font-semibold'>SyntraFit Users</h2>
+            <p className='mt-1 text-xs text-zinc-500'>
+              Manage manually assigned badges.
+            </p>
+          </div>
 
           <button
             type='button'
             onClick={() => loadUsers(search)}
             disabled={loading}
-            className='flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white disabled:opacity-50'
+            className='flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-400 transition hover:bg-white/10 hover:text-white disabled:opacity-50'
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw
+              size={15}
+              className={loading ? "animate-spin" : ""}
+            />
             Refresh
           </button>
         </div>
 
         {loading ? (
-          <div className='flex justify-center rounded-2xl border border-white/10 bg-[#111111] py-16'>
-            <Loader2 className='h-7 w-7 animate-spin text-[#A4FF00]' />
+          <div className={cardClass}>
+            <div className='flex min-h-40 items-center justify-center'>
+              <Loader2
+                className='animate-spin text-[#A4FF00]'
+                size={30}
+              />
+            </div>
           </div>
         ) : users.length === 0 ? (
-          <div className='rounded-2xl border border-white/10 bg-[#111111] px-5 py-16 text-center'>
-            <UserRound className='mx-auto mb-3 h-8 w-8 text-zinc-600' />
-            <p className='font-medium'>No users found</p>
-            <p className='mt-1 text-sm text-zinc-500'>
-              Try another name or email address.
-            </p>
+          <div className={cardClass}>
+            <div className='flex min-h-40 flex-col items-center justify-center text-center'>
+              <UserRound
+                size={32}
+                className='mb-3 text-zinc-500'
+              />
+              <p className='font-semibold'>No users found</p>
+              <p className='mt-1 text-sm text-zinc-500'>
+                Try another name or email address.
+              </p>
+            </div>
           </div>
         ) : (
           <div className='space-y-3'>
@@ -204,21 +333,24 @@ export default function AdminBadgesPage() {
               const isUpdating = updatingUser === user.id;
 
               return (
-                <div
+                <section
                   key={user.id}
-                  className='rounded-2xl border border-white/10 bg-[#111111] p-4 sm:p-5'
+                  className={cardClass}
                 >
-                  <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+                  <div className='flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between'>
                     <div className='flex min-w-0 items-center gap-3'>
-                      <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/5'>
-                        <UserRound className='h-5 w-5 text-zinc-400' />
+                      <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/5'>
+                        <UserRound
+                          size={23}
+                          className='text-[#A4FF00]'
+                        />
                       </div>
 
                       <div className='min-w-0'>
-                        <p className='truncate font-semibold'>
+                        <p className='truncate font-semibold text-white'>
                           {user.full_name || "SyntraFit User"}
                         </p>
-                        <p className='truncate text-sm text-zinc-500'>
+                        <p className='mt-1 truncate text-xs text-zinc-500'>
                           {user.email || "No email available"}
                         </p>
                       </div>
@@ -226,15 +358,15 @@ export default function AdminBadgesPage() {
 
                     <div className='flex flex-wrap items-center gap-2'>
                       {isFounder && (
-                        <span className='inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-400'>
-                          <ShieldCheck className='h-4 w-4' />
+                        <span className='inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-white'>
+                          <VerifiedShield />
                           Founder
                         </span>
                       )}
 
                       {isTeam && (
-                        <span className='inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-400'>
-                          <ShieldCheck className='h-4 w-4' />
+                        <span className='inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-white'>
+                          <VerifiedShield />
                           Team
                         </span>
                       )}
@@ -247,28 +379,56 @@ export default function AdminBadgesPage() {
                     </div>
                   </div>
 
-                  <div className='mt-4 flex justify-end border-t border-white/5 pt-4'>
+                  <div className='mt-5 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between'>
+                    <p className='text-xs text-zinc-500'>
+                      {isFounder
+                        ? "Permanent Founder recognition"
+                        : isTeam
+                          ? "Official team member"
+                          : "No manual recognition assigned"}
+                    </p>
+
                     {isTeam ? (
                       <button
                         type='button'
                         disabled={isUpdating}
                         onClick={() => updateBadge(user.id, "revoke")}
-                        className='rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2.5 text-sm font-semibold text-red-400 transition hover:bg-red-500/20 disabled:opacity-50'
+                        className='flex items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50'
                       >
-                        {isUpdating ? "Updating..." : "Revoke Team Badge"}
+                        {isUpdating ? (
+                          <>
+                            <Loader2
+                              size={16}
+                              className='animate-spin'
+                            />
+                            Updating...
+                          </>
+                        ) : (
+                          "Revoke Team Badge"
+                        )}
                       </button>
                     ) : (
                       <button
                         type='button'
                         disabled={isUpdating || isFounder}
                         onClick={() => updateBadge(user.id, "award")}
-                        className='rounded-xl bg-[#A4FF00] px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-[#b8ff33] disabled:cursor-not-allowed disabled:opacity-40'
+                        className='flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40'
                       >
-                        {isUpdating ? "Updating..." : "Award Team Badge"}
+                        {isUpdating ? (
+                          <>
+                            <Loader2
+                              size={16}
+                              className='animate-spin'
+                            />
+                            Updating...
+                          </>
+                        ) : (
+                          "Award Team Badge"
+                        )}
                       </button>
                     )}
                   </div>
-                </div>
+                </section>
               );
             })}
           </div>
