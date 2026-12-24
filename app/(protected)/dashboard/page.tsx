@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Zap,
   ChartNoAxesCombined,
+  ShieldCheck,
 } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -38,6 +39,7 @@ export default async function DashboardPage() {
   // Retrieve dashboard data.
   const [
     profileResult,
+    userBadgesResult,
     workoutsResult,
     weeklyResult,
     trainingResult,
@@ -47,9 +49,14 @@ export default async function DashboardPage() {
   ] = await Promise.all([
     supabase
       .from("profiles")
-      .select("full_name, avatar_url")
+      .select("full_name, avatar_url, verification_status")
       .eq("id", user.id)
       .single(),
+
+    supabase
+      .from("user_badges")
+      .select("id, badge_type")
+      .eq("user_id", user.id),
 
     supabase
       .from("workouts")
@@ -95,6 +102,7 @@ export default async function DashboardPage() {
   // Check for database errors.
   const results = [
     profileResult,
+    userBadgesResult,
     workoutsResult,
     weeklyResult,
     trainingResult,
@@ -127,6 +135,8 @@ export default async function DashboardPage() {
   const firstName =
     profileResult.data?.full_name?.trim().split(/\s+/)[0] || "Athlete";
   const avatarPath = profileResult.data?.avatar_url;
+  const userBadges = userBadgesResult.data ?? [];
+  const isVerified = profileResult.data?.verification_status === "verified";
 
   let avatarUrl: string | null = null;
 
@@ -203,9 +213,40 @@ export default async function DashboardPage() {
               YOUR FITNESS JOURNEY
             </p>
 
-            <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl lg:text-5xl'>
-              Welcome back, {firstName}.
-            </h1>
+            <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
+              <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl lg:text-5xl'>
+                Welcome back, {firstName}.
+              </h1>
+
+              <div className='flex flex-wrap items-center gap-2'>
+                {userBadges.map((badge) => (
+                  <span
+                    key={badge.id}
+                    title={badge.badge_type === "founder" ? "Founder" : "Team"}
+                    className='inline-flex items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-white'
+                  >
+                    <ShieldCheck
+                      size={15}
+                      className='fill-blue-500 text-blue-400'
+                    />
+                    {badge.badge_type === "founder" ? "Founder" : "Team"}
+                  </span>
+                ))}
+
+                {isVerified && (
+                  <span
+                    title='SyntraFit Verified'
+                    className='inline-flex items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-white'
+                  >
+                    <ShieldCheck
+                      size={15}
+                      className='fill-blue-500 text-blue-400'
+                    />
+                    Verified
+                  </span>
+                )}
+              </div>
+            </div>
 
             <p className='mt-3 text-zinc-400'>
               Every workout brings you closer to your goals.
