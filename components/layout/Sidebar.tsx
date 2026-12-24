@@ -15,6 +15,7 @@ import {
   Target,
   Ruler,
   User,
+  Users,
   Settings,
   LogOut,
 } from "lucide-react";
@@ -68,7 +69,18 @@ const navigation = [
         name: "Measurements",
         href: "/measurements",
         icon: Ruler,
-        enabled: false,
+        enabled: true,
+      },
+    ],
+  },
+  {
+    title: "Community",
+    items: [
+      {
+        name: "Find Members",
+        href: "/members",
+        icon: Users,
+        enabled: true,
       },
     ],
   },

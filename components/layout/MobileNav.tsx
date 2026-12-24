@@ -9,6 +9,7 @@ import {
   Zap,
   BookOpen,
   User,
+  Users,
   Book,
 } from "lucide-react";
 
@@ -35,6 +36,12 @@ const navigation = [
     name: "Exercises",
     href: "/exercises",
     icon: BookOpen,
+    enabled: true,
+  },
+  {
+    name: "Community",
+    href: "/members",
+    icon: Users,
     enabled: true,
   },
   {
