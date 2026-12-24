@@ -55,6 +55,18 @@ export default async function MemberProfilePage({
   const profile = profileResult.data as MemberProfile;
   const badges = (badgeResult.data ?? []) as MemberBadge[];
 
+  let avatarUrl: string | null = null;
+
+  if (profile.avatar_url) {
+    const { data, error } = await supabase.storage
+      .from("avatars")
+      .createSignedUrl(profile.avatar_url, 60 * 60);
+
+    if (!error) {
+      avatarUrl = data.signedUrl;
+    }
+  }
+
   return (
     <main className='min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-8'>
       <div className='mx-auto max-w-3xl'>
@@ -68,9 +80,9 @@ export default async function MemberProfilePage({
 
         <section className='rounded-3xl border border-white/10 bg-[#141416] p-6 sm:p-8'>
           <div className='flex flex-col items-center text-center'>
-            {profile.avatar_url ? (
+            {avatarUrl ? (
               <img
-                src={profile.avatar_url}
+                src={avatarUrl}
                 alt={profile.full_name || "Member"}
                 className='h-28 w-28 rounded-full border-2 border-white/10 object-cover'
               />
