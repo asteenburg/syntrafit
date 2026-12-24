@@ -13,13 +13,14 @@ import {
   User,
   Users,
   Book,
+  Settings,
 } from "lucide-react";
 
 const navigation = [
   {
     name: "Home",
     href: "/members",
-    icon: LayoutDashboard,
+    icon: User,
     enabled: true,
   },
   {
@@ -49,7 +50,7 @@ const navigation = [
   {
     name: "Profile",
     href: "/profile",
-    icon: User,
+    icon: Settings,
     enabled: true,
   },
 ];
