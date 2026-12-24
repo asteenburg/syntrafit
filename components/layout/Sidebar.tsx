@@ -25,9 +25,9 @@ const navigation = [
     title: "Training",
     items: [
       {
-        name: "Dashboard",
+        name: "Profile",
         href: "/dashboard",
-        icon: LayoutDashboard,
+        icon: User,
         enabled: true,
       },
       {
