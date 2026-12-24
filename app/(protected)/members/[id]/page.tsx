@@ -93,28 +93,39 @@ export default async function MemberProfilePage({
     notFound();
   }
 
-  const [profileResult, badgeResult, statsResult, goalsResult, recordsResult] =
-    await Promise.all([
-      supabase
-        .from("public_profiles")
-        .select("id, full_name, avatar_url")
-        .eq("id", id)
-        .maybeSingle(),
+  const [
+    profileResult,
+    badgeResult,
+    followingResult,
+    statsResult,
+    goalsResult,
+    recordsResult,
+  ] = await Promise.all([
+    supabase
+      .from("public_profiles")
+      .select("id, full_name, avatar_url")
+      .eq("id", id)
+      .maybeSingle(),
 
-      supabase.from("user_badges").select("id, badge_type").eq("user_id", id),
+    supabase.from("user_badges").select("id, badge_type").eq("user_id", id),
 
-      supabase.rpc("get_public_member_stats", {
-        member_id: id,
-      }),
+    supabase
+      .from("user_follows")
+      .select("id", { count: "exact", head: true })
+      .eq("follower_id", id),
 
-      supabase.rpc("get_public_member_goals", {
-        member_id: id,
-      }),
+    supabase.rpc("get_public_member_stats", {
+      member_id: id,
+    }),
 
-      supabase.rpc("get_public_member_records", {
-        member_id: id,
-      }),
-    ]);
+    supabase.rpc("get_public_member_goals", {
+      member_id: id,
+    }),
+
+    supabase.rpc("get_public_member_records", {
+      member_id: id,
+    }),
+  ]);
 
   if (profileResult.error) {
     throw new Error("Unable to load member profile.");
@@ -126,6 +137,7 @@ export default async function MemberProfilePage({
 
   if (
     badgeResult.error ||
+    followingResult.error ||
     statsResult.error ||
     goalsResult.error ||
     recordsResult.error
@@ -144,6 +156,7 @@ export default async function MemberProfilePage({
 
   const goals = (goalsResult.data ?? []) as MemberGoal[];
   const records = (recordsResult.data ?? []) as MemberRecord[];
+  const followingCount = followingResult.count ?? 0;
 
   let avatarUrl: string | null = null;
 
@@ -219,6 +232,12 @@ export default async function MemberProfilePage({
                 })}
               </div>
             )}
+          </div>
+          <div className='mt-5 flex justify-center gap-8 border-t border-white/10 pt-5'>
+            <div className='text-center'>
+              <p className='text-xl font-bold text-white'>{followingCount}</p>
+              <p className='text-xs text-zinc-400'>Following</p>
+            </div>
           </div>
         </section>
 
