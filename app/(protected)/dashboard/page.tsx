@@ -276,10 +276,13 @@ export default async function DashboardPage() {
               Every workout brings you closer to your goals.
             </p>
             <div className='mt-3 flex items-center gap-6 text-sm'>
-              <div className='text-center'>
+              <Link
+                href='/followers'
+                className='text-center transition hover:text-[#A4FF00]'
+              >
                 <span className='font-bold text-white'>{followersCount}</span>
                 <span className='ml-1.5 text-zinc-400'>Followers</span>
-              </div>
+              </Link>
 
               <Link
                 href='/following'
