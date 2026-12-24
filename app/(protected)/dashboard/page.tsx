@@ -421,10 +421,6 @@ export default async function DashboardPage() {
                   </p>
                 </div>
               </div>
-              <ArrowRight
-                size={18}
-                className='text-zinc-500 transition group-hover:translate-x-1 group-hover:text-[#A4FF00]'
-              />
             </Link>
 
             <div className='flex items-center gap-3 rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 opacity-70'>
