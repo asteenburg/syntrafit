@@ -91,16 +91,13 @@ export default function MembersPage() {
       <div className='mx-auto max-w-3xl'>
         <div className='mb-8'>
           <div className='mb-3 flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-2xl border border-[#8E8E93]/20 bg-white/5'>
               <Users
                 size={25}
-                className='text-[#A4FF00]'
+                className='text-whte'
               />
             </div>
             <div>
-              <p className='text-xs font-semibold uppercase tracking-widest text-[#A4FF00]'>
-                Community
-              </p>
               <h1 className='text-3xl font-bold tracking-tight'>
                 Find Members
               </h1>
@@ -133,7 +130,7 @@ export default function MembersPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Enter a member's name..."
-                  className='w-full rounded-xl border border-white/10 bg-[#191919] py-4 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#A4FF00]'
+                  className='w-full rounded-xl border border-white/10 bg-[#191919] py-4 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#ffffff]/5'
                 />
               </div>
 

@@ -220,9 +220,9 @@ export default function NotificationSettings({ userId }: { userId: string }) {
   return (
     <section className='rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6'>
       <div className='mb-6 flex items-center gap-3'>
-        <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-[#A4FF00]/10'>
+        <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/10'>
           <Bell
-            className='text-[#A4FF00]'
+            className='text-white'
             size={23}
           />
         </div>

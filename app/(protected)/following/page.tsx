@@ -81,15 +81,15 @@ export default async function FollowingPage() {
 
         <div className='mb-8'>
           <div className='mb-3 flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-2xl border border-[#8E8E93]/20 bg-white/5'>
               <Users
                 size={25}
-                className='text-[#A4FF00]'
+                className='text-white'
               />
             </div>
 
             <div>
-              <p className='text-xs font-semibold uppercase tracking-widest text-[#A4FF00]'>
+              <p className='text-xs font-semibold uppercase tracking-widest text-[#8E8E93]'>
                 Community
               </p>
               <h1 className='text-3xl font-bold tracking-tight'>Following</h1>

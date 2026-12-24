@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import NotificationBell from "@/components/NotificationBell";
 import MemberSearchButton from "@/components/layout/MemberSearchButton";
+import SignOutButton from "@/components/layout/SignOutButton";
 import {
   Activity,
   Dumbbell,
@@ -295,6 +296,7 @@ export default async function DashboardPage() {
           </div>
 
           <div className='flex shrink-0 items-center gap-3'>
+            <SignOutButton />
             <NotificationBell
               initialNotifications={notificationsResult.data ?? []}
             />
@@ -303,7 +305,7 @@ export default async function DashboardPage() {
               aria-label='View your profile'
               className='shrink-0 rounded-full p-1 transition hover:scale-105'
             >
-              <div className='flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-[#A4FF00]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.18)] sm:h-20 sm:w-20'>
+              <div className='flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-[#8E8E93]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.18)] sm:h-20 sm:w-20'>
                 {avatarUrl ? (
                   <img
                     src={avatarUrl}
