@@ -238,9 +238,6 @@ export default async function DashboardPage() {
             </p>
 
             <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-              <h1 className='bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl lg:text-5xl'>
-                Welcome back, {firstName}.
-              </h1>
 
               <div className='flex flex-wrap items-center gap-2'>
                 {userBadges.map((badge) => (
