@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 import {
   LayoutDashboard,
@@ -16,7 +18,7 @@ import {
 const navigation = [
   {
     name: "Home",
-    href: "/dashboard",
+    href: "/members",
     icon: LayoutDashboard,
     enabled: true,
   },
@@ -55,6 +57,21 @@ const navigation = [
 export default function MobileNav() {
   const pathname = usePathname();
 
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadUser() {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      setUserId(user?.id ?? null);
+    }
+
+    loadUser();
+  }, []);
+
   return (
     <nav
       aria-label='Mobile navigation'
@@ -63,9 +80,9 @@ export default function MobileNav() {
       <div className='mx-auto flex max-w-md items-center justify-around rounded-full border border-white/10 bg-[#171717]/95 px-2 py-2 shadow-2xl backdrop-blur-xl'>
         {navigation.map((item) => {
           const Icon = item.icon;
-
-          const active =
-            pathname === item.href || pathname.startsWith(item.href + "/");
+          const href =
+            item.name === "Home" && userId ? `/members/${userId}` : item.href;
+          const active = pathname === href || pathname.startsWith(href + "/");
 
           const isGenerator = item.name === "Generate";
 
@@ -109,7 +126,7 @@ export default function MobileNav() {
           return (
             <Link
               key={item.name}
-              href={item.href}
+              href={href}
               aria-current={active ? "page" : undefined}
               className='flex flex-1 flex-col items-center gap-1'
             >
