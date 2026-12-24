@@ -13,6 +13,9 @@ import {
   Zap,
   ChartNoAxesCombined,
   ShieldCheck,
+  Users,
+  UserRound,
+  UserPlus,
 } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -40,6 +43,7 @@ export default async function DashboardPage() {
   const [
     profileResult,
     userBadgesResult,
+    followingResult,
     workoutsResult,
     weeklyResult,
     trainingResult,
@@ -57,6 +61,11 @@ export default async function DashboardPage() {
       .from("user_badges")
       .select("id, badge_type")
       .eq("user_id", user.id),
+
+    supabase
+      .from("user_follows")
+      .select("id", { count: "exact", head: true })
+      .eq("follower_id", user.id),
 
     supabase
       .from("workouts")
@@ -103,6 +112,8 @@ export default async function DashboardPage() {
   const results = [
     profileResult,
     userBadgesResult,
+    followingResult,
+    workoutsResult,
     workoutsResult,
     weeklyResult,
     trainingResult,
@@ -136,6 +147,7 @@ export default async function DashboardPage() {
     profileResult.data?.full_name?.trim().split(/\s+/)[0] || "Athlete";
   const avatarPath = profileResult.data?.avatar_url;
   const userBadges = userBadgesResult.data ?? [];
+  const followingCount = followingResult.count ?? 0;
   const isVerified = profileResult.data?.verification_status === "verified";
 
   let avatarUrl: string | null = null;
@@ -251,6 +263,13 @@ export default async function DashboardPage() {
             <p className='mt-3 text-zinc-400'>
               Every workout brings you closer to your goals.
             </p>
+            <Link
+              href='/following'
+              className='mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#A4FF00] transition hover:text-[#baff40] lg:hidden'
+            >
+              Following {followingCount}
+              <ArrowRight size={15} />
+            </Link>
           </div>
 
           <div className='flex shrink-0 items-center gap-3'>
@@ -348,6 +367,92 @@ export default async function DashboardPage() {
               className='shrink-0 text-zinc-500 transition duration-200 group-hover:translate-x-1 group-hover:text-[#A4FF00]'
             />
           </Link>
+        </section>
+
+        {/* Community */}
+        <section className='mb-10'>
+          <div className='mb-4'>
+            <h2 className='text-lg font-semibold text-white'>Community</h2>
+            <p className='mt-1 text-sm text-zinc-400'>
+              Connect with other SyntraFit members.
+            </p>
+          </div>
+
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+            <Link
+              href='/members'
+              className='group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-white/20'
+            >
+              <div className='flex items-center gap-3'>
+                <div className='flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]'>
+                  <Users
+                    size={22}
+                    className='text-white'
+                  />
+                </div>
+                <div>
+                  <h3 className='font-semibold text-white'>Find Members</h3>
+                  <p className='mt-1 text-xs text-zinc-400'>
+                    Discover athletes
+                  </p>
+                </div>
+              </div>
+              <ArrowRight
+                size={18}
+                className='text-zinc-500 transition group-hover:translate-x-1 group-hover:text-[#A4FF00]'
+              />
+            </Link>
+
+            <Link
+              href='/following'
+              className='group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-white/20'
+            >
+              <div className='flex items-center gap-3'>
+                <div className='flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]'>
+                  <UserRound
+                    size={22}
+                    className='text-white'
+                  />
+                </div>
+                <div>
+                  <h3 className='font-semibold text-white'>Following</h3>
+                  <p className='mt-1 text-xs text-zinc-400'>
+                    {followingCount} members
+                  </p>
+                </div>
+              </div>
+              <ArrowRight
+                size={18}
+                className='text-zinc-500 transition group-hover:translate-x-1 group-hover:text-[#A4FF00]'
+              />
+            </Link>
+
+            <div className='flex items-center gap-3 rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 opacity-70'>
+              <div className='flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]'>
+                <UserPlus
+                  size={22}
+                  className='text-white'
+                />
+              </div>
+              <div>
+                <h3 className='font-semibold text-white'>Followers</h3>
+                <p className='mt-1 text-xs text-zinc-400'>Coming soon</p>
+              </div>
+            </div>
+
+            <div className='flex items-center gap-3 rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 opacity-70'>
+              <div className='flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]'>
+                <Activity
+                  size={22}
+                  className='text-white'
+                />
+              </div>
+              <div>
+                <h3 className='font-semibold text-white'>Activity Feed</h3>
+                <p className='mt-1 text-xs text-zinc-400'>Coming soon</p>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Statistics */}
