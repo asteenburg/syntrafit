@@ -82,6 +82,12 @@ const navigation = [
         icon: Users,
         enabled: true,
       },
+      {
+        name: "Following",
+        href: "/following",
+        icon: Users,
+        enabled: true,
+      },
     ],
   },
   {
