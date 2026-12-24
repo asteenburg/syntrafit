@@ -1,6 +1,15 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ShieldCheck, UserRound, ArrowLeft } from "lucide-react";
+import {
+  ShieldCheck,
+  UserRound,
+  ArrowLeft,
+  Dumbbell,
+  Clock3,
+  CalendarDays,
+  Target,
+  Trophy,
+} from "lucide-react";
 import Link from "next/link";
 
 interface MemberProfile {
@@ -14,12 +23,65 @@ interface MemberBadge {
   badge_type: "founder" | "team";
 }
 
+interface MemberStats {
+  total_workouts: number;
+  total_training_seconds: number;
+  last_workout_at: string | null;
+}
+
+interface MemberGoal {
+  id: string;
+  title: string;
+  goal_type: string;
+  target_value: number | null;
+  current_value: number | null;
+  unit: string | null;
+  target_date: string | null;
+}
+
+interface MemberRecord {
+  id: string;
+  exercise_name: string;
+  record_type: string;
+  record_value: number;
+  unit: string | null;
+  achieved_at: string;
+}
+
+function formatDate(value: string | null) {
+  if (!value) return "No workouts yet";
+
+  return new Date(value).toLocaleDateString("en-CA", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatDuration(seconds: number) {
+  const totalMinutes = Math.floor(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours === 0) return `${minutes} min`;
+  if (minutes === 0) return `${hours} hr`;
+
+  return `${hours} hr ${minutes} min`;
+}
+
+function formatNumber(value: number) {
+  return new Intl.NumberFormat("en-CA", {
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
 export default async function MemberProfilePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
   const supabase = await createClient();
 
   const {
@@ -30,15 +92,28 @@ export default async function MemberProfilePage({
     notFound();
   }
 
-  const [profileResult, badgeResult] = await Promise.all([
-    supabase
-      .from("public_profiles")
-      .select("id, full_name, avatar_url")
-      .eq("id", id)
-      .maybeSingle(),
+  const [profileResult, badgeResult, statsResult, goalsResult, recordsResult] =
+    await Promise.all([
+      supabase
+        .from("public_profiles")
+        .select("id, full_name, avatar_url")
+        .eq("id", id)
+        .maybeSingle(),
 
-    supabase.from("user_badges").select("id, badge_type").eq("user_id", id),
-  ]);
+      supabase.from("user_badges").select("id, badge_type").eq("user_id", id),
+
+      supabase.rpc("get_public_member_stats", {
+        member_id: id,
+      }),
+
+      supabase.rpc("get_public_member_goals", {
+        member_id: id,
+      }),
+
+      supabase.rpc("get_public_member_records", {
+        member_id: id,
+      }),
+    ]);
 
   if (profileResult.error) {
     throw new Error("Unable to load member profile.");
@@ -48,12 +123,26 @@ export default async function MemberProfilePage({
     notFound();
   }
 
-  if (badgeResult.error) {
-    throw new Error("Unable to load member badges.");
+  if (
+    badgeResult.error ||
+    statsResult.error ||
+    goalsResult.error ||
+    recordsResult.error
+  ) {
+    throw new Error("Unable to load member profile information.");
   }
 
   const profile = profileResult.data as MemberProfile;
   const badges = (badgeResult.data ?? []) as MemberBadge[];
+
+  const stats = ((statsResult.data ?? []) as MemberStats[])[0] ?? {
+    total_workouts: 0,
+    total_training_seconds: 0,
+    last_workout_at: null,
+  };
+
+  const goals = (goalsResult.data ?? []) as MemberGoal[];
+  const records = (recordsResult.data ?? []) as MemberRecord[];
 
   let avatarUrl: string | null = null;
 
@@ -67,6 +156,9 @@ export default async function MemberProfilePage({
     }
   }
 
+  const totalWorkouts = Number(stats.total_workouts ?? 0);
+  const totalTrainingSeconds = Number(stats.total_training_seconds ?? 0);
+
   return (
     <main className='min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-8'>
       <div className='mx-auto max-w-3xl'>
@@ -78,6 +170,7 @@ export default async function MemberProfilePage({
           Back to Dashboard
         </Link>
 
+        {/* Member Header */}
         <section className='rounded-3xl border border-white/10 bg-[#141416] p-6 sm:p-8'>
           <div className='flex flex-col items-center text-center'>
             {avatarUrl ? (
@@ -122,6 +215,178 @@ export default async function MemberProfilePage({
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Workout Statistics */}
+        <section className='mt-6'>
+          <div className='mb-4 flex items-center gap-2'>
+            <Dumbbell
+              size={19}
+              className='text-[#A4FF00]'
+            />
+            <h2 className='text-lg font-bold text-white'>Workout Statistics</h2>
+          </div>
+
+          <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
+            <div className='rounded-2xl border border-white/10 bg-[#141416] p-5'>
+              <Dumbbell
+                size={20}
+                className='text-[#8E8E93]'
+              />
+              <p className='mt-4 text-2xl font-bold text-[#A4FF00]'>
+                {totalWorkouts}
+              </p>
+              <p className='mt-1 text-sm text-[#8E8E93]'>Completed Workouts</p>
+            </div>
+
+            <div className='rounded-2xl border border-white/10 bg-[#141416] p-5'>
+              <Clock3
+                size={20}
+                className='text-[#8E8E93]'
+              />
+              <p className='mt-4 text-2xl font-bold text-[#A4FF00]'>
+                {formatDuration(totalTrainingSeconds)}
+              </p>
+              <p className='mt-1 text-sm text-[#8E8E93]'>Total Training Time</p>
+            </div>
+
+            <div className='rounded-2xl border border-white/10 bg-[#141416] p-5'>
+              <CalendarDays
+                size={20}
+                className='text-[#8E8E93]'
+              />
+              <p className='mt-4 text-lg font-bold text-white'>
+                {formatDate(stats.last_workout_at)}
+              </p>
+              <p className='mt-1 text-sm text-[#8E8E93]'>Last Workout</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Active Goals */}
+        <section className='mt-8'>
+          <div className='mb-4 flex items-center gap-2'>
+            <Target
+              size={19}
+              className='text-[#A4FF00]'
+            />
+            <h2 className='text-lg font-bold text-white'>Active Goals</h2>
+          </div>
+
+          <div className='rounded-2xl border border-white/10 bg-[#141416] p-5'>
+            {goals.length === 0 ? (
+              <p className='py-4 text-center text-sm text-[#8E8E93]'>
+                No active goals to display.
+              </p>
+            ) : (
+              <div className='space-y-6'>
+                {goals.map((goal) => {
+                  const current = Number(goal.current_value ?? 0);
+                  const target = Number(goal.target_value ?? 0);
+
+                  const progress =
+                    target > 0
+                      ? Math.min(100, Math.max(0, (current / target) * 100))
+                      : 0;
+
+                  return (
+                    <div key={goal.id}>
+                      <div className='flex items-start justify-between gap-4'>
+                        <div>
+                          <h3 className='font-semibold text-white'>
+                            {goal.title}
+                          </h3>
+                          <p className='mt-1 text-xs capitalize text-[#8E8E93]'>
+                            {goal.goal_type.replaceAll("_", " ")}
+                          </p>
+                        </div>
+
+                        {goal.target_date && (
+                          <p className='shrink-0 text-xs text-[#8E8E93]'>
+                            Due {formatDate(goal.target_date)}
+                          </p>
+                        )}
+                      </div>
+
+                      {goal.target_value !== null && (
+                        <>
+                          <div className='mt-3 flex justify-between text-sm'>
+                            <span className='text-[#8E8E93]'>
+                              {formatNumber(current)}
+                              {goal.unit ? ` ${goal.unit}` : ""}
+                            </span>
+
+                            <span className='font-medium text-white'>
+                              {formatNumber(target)}
+                              {goal.unit ? ` ${goal.unit}` : ""}
+                            </span>
+                          </div>
+
+                          <div className='mt-2 h-2 overflow-hidden rounded-full bg-white/10'>
+                            <div
+                              className='h-full rounded-full bg-[#A4FF00] transition-all'
+                              style={{ width: `${progress}%` }}
+                            />
+                          </div>
+
+                          <p className='mt-2 text-right text-xs text-[#8E8E93]'>
+                            {Math.round(progress)}% complete
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Recent Personal Records */}
+        <section className='mt-8 pb-8'>
+          <div className='mb-4 flex items-center gap-2'>
+            <Trophy
+              size={19}
+              className='text-[#FFD60A]'
+            />
+            <h2 className='text-lg font-bold text-white'>
+              Recent Personal Records
+            </h2>
+          </div>
+
+          <div className='overflow-hidden rounded-2xl border border-white/10 bg-[#141416]'>
+            {records.length === 0 ? (
+              <p className='p-6 text-center text-sm text-[#8E8E93]'>
+                No personal records to display yet.
+              </p>
+            ) : (
+              <div className='divide-y divide-white/10'>
+                {records.map((record) => (
+                  <div
+                    key={record.id}
+                    className='flex items-center justify-between gap-4 p-4'
+                  >
+                    <div className='min-w-0'>
+                      <h3 className='truncate font-semibold text-white'>
+                        {record.exercise_name}
+                      </h3>
+
+                      <p className='mt-1 text-xs capitalize text-[#8E8E93]'>
+                        {record.record_type.replaceAll("_", " ")}
+                        {" · "}
+                        {formatDate(record.achieved_at)}
+                      </p>
+                    </div>
+
+                    <p className='shrink-0 text-lg font-bold text-[#FFD60A]'>
+                      {formatNumber(Number(record.record_value))}
+                      {record.unit ? ` ${record.unit}` : ""}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
           </div>
