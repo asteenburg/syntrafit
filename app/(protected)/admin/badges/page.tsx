@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Search,
   Loader2,
@@ -347,9 +348,12 @@ export default function AdminBadgesPage() {
                       </div>
 
                       <div className='min-w-0'>
-                        <p className='truncate font-semibold text-white'>
+                        <Link
+                          href={`/members/${user.id}`}
+                          className='truncate font-semibold text-white transition hover:text-[#A4FF00]'
+                        >
                           {user.full_name || "SyntraFit User"}
-                        </p>
+                        </Link>
                         <p className='mt-1 truncate text-xs text-zinc-500'>
                           {user.email || "No email available"}
                         </p>
