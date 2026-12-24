@@ -239,10 +239,15 @@ export default async function MemberProfilePage({
             )}
           </div>
           <div className='mt-5 flex justify-center gap-12 border-t border-white/10 pt-5'>
-            <div className='text-center'>
-              <p className='text-xl font-bold text-white'>{followersCount}</p>
+            <Link
+              href={`/members/${id}/followers`}
+              className='group text-center transition hover:opacity-80'
+            >
+              <p className='text-xl font-bold text-white group-hover:text-[#A4FF00]'>
+                {followersCount}
+              </p>
               <p className='text-xs text-zinc-400'>Followers</p>
-            </div>
+            </Link>
 
             <Link
               href='/following'
