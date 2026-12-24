@@ -10,12 +10,7 @@ interface Member {
   avatar_url: string | null;
 }
 
-export default async function MemberFollowersPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+export default async function FollowersPage() {
   const supabase = await createClient();
 
   const {
@@ -24,22 +19,10 @@ export default async function MemberFollowersPage({
 
   if (!user) notFound();
 
-  const { data: profile, error: profileError } = await supabase
-    .from("public_profiles")
-    .select("id, full_name")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (profileError) {
-    throw new Error("Unable to load member profile.");
-  }
-
-  if (!profile) notFound();
-
   const { data: follows, error: followsError } = await supabase
     .from("user_follows")
     .select("follower_id, created_at")
-    .eq("following_id", id)
+    .eq("following_id", user.id)
     .order("created_at", { ascending: false });
 
   if (followsError) {
@@ -77,9 +60,7 @@ export default async function MemberFollowersPage({
       }),
     );
 
-    const order = new Map(
-      followerIds.map((followerId, index) => [followerId, index]),
-    );
+    const order = new Map(followerIds.map((id, index) => [id, index]));
 
     members.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   }
@@ -109,14 +90,12 @@ export default async function MemberFollowersPage({
           </div>
 
           <p className='mt-3 text-sm text-zinc-400'>
-            Members following {profile.full_name || "this member"} on SyntraFit.
+            Members who follow you on SyntraFit.
           </p>
         </div>
 
         <div className='mb-5 flex items-center justify-between'>
-          <h2 className='text-lg font-semibold'>
-            {profile.full_name || "Member"}'s Followers
-          </h2>
+          <h2 className='text-lg font-semibold'>Your Followers</h2>
           <span className='text-xs text-zinc-500'>
             {members.length} {members.length === 1 ? "member" : "members"}
           </span>
@@ -162,10 +141,18 @@ export default async function MemberFollowersPage({
               size={34}
               className='mx-auto text-zinc-600'
             />
-            <h3 className='mt-4 font-semibold text-white'>No followers yet</h3>
+            <h3 className='mt-4 font-semibold text-white'>
+              You don't have any followers yet
+            </h3>
             <p className='mt-2 text-sm text-zinc-500'>
-              Members who follow this profile will appear here.
+              When members follow you, they'll appear here.
             </p>
+            <Link
+              href='/members'
+              className='mt-6 inline-flex rounded-xl bg-[#A4FF00] px-6 py-3 text-sm font-bold text-black transition hover:bg-[#baff40]'
+            >
+              Find Members
+            </Link>
           </div>
         )}
       </div>

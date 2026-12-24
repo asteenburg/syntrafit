@@ -10,8 +10,6 @@ interface FollowButtonProps {
 
 export default function FollowButton({ memberId }: FollowButtonProps) {
   const [isFollowing, setIsFollowing] = useState(false);
-  const [followerCount, setFollowerCount] = useState(0);
-  const [followingCount, setFollowingCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState("");
@@ -35,21 +33,6 @@ export default function FollowButton({ memberId }: FollowButtonProps) {
         .eq("follower_id", user.id)
         .eq("following_id", memberId)
         .maybeSingle();
-
-      const [followersResult, followingResult] = await Promise.all([
-        supabase
-          .from("user_follows")
-          .select("*", { count: "exact", head: true })
-          .eq("following_id", memberId),
-
-        supabase
-          .from("user_follows")
-          .select("*", { count: "exact", head: true })
-          .eq("follower_id", memberId),
-      ]);
-
-      setFollowerCount(followersResult.count ?? 0);
-      setFollowingCount(followingResult.count ?? 0);
 
       if (followError) {
         setError("Unable to load follow status.");
@@ -89,7 +72,6 @@ export default function FollowButton({ memberId }: FollowButtonProps) {
         if (deleteError) throw deleteError;
 
         setIsFollowing(false);
-        setFollowerCount((count) => Math.max(0, count - 1));
       } else {
         const { error: insertError } = await supabase
           .from("user_follows")
@@ -101,7 +83,6 @@ export default function FollowButton({ memberId }: FollowButtonProps) {
         if (insertError) throw insertError;
 
         setIsFollowing(true);
-        setFollowerCount((count) => count + 1);
       }
     } catch {
       setError("Unable to update follow status. Please try again.");
@@ -132,7 +113,6 @@ export default function FollowButton({ memberId }: FollowButtonProps) {
         ) : (
           <UserPlus size={18} />
         )}
-
         {loading
           ? "Loading..."
           : updating
@@ -141,19 +121,6 @@ export default function FollowButton({ memberId }: FollowButtonProps) {
               ? "Following"
               : "Follow"}
       </button>
-      <div className='mt-5 flex items-center justify-center gap-8'>
-        <div className='text-center'>
-          <p className='text-xl font-bold text-white'>{followerCount}</p>
-          <p className='mt-1 text-xs text-[#8E8E93]'>Followers</p>
-        </div>
-
-        <div className='h-8 w-px bg-white/10' />
-
-        <div className='text-center'>
-          <p className='text-xl font-bold text-white'>{followingCount}</p>
-          <p className='mt-1 text-xs text-[#8E8E93]'>Following</p>
-        </div>
-      </div>
 
       {error && (
         <p
