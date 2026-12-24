@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import FollowButton from "@/components/members/FollowButton";
 import { createClient } from "@/lib/supabase/server";
 import {
   ShieldCheck,
@@ -193,6 +194,7 @@ export default async function MemberProfilePage({
             </h1>
 
             <p className='mt-1 text-sm text-[#8E8E93]'>SyntraFit Member</p>
+            {user.id !== id && <FollowButton memberId={id} />}
 
             {badges.length > 0 && (
               <div className='mt-5 flex flex-wrap justify-center gap-3'>
