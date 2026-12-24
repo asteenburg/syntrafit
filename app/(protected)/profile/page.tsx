@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import NotificationSettings from "@/components/layout/pwa/NotificationSettings";
 import { createClient } from "@/lib/supabase/client";
+import SignOutButton from "@/components/layout/SignOutButton";
 import Link from "next/link";
 import {
   User,
@@ -1136,6 +1137,18 @@ export default function ProfilePage() {
           {saving ? "Saving..." : "Save Profile"}
         </button>
       </div>
+
+      {/* ACCOUNT */}
+      <section className={`${cardClass} mt-6`}>
+        <div className='mb-4'>
+          <h2 className='font-semibold text-white'>Account</h2>
+          <p className='mt-1 text-xs text-zinc-500'>
+            Manage your SyntraFit account.
+          </p>
+        </div>
+
+        <SignOutButton />
+      </section>
     </main>
   );
 }
