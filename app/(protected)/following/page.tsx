@@ -67,13 +67,13 @@ export default async function FollowingPage() {
   return (
     <main className='min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-8'>
       <div className='mx-auto max-w-3xl'>
-        <Link
+        {/*} <Link
           href='/members'
           className='mb-8 inline-flex items-center gap-2 text-sm text-[#8E8E93] transition hover:text-white'
         >
           <ArrowLeft size={17} />
           Back to Find Members
-        </Link>
+        </Link>*/}
 
         <div className='mb-8'>
           <div className='mb-3 flex items-center gap-3'>
