@@ -48,7 +48,7 @@ const navigation = [
     enabled: true,
   },
   {
-    name: "Profile",
+    name: "Settings",
     href: "/profile",
     icon: Settings,
     enabled: true,
