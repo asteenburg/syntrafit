@@ -271,10 +271,7 @@ export default async function DashboardPage() {
                 )}
               </div>
             </div>
-
-            <p className='mt-3 text-zinc-400'>
-              Every workout brings you closer to your goals.
-            </p>
+           
             <div className='mt-3 flex items-center gap-6 text-sm'>
               <Link
                 href='/followers'
