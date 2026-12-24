@@ -19,7 +19,7 @@ import {
 const navigation = [
   {
     name: "Home",
-    href: "/members",
+    href: "/dashboard",
     icon: User,
     enabled: true,
   },
