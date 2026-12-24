@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import MemberSearchButton from "@/components/layout/MemberSearchButton";
 import { ArrowLeft, UserRound, Users } from "lucide-react";
 
 interface Member {
@@ -67,6 +68,9 @@ export default async function FollowingPage() {
   return (
     <main className='min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-8'>
       <div className='mx-auto max-w-3xl'>
+        <div className='mb-6 flex justify-end'>
+          <MemberSearchButton />
+        </div>
         {/*} <Link
           href='/members'
           className='mb-8 inline-flex items-center gap-2 text-sm text-[#8E8E93] transition hover:text-white'

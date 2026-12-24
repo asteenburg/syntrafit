@@ -42,12 +42,6 @@ const navigation = [
     enabled: true,
   },
   {
-    name: "Community",
-    href: "/members",
-    icon: Users,
-    enabled: true,
-  },
-  {
     name: "Settings",
     href: "/profile",
     icon: Settings,

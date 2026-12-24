@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import FollowButton from "@/components/members/FollowButton";
 import { createClient } from "@/lib/supabase/server";
+import MemberSearchButton from "@/components/layout/MemberSearchButton";
 import {
   ShieldCheck,
   UserRound,
@@ -176,13 +177,9 @@ export default async function MemberProfilePage({
   return (
     <main className='min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-8'>
       <div className='mx-auto max-w-3xl'>
-        <Link
-          href='/dashboard'
-          className='mb-8 inline-flex items-center gap-2 text-sm text-[#8E8E93] transition hover:text-white'
-        >
-          <ArrowLeft size={17} />
-          Back to Dashboard
-        </Link>
+        <div className='mb-8 flex justify-end'>
+          <MemberSearchButton />
+        </div>
 
         {/* Member Header */}
         <section className='rounded-3xl border border-white/10 bg-[#141416] p-6 sm:p-8'>

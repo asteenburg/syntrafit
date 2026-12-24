@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import NotificationBell from "@/components/NotificationBell";
+import MemberSearchButton from "@/components/layout/MemberSearchButton";
 import {
   Activity,
   Dumbbell,
@@ -201,20 +202,24 @@ export default async function DashboardPage() {
 
       <div className='relative mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-12'>
         {/* Branding */}
-        <div className='mb-10 flex items-center gap-2.5'>
-          <div className='flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] shadow-[0_0_24px_rgba(0,0,0,0.25)]'>
-            <Activity
-              size={22}
-              className='text-[#A4FF00]'
-            />
-          </div>
 
-          <span className='text-2xl font-extrabold tracking-tight text-white'>
-            Syntra
-            <span className='text-[#A4FF00] drop-shadow-[0_0_12px_rgba(164,255,0,0.35)]'>
-              Fit
+        <div className='mb-10 flex items-center justify-between'>
+          <div className='flex items-center gap-2.5'>
+            <div className='flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] shadow-[0_0_24px_rgba(0,0,0,0.25)]'>
+              <Activity
+                size={22}
+                className='text-[#A4FF00]'
+              />
+            </div>
+
+            <span className='text-2xl font-extrabold tracking-tight text-white'>
+              Syntra
+              <span className='text-[#A4FF00] drop-shadow-[0_0_12px_rgba(164,255,0,0.35)]'>
+                Fit
+              </span>
             </span>
-          </span>
+          </div>
+          <MemberSearchButton />
         </div>
 
         {/* Welcome */}
