@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import NotificationBell from "@/components/NotificationBell";
 import MemberSearchButton from "@/components/layout/MemberSearchButton";
-import SignOutButton from "@/components/layout/SignOutButton";
 import {
   Activity,
   Dumbbell,
@@ -296,7 +295,6 @@ export default async function DashboardPage() {
           </div>
 
           <div className='flex shrink-0 items-center gap-3'>
-            <SignOutButton />
             <NotificationBell
               initialNotifications={notificationsResult.data ?? []}
             />
