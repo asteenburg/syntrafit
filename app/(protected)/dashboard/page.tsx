@@ -45,6 +45,7 @@ export default async function DashboardPage() {
     profileResult,
     userBadgesResult,
     followingResult,
+    followersResult,
     workoutsResult,
     weeklyResult,
     trainingResult,
@@ -67,6 +68,11 @@ export default async function DashboardPage() {
       .from("user_follows")
       .select("id", { count: "exact", head: true })
       .eq("follower_id", user.id),
+
+    supabase
+      .from("user_follows")
+      .select("id", { count: "exact", head: true })
+      .eq("following_id", user.id),
 
     supabase
       .from("workouts")
@@ -115,7 +121,7 @@ export default async function DashboardPage() {
     userBadgesResult,
     followingResult,
     workoutsResult,
-    workoutsResult,
+    followersResult,
     weeklyResult,
     trainingResult,
     goalsResult,
@@ -149,6 +155,7 @@ export default async function DashboardPage() {
   const avatarPath = profileResult.data?.avatar_url;
   const userBadges = userBadgesResult.data ?? [];
   const followingCount = followingResult.count ?? 0;
+  const followersCount = followersResult.count ?? 0;
   const isVerified = profileResult.data?.verification_status === "verified";
 
   let avatarUrl: string | null = null;
@@ -268,13 +275,20 @@ export default async function DashboardPage() {
             <p className='mt-3 text-zinc-400'>
               Every workout brings you closer to your goals.
             </p>
-            <Link
-              href='/following'
-              className='mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#A4FF00] transition hover:text-[#baff40] lg:hidden'
-            >
-              Following {followingCount}
-              <ArrowRight size={15} />
-            </Link>
+            <div className='mt-3 flex items-center gap-6 text-sm'>
+              <div className='text-center'>
+                <span className='font-bold text-white'>{followersCount}</span>
+                <span className='ml-1.5 text-zinc-400'>Followers</span>
+              </div>
+
+              <Link
+                href='/following'
+                className='transition hover:text-[#A4FF00]'
+              >
+                <span className='font-bold text-white'>{followingCount}</span>
+                <span className='ml-1.5 text-zinc-400'>Following</span>
+              </Link>
+            </div>
           </div>
 
           <div className='flex shrink-0 items-center gap-3'>

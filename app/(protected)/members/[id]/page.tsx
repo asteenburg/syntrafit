@@ -98,6 +98,7 @@ export default async function MemberProfilePage({
     profileResult,
     badgeResult,
     followingResult,
+    followersResult,
     statsResult,
     goalsResult,
     recordsResult,
@@ -114,6 +115,11 @@ export default async function MemberProfilePage({
       .from("user_follows")
       .select("id", { count: "exact", head: true })
       .eq("follower_id", id),
+
+    supabase
+      .from("user_follows")
+      .select("id", { count: "exact", head: true })
+      .eq("following_id", id),
 
     supabase.rpc("get_public_member_stats", {
       member_id: id,
@@ -139,6 +145,7 @@ export default async function MemberProfilePage({
   if (
     badgeResult.error ||
     followingResult.error ||
+    followersResult.error ||
     statsResult.error ||
     goalsResult.error ||
     recordsResult.error
@@ -158,6 +165,7 @@ export default async function MemberProfilePage({
   const goals = (goalsResult.data ?? []) as MemberGoal[];
   const records = (recordsResult.data ?? []) as MemberRecord[];
   const followingCount = followingResult.count ?? 0;
+  const followersCount = followersResult.count ?? 0;
 
   let avatarUrl: string | null = null;
 
@@ -230,7 +238,12 @@ export default async function MemberProfilePage({
               </div>
             )}
           </div>
-          <div className='mt-5 flex justify-center border-t border-white/10 pt-5'>
+          <div className='mt-5 flex justify-center gap-12 border-t border-white/10 pt-5'>
+            <div className='text-center'>
+              <p className='text-xl font-bold text-white'>{followersCount}</p>
+              <p className='text-xs text-zinc-400'>Followers</p>
+            </div>
+
             <Link
               href='/following'
               className='group text-center transition hover:opacity-80'
