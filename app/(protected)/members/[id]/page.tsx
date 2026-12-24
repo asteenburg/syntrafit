@@ -233,11 +233,16 @@ export default async function MemberProfilePage({
               </div>
             )}
           </div>
-          <div className='mt-5 flex justify-center gap-8 border-t border-white/10 pt-5'>
-            <div className='text-center'>
-              <p className='text-xl font-bold text-white'>{followingCount}</p>
+          <div className='mt-5 flex justify-center border-t border-white/10 pt-5'>
+            <Link
+              href='/following'
+              className='group text-center transition hover:opacity-80'
+            >
+              <p className='text-xl font-bold text-white group-hover:text-[#A4FF00]'>
+                {followingCount}
+              </p>
               <p className='text-xs text-zinc-400'>Following</p>
-            </div>
+            </Link>
           </div>
         </section>
 
