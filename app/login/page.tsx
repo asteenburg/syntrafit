@@ -34,7 +34,7 @@ export default function LoginPage() {
     try {
       const supabase = createClient();
 
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -44,7 +44,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.replace("/dashboard");
+      router.replace(`/members/${data.user.id}`);
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
