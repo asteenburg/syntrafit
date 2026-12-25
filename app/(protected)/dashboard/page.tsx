@@ -410,7 +410,7 @@ export default async function DashboardPage() {
         </section>
 
         {/* Community */}
-        <section className='mb-10'>
+        {/* <section className='mb-10'>
           <div className='mb-4'>
             <h2 className='text-lg font-semibold text-white'>Community</h2>
             <p className='mt-1 text-sm text-zinc-400'>
@@ -489,7 +489,7 @@ export default async function DashboardPage() {
               </div>
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* Recent workouts */}
         <section>
