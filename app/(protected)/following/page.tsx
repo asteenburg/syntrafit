@@ -102,7 +102,6 @@ export default async function FollowingPage() {
         </div>
 
         <div className='mb-5 flex items-center justify-between'>
-          <h2 className='text-lg font-semibold'>Your Following</h2>
           <span className='text-xs text-zinc-500'>
             {members.length} {members.length === 1 ? "member" : "members"}
           </span>
@@ -114,7 +113,7 @@ export default async function FollowingPage() {
               <Link
                 key={member.id}
                 href={`/members/${member.id}`}
-                className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-[#141416] p-4 transition hover:border-[#A4FF00]/40 hover:bg-[#1a1a1a]'
+                className='group flex items-center gap-4 p-4'
               >
                 {member.avatar_url ? (
                   <img
