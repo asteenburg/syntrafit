@@ -224,6 +224,7 @@ export default function ProfilePage() {
   const [avatarPath, setAvatarPath] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fullName, setFullName] = useState("");
+  const [isPrivate, setIsPrivate] = useState(false);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [heightCm, setHeightCm] = useState<number | null>(null);
   const [weightKg, setWeightKg] = useState<number | null>(null);
@@ -287,6 +288,7 @@ export default function ProfilePage() {
         const preferences = preferencesResult.data;
 
         setFullName(profile.full_name ?? "");
+        setIsPrivate(profile.is_private ?? false);
         const savedAvatarPath = profile.avatar_url ?? "";
         setAvatarPath(savedAvatarPath);
 
@@ -370,6 +372,7 @@ export default function ProfilePage() {
         .from("profiles")
         .update({
           full_name: fullName.trim() || null,
+          is_private: isPrivate,
           date_of_birth: dateOfBirth || null,
           height_cm: heightCm === null ? null : Number(heightCm.toFixed(2)),
           weight_kg: weightKg === null ? null : Number(weightKg.toFixed(2)),
@@ -1109,9 +1112,59 @@ export default function ProfilePage() {
           </p>
         </section>
       </div>
+      <section className='mt-6 rounded-2xl border border-white/10 bg-[#1c1c1c] p-5'>
+        <div className='mb-4'>
+          <h2 className='font-semibold text-white'>Account Privacy</h2>
+          <p className='mt-1 text-xs leading-relaxed text-zinc-500'>
+            Choose who can follow your account.
+          </p>
+        </div>
+
+        <div className='grid gap-3 sm:grid-cols-2'>
+          <button
+            type='button'
+            onClick={() => setIsPrivate(false)}
+            aria-pressed={!isPrivate}
+            className={`rounded-xl border p-4 text-left transition ${
+              !isPrivate
+                ? "border-[#A4FF00]/60 bg-[#A4FF00]/5"
+                : "border-white/10 bg-black/20"
+            }`}
+          >
+            <span className='block font-semibold text-white'>Public</span>
+            <span className='mt-1 block text-xs text-zinc-400'>
+              Anyone can follow you.
+            </span>
+          </button>
+
+          <button
+            type='button'
+            onClick={() => setIsPrivate(true)}
+            aria-pressed={isPrivate}
+            className={`rounded-xl border p-4 text-left transition ${
+              isPrivate
+                ? "border-[#A4FF00]/60 bg-[#A4FF00]/5"
+                : "border-white/10 bg-black/20"
+            }`}
+          >
+            <span className='block font-semibold text-white'>Private</span>
+            <span className='mt-1 block text-xs text-zinc-400'>
+              You will approve follow requests.
+            </span>
+          </button>
+        </div>
+
+        <p className='mt-3 text-xs leading-relaxed text-amber-400/80'>
+          Privacy controls are being rolled out. Selecting Private saves your
+          preference, but follow requests and private-content restrictions are
+          not active yet.
+        </p>
+      </section>
+
       <div className='mt-6'>
         <NotificationSettings userId={userId} />
       </div>
+
       {/* SAVE BUTTON */}
 
       <div className='mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between'>
