@@ -232,9 +232,7 @@ export default async function DashboardPage() {
         {/* Welcome */}
         <section className='mb-8 flex items-center justify-between gap-5'>
           <div className='min-w-0'>
-
             <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-
               <div className='flex flex-wrap items-center gap-2'>
                 {userBadges.map((badge) => (
                   <span
@@ -264,7 +262,7 @@ export default async function DashboardPage() {
                 )}
               </div>
             </div>
-           
+
             <div className='mt-3 flex items-center gap-6 text-sm'>
               <Link
                 href='/followers'
@@ -381,6 +379,36 @@ export default async function DashboardPage() {
           </Link>
         </section>
 
+        {/* Statistics */}
+        <section className='mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4'>
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'
+            >
+              <div
+                aria-hidden='true'
+                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
+              />
+
+              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
+                <stat.icon
+                  size={20}
+                  className='text-white'
+                />
+              </div>
+
+              <p className='relative text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-3xl'>
+                {stat.value}
+              </p>
+
+              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
+                {stat.label}
+              </p>
+            </div>
+          ))}
+        </section>
+
         {/* Community */}
         <section className='mb-10'>
           <div className='mb-4'>
@@ -461,36 +489,6 @@ export default async function DashboardPage() {
               </div>
             </div>
           </div>
-        </section>
-
-        {/* Statistics */}
-        <section className='mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4'>
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'
-            >
-              <div
-                aria-hidden='true'
-                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
-              />
-
-              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
-                <stat.icon
-                  size={20}
-                  className='text-white'
-                />
-              </div>
-
-              <p className='relative text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-3xl'>
-                {stat.value}
-              </p>
-
-              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
-                {stat.label}
-              </p>
-            </div>
-          ))}
         </section>
 
         {/* Recent workouts */}
