@@ -225,6 +225,7 @@ export default function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fullName, setFullName] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
+  const [privacyDrawerOpen, setPrivacyDrawerOpen] = useState(false);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [heightCm, setHeightCm] = useState<number | null>(null);
   const [weightKg, setWeightKg] = useState<number | null>(null);
@@ -1112,7 +1113,20 @@ export default function ProfilePage() {
           </p>
         </section>
       </div>
-      <section className='mt-6 rounded-2xl border border-white/10 bg-[#1c1c1c] p-5'>
+      <button
+        type='button'
+        onClick={() => setPrivacyDrawerOpen(true)}
+        className='mt-6 flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#1c1c1c] p-5 text-left transition hover:bg-white/5 md:hidden'
+      >
+        <div>
+          <p className='font-semibold text-white'>Account Privacy</p>
+          <p className='mt-1 text-xs text-zinc-400'>
+            {isPrivate ? "Private Account" : "Public Account"}
+          </p>
+        </div>
+        <span className='text-zinc-400'>›</span>
+      </button>
+      <section className='mt-6 hidden p-5 md:block'>
         <div className='mb-4'>
           <h2 className='font-semibold text-white'>Account Privacy</h2>
           <p className='mt-1 text-xs leading-relaxed text-zinc-500'>
@@ -1120,7 +1134,7 @@ export default function ProfilePage() {
           </p>
         </div>
 
-        <div className='flex items-center justify-between rounded-xl border border-white/10 bg-black/20 p-4'>
+        <div className='flex items-center justify-start rounded-xl border border-white/10 bg-black/20 p-4'>
           <div>
             <p className='font-semibold text-white'>
               {isPrivate ? "Private Account" : "Public Account"}
@@ -1138,8 +1152,8 @@ export default function ProfilePage() {
             aria-checked={isPrivate}
             aria-label='Private account'
             onClick={() => setIsPrivate((current) => !current)}
-            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${
-              isPrivate ? "bg-[#A4FF00]" : "bg-zinc-600"
+            className={`ml-20 relative flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 ${
+              isPrivate ? "bg-[#FFFFFF]/10" : "bg-zinc-600"
             }`}
           >
             <span
@@ -1156,6 +1170,69 @@ export default function ProfilePage() {
           not active yet.
         </p>
       </section>
+
+      {privacyDrawerOpen && (
+        <div className='fixed inset-0 z-50 md:hidden'>
+          <button
+            type='button'
+            aria-label='Close privacy menu'
+            onClick={() => setPrivacyDrawerOpen(false)}
+            className='absolute inset-0 bg-black/70'
+          />
+
+          <aside className='absolute right-0 top-0 flex h-full w-[88%] max-w-sm flex-col border-l border-white/10 bg-[#111111] p-6 shadow-2xl'>
+            <div className='mb-8 flex items-center justify-between'>
+              <h2 className='text-lg font-semibold text-white'>
+                Account Privacy
+              </h2>
+              <button
+                type='button'
+                aria-label='Close privacy menu'
+                onClick={() => setPrivacyDrawerOpen(false)}
+                className='rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white'
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className='flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4'>
+              <div>
+                <p className='font-semibold text-white'>
+                  {isPrivate ? "Private Account" : "Public Account"}
+                </p>
+                <p className='mt-1 text-xs text-zinc-400'>
+                  {isPrivate
+                    ? "You will approve follow requests."
+                    : "Anyone can follow you."}
+                </p>
+              </div>
+
+              <button
+                type='button'
+                role='switch'
+                aria-checked={isPrivate}
+                aria-label='Private account'
+                onClick={() => setIsPrivate((current) => !current)}
+                className={`relative flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 ${
+                  isPrivate ? "bg-[#FFFFFF]/10" : "bg-zinc-600"
+                }`}
+              >
+                <span
+                  className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                    isPrivate ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+
+            <p className='mt-4 text-xs leading-relaxed text-amber-400/80'>
+              Privacy controls are being rolled out. Selecting Private saves
+              your preference, but follow requests and private-content
+              restrictions are not active yet.
+            </p>
+          </aside>
+        </div>
+      )}
 
       <div className='mt-6'>
         <NotificationSettings userId={userId} />
