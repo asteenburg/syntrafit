@@ -1199,9 +1199,7 @@ export default function ProfilePage() {
           />
 
           {/* ACCOUNT */}
-          <section className={`${cardClass} mt-6`}>
-            <SignOutButton />
-          </section>
+
           <button
             type='button'
             onClick={() => setPrivacyDrawerOpen(true)}
@@ -1243,6 +1241,9 @@ export default function ProfilePage() {
                   </span>
                   <span className='text-xl text-zinc-400'>›</span>
                 </button>
+                <div className='mt-4 border-t border-white/10 pt-4'>
+                  <SignOutButton />
+                </div>
               </>
             ) : (
               <>
