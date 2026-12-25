@@ -44,7 +44,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.replace(`/members/${data.user.id}`);
+      router.replace("/dashboard");
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");

@@ -131,6 +131,7 @@ export default async function MemberProfilePage({
   ]);
 
   if (profileResult.error) {
+    console.error("Member profile query error:", profileResult.error);
     throw new Error("Unable to load member profile.");
   }
 

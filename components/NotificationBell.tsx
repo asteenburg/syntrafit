@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Trophy, Check, X } from "lucide-react";
+import { Bell, Trophy, UserPlus, Check, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const supabase = createClient();
@@ -23,6 +23,7 @@ export default function NotificationBell({
 }) {
   const [notifications, setNotifications] = useState(initialNotifications);
   const [isOpen, setIsOpen] = useState(false);
+  const [isConfirmingClear, setIsConfirmingClear] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -73,6 +74,59 @@ export default function NotificationBell({
     );
   }
 
+  async function markAllNotificationsRead() {
+    setLoading(true);
+    setError("");
+
+    const readAt = new Date().toISOString();
+
+    try {
+      const { error: updateError } = await supabase
+        .from("user_notifications")
+        .update({ read_at: readAt })
+        .is("read_at", null);
+
+      if (updateError) throw updateError;
+
+      setNotifications((current) =>
+        current.map((notification) => ({
+          ...notification,
+          read_at: notification.read_at ?? readAt,
+        })),
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to mark all notifications as read.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function clearAllNotifications() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("user_notifications")
+        .delete()
+        .not("id", "is", null);
+
+      if (deleteError) throw deleteError;
+
+      setNotifications([]);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to clear notifications.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function toggleNotifications() {
     const nextOpen = !isOpen;
     setIsOpen(nextOpen);
@@ -92,12 +146,6 @@ export default function NotificationBell({
         className='relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white transition hover:bg-white/[0.08]'
       >
         <Bell size={21} />
-
-        {unreadCount > 0 && (
-          <span className='absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#A4FF00] px-1 text-[10px] font-extrabold text-black'>
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </span>
-        )}
       </button>
 
       {isOpen && (
@@ -113,6 +161,66 @@ export default function NotificationBell({
               <X size={17} />
             </button>
           </div>
+
+          {notifications.length > 0 && (
+            <div className='flex items-center justify-between border-b border-white/5 px-4 py-2'>
+              {unreadCount > 0 ? (
+                <button
+                  type='button'
+                  onClick={markAllNotificationsRead}
+                  disabled={loading}
+                  className='text-xs font-semibold text-[#A4FF00] transition hover:opacity-80 disabled:opacity-40'
+                >
+                  Mark all as read
+                </button>
+              ) : (
+                <span />
+              )}
+
+              <button
+                type='button'
+                onClick={() => setIsConfirmingClear(true)}
+                disabled={loading}
+                className='text-xs font-semibold text-red-400 transition hover:opacity-80 disabled:opacity-40'
+              >
+                Clear all
+              </button>
+            </div>
+          )}
+
+          {isConfirmingClear && (
+            <div className='border-b border-white/10 bg-white/[0.03] px-4 py-3'>
+              <p className='text-sm font-semibold text-white'>
+                Clear all notifications?
+              </p>
+              <p className='mt-1 text-xs text-white/50'>
+                This cannot be undone.
+              </p>
+
+              <div className='mt-3 flex justify-end gap-2'>
+                <button
+                  type='button'
+                  onClick={() => setIsConfirmingClear(false)}
+                  disabled={loading}
+                  className='rounded-lg px-3 py-1.5 text-xs font-semibold text-white/60 hover:bg-white/10'
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type='button'
+                  onClick={async () => {
+                    await clearAllNotifications();
+                    setIsConfirmingClear(false);
+                  }}
+                  disabled={loading}
+                  className='rounded-lg bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/25 disabled:opacity-40'
+                >
+                  {loading ? "Clearing..." : "Confirm"}
+                </button>
+              </div>
+            </div>
+          )}
 
           {error && <p className='px-4 py-3 text-xs text-red-400'>{error}</p>}
 
@@ -130,11 +238,21 @@ export default function NotificationBell({
                 <div
                   key={notification.id}
                   className={`flex gap-3 border-b border-white/5 px-4 py-3 ${
-                    notification.read_at ? "opacity-60" : "bg-[#A4FF00]/[0.04]"
+                    notification.read_at ? "opacity-60" : "bg-[#000000]/[0.04]"
                   }`}
                 >
-                  <div className='mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FACC15]/10 text-[#FACC15]'>
-                    <Trophy size={17} />
+                  <div
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                      notification.type === "follow_request"
+                        ? "bg-[#FFFFFF]/10 text-[#FFFFFF]"
+                        : "bg-[#FACC15]/10 text-[#FACC15]"
+                    }`}
+                  >
+                    {notification.type === "follow_request" ? (
+                      <UserPlus size={17} />
+                    ) : (
+                      <Trophy size={17} />
+                    )}
                   </div>
 
                   <div className='min-w-0 flex-1'>
@@ -148,11 +266,23 @@ export default function NotificationBell({
                       {new Date(notification.created_at).toLocaleString()}
                     </p>
 
+                    {notification.type === "follow_request" && (
+                      <a
+                        href='/followers'
+                        className='mt-2 pr-2 inline-block text-xs font-semibold text-[#A4FF00] hover:underline'
+                      >
+                        View request
+                      </a>
+                    )}
+
                     {!notification.read_at && (
                       <button
                         type='button'
-                        onClick={() => markNotificationRead(notification.id)}
-                        className='mt-2 text-xs font-semibold text-[#A4FF00] hover:underline'
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          markNotificationRead(notification.id);
+                        }}
+                        className='mt-2 text-xs font-semibold text-[#A4FF00]'
                       >
                         Mark as read
                       </button>

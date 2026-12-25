@@ -1295,9 +1295,6 @@ export default function ProfilePage() {
       )}
       {/* ACCOUNT */}
       <section className={`${cardClass} mt-6`}>
-        <div className='mb-4'>
-          <h2 className='font-semibold text-white'>Account</h2>
-        </div>
         <SignOutButton />
       </section>
       <button

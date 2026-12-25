@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import MemberSearchButton from "@/components/layout/MemberSearchButton";
 import { UserRound, Users } from "lucide-react";
+import FollowRequestActions from "@/components/members/FollowRequestActions";
 
 interface Member {
   id: string;
@@ -65,6 +66,51 @@ export default async function FollowersPage() {
     members.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   }
 
+  const { data: followRequests, error: requestsError } = await supabase
+    .from("follow_requests")
+    .select("id, requester_id, created_at")
+    .eq("recipient_id", user.id)
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+
+  if (requestsError) {
+    throw new Error("Unable to load follow requests.");
+  }
+
+  const requesterIds = (followRequests ?? []).map(
+    (request) => request.requester_id,
+  );
+
+  let requesters: Member[] = [];
+
+  if (requesterIds.length > 0) {
+    const { data, error } = await supabase
+      .from("public_profiles")
+      .select("id, full_name, avatar_url")
+      .in("id", requesterIds);
+
+    if (error) {
+      throw new Error("Unable to load requester profiles.");
+    }
+
+    requesters = (data ?? []) as Member[];
+
+    requesters = await Promise.all(
+      requesters.map(async (member) => {
+        if (!member.avatar_url) return member;
+
+        const { data: avatarData } = await supabase.storage
+          .from("avatars")
+          .createSignedUrl(member.avatar_url, 60 * 60);
+
+        return {
+          ...member,
+          avatar_url: avatarData?.signedUrl ?? null,
+        };
+      }),
+    );
+  }
+
   return (
     <main className='min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-8'>
       <div className='mx-auto max-w-3xl'>
@@ -93,6 +139,58 @@ export default async function FollowersPage() {
             Members who follow you on SyntraFit.
           </p>
         </div>
+
+        {followRequests && followRequests.length > 0 && (
+          <section className='mb-8'>
+            <div className='mb-4 flex items-center justify-between'>
+              <h2 className='text-lg font-semibold'>Follow Requests</h2>
+              <span className='rounded-full bg-[#A4FF00]/10 px-3 py-1 text-xs font-bold text-[#A4FF00]'>
+                {followRequests.length} pending
+              </span>
+            </div>
+
+            <div className='space-y-3'>
+              {followRequests.map((request) => {
+                const requester = requesters.find(
+                  (member) => member.id === request.requester_id,
+                );
+
+                return (
+                  <div
+                    key={request.id}
+                    className='flex items-center gap-4 rounded-2xl border border-[#A4FF00]/20 bg-[#141416] p-4'
+                  >
+                    {requester?.avatar_url ? (
+                      <img
+                        src={requester.avatar_url}
+                        alt={requester.full_name || "Member"}
+                        className='h-14 w-14 rounded-full border border-white/10 object-cover'
+                      />
+                    ) : (
+                      <div className='flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#222222]'>
+                        <UserRound
+                          size={25}
+                          className='text-zinc-500'
+                        />
+                      </div>
+                    )}
+
+                    <div className='min-w-0 flex-1'>
+                      <p className='truncate font-semibold text-white'>
+                        {requester?.full_name || "SyntraFit Member"}
+                      </p>
+                      <p className='mt-1 text-xs text-zinc-500'>
+                        Wants to follow you
+                      </p>
+                    </div>
+
+                    <FollowRequestActions requestId={request.id} />
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <div className='mb-5 flex items-center justify-between'>
           <h2 className='text-lg font-semibold'>Your Followers</h2>
