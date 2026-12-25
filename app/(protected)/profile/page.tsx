@@ -1198,6 +1198,24 @@ export default function ProfilePage() {
             className='absolute inset-0 bg-black/70'
           />
 
+          {/* ACCOUNT */}
+          <section className={`${cardClass} mt-6`}>
+            <SignOutButton />
+          </section>
+          <button
+            type='button'
+            onClick={() => setPrivacyDrawerOpen(true)}
+            className='mt-6 flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#1c1c1c] p-5 text-left transition hover:bg-white/5 md:hidden'
+          >
+            <div>
+              <p className='font-semibold text-white'>Account Settings</p>
+              <p className='mt-1 text-xs text-zinc-400'>
+                Manage your account preferences
+              </p>
+            </div>
+            <span className='text-zinc-400'>›</span>
+          </button>
+
           <aside className='absolute right-0 top-0 flex h-full w-[88%] max-w-sm flex-col border-l border-white/10 bg-[#111111] p-6 shadow-2xl'>
             {!privacySettingsOpen ? (
               <>
@@ -1293,23 +1311,6 @@ export default function ProfilePage() {
           </aside>
         </div>
       )}
-      {/* ACCOUNT */}
-      <section className={`${cardClass} mt-6`}>
-        <SignOutButton />
-      </section>
-      <button
-        type='button'
-        onClick={() => setPrivacyDrawerOpen(true)}
-        className='mt-6 flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#1c1c1c] p-5 text-left transition hover:bg-white/5 md:hidden'
-      >
-        <div>
-          <p className='font-semibold text-white'>Account Settings</p>
-          <p className='mt-1 text-xs text-zinc-400'>
-            Manage your account preferences
-          </p>
-        </div>
-        <span className='text-zinc-400'>›</span>
-      </button>
     </main>
   );
 }
