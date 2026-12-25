@@ -1120,37 +1120,33 @@ export default function ProfilePage() {
           </p>
         </div>
 
-        <div className='grid gap-3 sm:grid-cols-2'>
-          <button
-            type='button'
-            onClick={() => setIsPrivate(false)}
-            aria-pressed={!isPrivate}
-            className={`rounded-xl border p-4 text-left transition ${
-              !isPrivate
-                ? "border-[#A4FF00]/60 bg-[#A4FF00]/5"
-                : "border-white/10 bg-black/20"
-            }`}
-          >
-            <span className='block font-semibold text-white'>Public</span>
-            <span className='mt-1 block text-xs text-zinc-400'>
-              Anyone can follow you.
-            </span>
-          </button>
+        <div className='flex items-center justify-between rounded-xl border border-white/10 bg-black/20 p-4'>
+          <div>
+            <p className='font-semibold text-white'>
+              {isPrivate ? "Private Account" : "Public Account"}
+            </p>
+            <p className='mt-1 text-xs text-zinc-400'>
+              {isPrivate
+                ? "You will approve follow requests."
+                : "Anyone can follow you."}
+            </p>
+          </div>
 
           <button
             type='button'
-            onClick={() => setIsPrivate(true)}
-            aria-pressed={isPrivate}
-            className={`rounded-xl border p-4 text-left transition ${
-              isPrivate
-                ? "border-[#A4FF00]/60 bg-[#A4FF00]/5"
-                : "border-white/10 bg-black/20"
+            role='switch'
+            aria-checked={isPrivate}
+            aria-label='Private account'
+            onClick={() => setIsPrivate((current) => !current)}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${
+              isPrivate ? "bg-[#A4FF00]" : "bg-zinc-600"
             }`}
           >
-            <span className='block font-semibold text-white'>Private</span>
-            <span className='mt-1 block text-xs text-zinc-400'>
-              You will approve follow requests.
-            </span>
+            <span
+              className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                isPrivate ? "translate-x-5" : "translate-x-0"
+              }`}
+            />
           </button>
         </div>
 
