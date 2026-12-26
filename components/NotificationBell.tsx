@@ -1,4 +1,4 @@
-no"use client";
+"use client";
 
 import { useState } from "react";
 import { Bell, Trophy, UserPlus, Check, X } from "lucide-react";
