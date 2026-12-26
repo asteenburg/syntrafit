@@ -30,13 +30,23 @@ export type TrainingFocus =
   | "custom";
 
 export interface GeneratorOptions {
-  goal: FitnessGoal;
+  goal?: FitnessGoal;
   experience: ExperienceLevel;
   duration: number;
   focus: TrainingFocus;
   equipment: string[];
   muscleGroups?: string[];
   recentExerciseIds?: string[];
+
+  performanceHistory?: {
+    exerciseId: string;
+    workoutId: string;
+    weightKg: number | null;
+    reps: number | null;
+    durationSeconds: number | null;
+    distanceMeters: number | null;
+    completedAt: string;
+  }[];
 }
 
 export interface GeneratedExercise {
@@ -291,6 +301,11 @@ function getPrescription(
   let restSeconds = 60;
 
   switch (options.goal) {
+    case undefined:
+      sets = beginner ? 2 : 3;
+      reps = 12;
+      restSeconds = 60;
+      break;
     case "build_muscle":
       sets = beginner ? 2 : advanced ? 4 : 3;
       reps = compound ? 10 : 12;
@@ -385,7 +400,117 @@ function scoreExercise(
   }
 
   if (options.recentExerciseIds?.includes(exercise.id)) {
-    score -= 50;
+    score -= 20;
+  }
+
+  if (options.goal) {
+    const exerciseHistory = (options.performanceHistory ?? []).filter(
+      (record) => record.exerciseId === exercise.id,
+    );
+
+    const sessions = new Map<
+      string,
+      {
+        completedAt: string;
+        strengthVolume: number;
+        maxWeight: number;
+        durationSeconds: number;
+        distanceMeters: number;
+      }
+    >();
+
+    for (const record of exerciseHistory) {
+      const session = sessions.get(record.workoutId) ?? {
+        completedAt: record.completedAt,
+        strengthVolume: 0,
+        maxWeight: 0,
+        durationSeconds: 0,
+        distanceMeters: 0,
+      };
+
+      if (record.weightKg !== null && record.reps !== null) {
+        session.strengthVolume += record.weightKg * record.reps;
+        session.maxWeight = Math.max(session.maxWeight, record.weightKg);
+      }
+
+      session.durationSeconds += record.durationSeconds ?? 0;
+      session.distanceMeters += record.distanceMeters ?? 0;
+
+      sessions.set(record.workoutId, session);
+    }
+
+    const recentSessions = Array.from(sessions.values()).sort(
+      (a, b) =>
+        new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
+    );
+
+    if (recentSessions.length >= 2) {
+      const latest = recentSessions[0];
+      const previous = recentSessions[1];
+
+      if (options.goal === "increase_strength") {
+        if (
+          previous.maxWeight > 0 &&
+          latest.maxWeight >= previous.maxWeight * 1.03
+        ) {
+          score += 15;
+        } else if (
+          previous.maxWeight > 0 &&
+          latest.maxWeight >= previous.maxWeight * 0.97
+        ) {
+          score += 6;
+        }
+      } else if (options.goal === "build_muscle") {
+        if (
+          previous.strengthVolume > 0 &&
+          latest.strengthVolume >= previous.strengthVolume * 1.03
+        ) {
+          score += 12;
+        } else if (
+          previous.strengthVolume > 0 &&
+          latest.strengthVolume >= previous.strengthVolume * 0.97
+        ) {
+          score += 6;
+        }
+      }
+
+      if (options.goal === "improve_endurance") {
+        if (
+          previous.distanceMeters > 0 &&
+          latest.distanceMeters >= previous.distanceMeters * 1.03
+        ) {
+          score += 15;
+        }
+
+        if (
+          previous.durationSeconds > 0 &&
+          latest.durationSeconds >= previous.durationSeconds * 1.03
+        ) {
+          score += 12;
+        }
+      } else if (options.goal === "lose_weight") {
+        if (
+          previous.durationSeconds > 0 &&
+          latest.durationSeconds >= previous.durationSeconds * 1.03
+        ) {
+          score += 8;
+        }
+      } else if (options.goal === "general_fitness") {
+        if (
+          previous.distanceMeters > 0 &&
+          latest.distanceMeters >= previous.distanceMeters * 1.03
+        ) {
+          score += 8;
+        }
+
+        if (
+          previous.durationSeconds > 0 &&
+          latest.durationSeconds >= previous.durationSeconds * 1.03
+        ) {
+          score += 8;
+        }
+      }
+    }
   }
 
   const targetedMuscles = new Set(
@@ -575,10 +700,12 @@ export function generateWorkout(
     }
   }
 
+  const workoutGoal = options.goal ?? "general_fitness";
+
   return {
-    name: `${FOCUS_NAMES[options.focus]} - ${GOAL_NAMES[options.goal]}`,
+    name: `${FOCUS_NAMES[options.focus]} - ${GOAL_NAMES[workoutGoal]}`,
     focus: options.focus,
-    goal: options.goal,
+    goal: workoutGoal,
     exercises: selected,
     estimatedMinutes:
       selected.length === 0
