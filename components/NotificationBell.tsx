@@ -1,4 +1,4 @@
-"use client";
+no"use client";
 
 import { useState } from "react";
 import { Bell, Trophy, UserPlus, Check, X } from "lucide-react";
@@ -143,7 +143,7 @@ export default function NotificationBell({
         onClick={toggleNotifications}
         aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
         aria-expanded={isOpen}
-        className='relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white transition hover:bg-white/[0.08]'
+        className='relative flex h-12 w-12 items-center justify-center rounded-2xl text-white transition hover:bg-white/[0.08]'
       >
         <Bell size={15} />
       </button>
