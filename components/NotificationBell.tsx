@@ -145,7 +145,7 @@ export default function NotificationBell({
         aria-expanded={isOpen}
         className='relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white transition hover:bg-white/[0.08]'
       >
-        <Bell size={21} />
+        <Bell size={15} />
       </button>
 
       {isOpen && (
