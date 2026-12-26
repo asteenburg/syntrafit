@@ -306,14 +306,14 @@ export default async function DashboardPage() {
                 initialNotifications={notificationsResult.data ?? []}
               />
 
-              <Link
+             {/* <Link
                 href='/profile'
                 aria-label='Account settings'
                 title='Account settings'
                 className='flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white'
               >
                 <Settings size={19} />
-              </Link>
+              </Link>*/}
             </div>
           </div>
 
