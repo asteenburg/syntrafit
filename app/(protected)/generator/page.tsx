@@ -33,6 +33,16 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
+interface ExercisePerformance {
+  exerciseId: string;
+  workoutId: string;
+  weightKg: number | null;
+  reps: number | null;
+  durationSeconds: number | null;
+  distanceMeters: number | null;
+  completedAt: string;
+}
+
 const supabase = createClient();
 
 const GOALS: { value: FitnessGoal; label: string }[] = [
@@ -99,8 +109,13 @@ export default function GeneratorPage() {
   const [exercises, setExercises] = useState<Exercise[]>([]);
 
   const [recentExerciseIds, setRecentExerciseIds] = useState<string[]>([]);
+  const [performanceHistory, setPerformanceHistory] = useState<
+    ExercisePerformance[]
+  >([]);
 
   const [goal, setGoal] = useState<FitnessGoal>("general_fitness");
+
+  const [hasDefinedGoal, setHasDefinedGoal] = useState(false);
 
   const [experience, setExperience] = useState<ExperienceLevel>("beginner");
 
@@ -146,11 +161,11 @@ export default function GeneratorPage() {
               .eq("is_active", true),
             supabase
               .from("workouts")
-              .select("id")
+              .select("id, completed_at")
               .eq("user_id", user.id)
               .eq("status", "completed")
               .order("completed_at", { ascending: false })
-              .limit(3),
+              .limit(10),
           ]);
 
         if (preferencesResult.error) {
@@ -172,24 +187,65 @@ export default function GeneratorPage() {
           const { data: recentExerciseRows, error: recentExercisesError } =
             await supabase
               .from("workout_exercises")
-              .select("exercise_id")
+              .select(
+                `
+  exercise_id,
+  workout_id,
+  workout_sets (
+    reps,
+    weight_kg,
+    duration_seconds,
+    distance_meters,
+    is_completed
+  )
+`,
+              )
               .eq("user_id", user.id)
               .in("workout_id", recentWorkoutIds);
 
           if (recentExercisesError) throw recentExercisesError;
 
+          const repetitionWorkoutIds = new Set(recentWorkoutIds.slice(0, 3));
+
           setRecentExerciseIds([
             ...new Set(
-              (recentExerciseRows ?? []).map((row) => row.exercise_id),
+              (recentExerciseRows ?? [])
+                .filter((row) => repetitionWorkoutIds.has(row.workout_id))
+                .map((row) => row.exercise_id),
             ),
           ]);
+
+          const workoutDates = new Map(
+            (recentWorkoutsResult.data ?? []).map((item) => [
+              item.id,
+              item.completed_at,
+            ]),
+          );
+
+          setPerformanceHistory(
+            (recentExerciseRows ?? []).flatMap((row) =>
+              (row.workout_sets ?? [])
+                .filter((set) => set.is_completed)
+                .map((set) => ({
+                  exerciseId: row.exercise_id,
+                  workoutId: row.workout_id,
+                  weightKg: set.weight_kg,
+                  reps: set.reps,
+                  durationSeconds: set.duration_seconds,
+                  distanceMeters: set.distance_meters,
+                  completedAt: workoutDates.get(row.workout_id) ?? "",
+                })),
+            ),
+          );
         } else {
           setRecentExerciseIds([]);
+          setPerformanceHistory([]);
         }
         const preferences = preferencesResult.data;
 
         if (GOALS.some((item) => item.value === preferences.fitness_goal)) {
           setGoal(preferences.fitness_goal as FitnessGoal);
+          setHasDefinedGoal(true);
         }
 
         if (
@@ -260,13 +316,14 @@ export default function GeneratorPage() {
     }
 
     const result = generateWorkout(exercises, {
-      goal,
+      goal: hasDefinedGoal ? goal : undefined,
       experience,
       duration,
       focus,
       equipment,
       muscleGroups,
       recentExerciseIds,
+      performanceHistory,
     });
 
     setSavedWorkoutId(null);
@@ -279,7 +336,7 @@ export default function GeneratorPage() {
     setError("");
 
     const updatedWorkout = replaceWorkoutExercise(workout, index, exercises, {
-      goal,
+      goal: hasDefinedGoal ? goal : undefined,
       experience,
       duration,
       focus,
@@ -415,7 +472,7 @@ export default function GeneratorPage() {
         </div>
       )}
 
-      {profileLoaded && (
+      {profileLoaded && hasDefinedGoal && (
         <div className='mb-6 flex items-start gap-3 rounded-xl border border-white/15 bg-gradient-to-r from-[#252529] via-[#1C1C20] to-[#141416] p-4'>
           <div className='mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05]'>
             <Sparkles
@@ -462,9 +519,24 @@ export default function GeneratorPage() {
 
                 <select
                   className={inputClass}
-                  value={goal}
-                  onChange={(e) => setGoal(e.target.value as FitnessGoal)}
+                  value={hasDefinedGoal ? goal : ""}
+                  onChange={(e) => {
+                    if (e.target.value === "") {
+                      setHasDefinedGoal(false);
+                      return;
+                    }
+
+                    setGoal(e.target.value as FitnessGoal);
+                    setHasDefinedGoal(true);
+                  }}
                 >
+                  <option
+                    value=''
+                    className='bg-[#1C1C20] text-white'
+                  >
+                    No Goal Selected
+                  </option>
+
                   {GOALS.map((item) => (
                     <option
                       key={item.value}
