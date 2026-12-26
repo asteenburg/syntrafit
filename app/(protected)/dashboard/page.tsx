@@ -17,6 +17,7 @@ import {
   Users,
   UserRound,
   UserPlus,
+  Settings,
 } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -226,22 +227,53 @@ export default async function DashboardPage() {
               </span>
             </span>
           </div>
+
           <MemberSearchButton />
         </div>
 
-        {/* Welcome */}
-        <section className='mb-8 flex items-center justify-between gap-5'>
-          <div className='min-w-0'>
-            <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-              <div className='flex flex-wrap items-center gap-2'>
+        {/* Welcome / Profile Header */}
+
+        <section className='mb-8 rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-4 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] sm:p-5'>
+          <div className='flex items-center gap-3 sm:gap-4'>
+            {/* Avatar */}
+
+            <Link
+              href='/profile'
+              aria-label='View your profile'
+              className='shrink-0 rounded-full transition hover:scale-105'
+            >
+              <div className='flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-[#8E8E93]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.12)] sm:h-16 sm:w-16'>
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt='Your profile picture'
+                    className='h-full w-full object-cover'
+                  />
+                ) : (
+                  <Activity
+                    size={26}
+                    className='text-[#A4FF00]'
+                  />
+                )}
+              </div>
+            </Link>
+
+            {/* Name and Badges */}
+
+            <div className='min-w-0 flex-1'>
+              <div className='flex flex-wrap items-center gap-x-2 gap-y-2'>
+                <h1 className='text-xl font-bold tracking-tight text-white sm:text-2xl'>
+                  {firstName}
+                </h1>
+
                 {userBadges.map((badge) => (
                   <span
                     key={badge.id}
                     title={badge.badge_type === "founder" ? "Founder" : "Team"}
-                    className='inline-flex items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-white'
+                    className='inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/10 px-2 py-1 text-[10px] font-semibold text-white sm:text-xs'
                   >
                     <ShieldCheck
-                      size={15}
+                      size={13}
                       className='fill-blue-500 text-blue-400'
                     />
                     {badge.badge_type === "founder" ? "Founder" : "Team"}
@@ -251,60 +283,65 @@ export default async function DashboardPage() {
                 {isVerified && (
                   <span
                     title='SyntraFit Verified'
-                    className='inline-flex items-center gap-1.5 rounded-full border border-blue-400/30 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-white'
+                    className='inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/10 px-2 py-1 text-[10px] font-semibold text-white sm:text-xs'
                   >
                     <ShieldCheck
-                      size={15}
+                      size={13}
                       className='fill-blue-500 text-blue-400'
                     />
                     Verified
                   </span>
                 )}
               </div>
+
+              <p className='mt-1 text-xs text-zinc-500 sm:text-sm'>
+                Train smarter. Become stronger.
+              </p>
             </div>
 
-            <div className='mt-3 flex items-center gap-6 text-sm'>
-              <Link
-                href='/followers'
-                className='text-center transition hover:text-[#A4FF00]'
-              >
-                <span className='font-bold text-white'>{followersCount}</span>
-                <span className='ml-1.5 text-zinc-400'>Followers</span>
-              </Link>
+            {/* Notifications and Settings */}
+
+            <div className='flex shrink-0 items-center gap-3 sm:gap-4'>
+              <NotificationBell
+                initialNotifications={notificationsResult.data ?? []}
+              />
 
               <Link
-                href='/following'
-                className='transition hover:text-[#A4FF00]'
+                href='/profile'
+                aria-label='Account settings'
+                title='Account settings'
+                className='flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white'
               >
-                <span className='font-bold text-white'>{followingCount}</span>
-                <span className='ml-1.5 text-zinc-400'>Following</span>
+                <Settings size={19} />
               </Link>
             </div>
           </div>
 
-          <div className='flex shrink-0 items-center gap-3'>
-            <NotificationBell
-              initialNotifications={notificationsResult.data ?? []}
-            />
+          {/* Social Statistics */}
+
+          <div className='mt-4 flex items-center gap-6 border-t border-white/[0.07] pt-3 pl-[68px] sm:gap-8 sm:pl-20'>
             <Link
-              href='/profile'
-              aria-label='View your profile'
-              className='shrink-0 rounded-full p-1 transition hover:scale-105'
+              href='/followers'
+              className='group flex items-center gap-1.5 text-sm transition hover:text-white'
             >
-              <div className='flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-[#8E8E93]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.18)] sm:h-20 sm:w-20'>
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt='Your profile picture'
-                    className='h-full w-full object-cover'
-                  />
-                ) : (
-                  <Activity
-                    size={30}
-                    className='text-[#A4FF00]'
-                  />
-                )}
-              </div>
+              <span className='font-bold text-white tabular-nums'>
+                {followersCount}
+              </span>
+              <span className='text-zinc-400 transition group-hover:text-white'>
+                Followers
+              </span>
+            </Link>
+
+            <Link
+              href='/following'
+              className='group flex items-center gap-1.5 text-sm transition hover:text-white'
+            >
+              <span className='font-bold text-white tabular-nums'>
+                {followingCount}
+              </span>
+              <span className='text-zinc-400 transition group-hover:text-white'>
+                Following
+              </span>
             </Link>
           </div>
         </section>
