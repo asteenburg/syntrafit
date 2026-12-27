@@ -174,6 +174,8 @@ export default function ProgressPage() {
   const [exerciseHistory, setExerciseHistory] = useState<ExerciseHistory[]>([]);
 
   const [selectedExerciseId, setSelectedExerciseId] = useState<string>("");
+  const [eligibleExerciseIds, setEligibleExerciseIds] = useState<string[]>([]);
+  const [eligibilityLoading, setEligibilityLoading] = useState(false);
   const [dateRange, setDateRange] = useState<DateRange>("all");
 
   // PERFORMANCE HISTORY STATE
@@ -428,6 +430,15 @@ export default function ProgressPage() {
           setPerformanceHistory(data ?? []);
 
           console.log("Performance history:", data);
+          console.table(
+            (data ?? []).map((set: PerformanceHistory) => ({
+              workout_id: set.workout_id,
+              workout_date: set.workout_completed_at,
+              set_date: set.set_completed_at,
+              duration: set.duration_seconds,
+              completed: set.set_number,
+            })),
+          );
         }
       } catch (err) {
         if (!cancelled) {
@@ -450,6 +461,115 @@ export default function ProgressPage() {
       cancelled = true;
     };
   }, [selectedExerciseId]);
+
+  // LOAD EXERCISE ELIGIBILITY
+  useEffect(() => {
+    if (exerciseHistory.length === 0) {
+      setEligibleExerciseIds([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadEligibleExercises() {
+      setEligibilityLoading(true);
+
+      try {
+        const cutoff = new Date();
+
+        switch (dateRange) {
+          case "7d":
+            cutoff.setDate(cutoff.getDate() - 7);
+            break;
+          case "30d":
+            cutoff.setDate(cutoff.getDate() - 30);
+            break;
+          case "90d":
+            cutoff.setDate(cutoff.getDate() - 90);
+            break;
+          case "1y":
+            cutoff.setFullYear(cutoff.getFullYear() - 1);
+            break;
+        }
+
+        const results = await Promise.all(
+          exerciseHistory.map(async (exercise) => {
+            const { data, error } = await supabase.rpc(
+              "get_exercise_performance_history",
+              { p_exercise_id: exercise.id },
+            );
+
+            if (error) throw error;
+
+            const qualifyingWorkouts = new Set<string>();
+
+            for (const set of (data ?? []) as PerformanceHistory[]) {
+              if (
+                dateRange !== "all" &&
+                new Date(set.set_completed_at).getTime() < cutoff.getTime()
+              ) {
+                continue;
+              }
+
+              let valid = false;
+
+              switch (exercise.tracking_type) {
+                case "reps_weight":
+                  valid = Number(set.weight_kg) > 0 && Number(set.reps) > 0;
+                  break;
+                case "reps":
+                  valid = Number(set.reps) > 0;
+                  break;
+                case "duration":
+                  valid = Number(set.duration_seconds) > 0;
+                  break;
+                case "distance":
+                  valid = Number(set.distance_meters) > 0;
+                  break;
+              }
+
+              if (valid) {
+                qualifyingWorkouts.add(set.workout_id);
+              }
+            }
+
+            return qualifyingWorkouts.size >= 2 ? exercise.id : null;
+          }),
+        );
+
+        if (!cancelled) {
+          setEligibleExerciseIds(
+            results.filter((id): id is string => id !== null),
+          );
+        }
+      } catch (error) {
+        console.error("Unable to filter eligible exercises:", error);
+        if (!cancelled) setEligibleExerciseIds([]);
+      } finally {
+        if (!cancelled) setEligibilityLoading(false);
+      }
+    }
+
+    loadEligibleExercises();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [exerciseHistory, dateRange]);
+
+  // KEEP SELECTED EXERCISE ELIGIBLE
+  useEffect(() => {
+    if (eligibilityLoading) return;
+
+    if (eligibleExerciseIds.length === 0) {
+      setSelectedExerciseId("");
+      return;
+    }
+
+    if (!eligibleExerciseIds.includes(selectedExerciseId)) {
+      setSelectedExerciseId(eligibleExerciseIds[0]);
+    }
+  }, [eligibilityLoading, eligibleExerciseIds, selectedExerciseId]);
 
   // SELECTED EXERCISE
 
@@ -1349,27 +1469,34 @@ export default function ProgressPage() {
             id='exercise-selector'
             value={selectedExerciseId}
             onChange={(e) => handleExerciseChange(e.target.value)}
-            disabled={exerciseHistory.length === 0}
+            disabled={eligibilityLoading || eligibleExerciseIds.length === 0}
             className='w-full rounded-xl border border-white/10 bg-[#1C1C20] px-4 py-3 text-sm text-white outline-none focus:border-white/30 disabled:opacity-50'
           >
-            {exerciseHistory.length === 0 && (
-              <option value=''>No exercise history available</option>
+            {eligibilityLoading && (
+              <option value=''>Checking workout history...</option>
             )}
 
-            {exerciseHistory.map((exercise) => (
-              <option
-                key={exercise.id}
-                value={exercise.id}
-              >
-                {exercise.name}
-              </option>
-            ))}
+            {!eligibilityLoading && eligibleExerciseIds.length === 0 && (
+              <option value=''>No exercises with enough history</option>
+            )}
+
+            {!eligibilityLoading &&
+              exerciseHistory
+                .filter((exercise) => eligibleExerciseIds.includes(exercise.id))
+                .map((exercise) => (
+                  <option
+                    key={exercise.id}
+                    value={exercise.id}
+                  >
+                    {exercise.name}
+                  </option>
+                ))}
           </select>
         </div>
 
         {/* DATE RANGE SELECTOR */}
 
-        {selectedExercise && (
+        {exerciseHistory.length > 0 && (
           <div className='mt-5'>
             <p className='mb-2 text-sm font-medium text-zinc-400'>Date Range</p>
 
@@ -1400,6 +1527,26 @@ export default function ProgressPage() {
             </div>
           </div>
         )}
+
+        {!eligibilityLoading &&
+          !performanceLoading &&
+          exerciseHistory.length > 0 &&
+          eligibleExerciseIds.length === 0 && (
+            <div className='mt-5 rounded-xl border border-white/10 bg-[#080808] p-6 text-center'>
+              <Clock
+                size={28}
+                className='mx-auto mb-3 text-zinc-500'
+              />
+              <p className='font-semibold text-white'>
+                Not enough workout history
+              </p>
+              <p className='mt-2 text-sm text-zinc-400'>
+                Select a wider date range. An exercise needs at least two
+                completed workouts with valid performance data to display
+                progression.
+              </p>
+            </div>
+          )}
 
         {/* PERFORMANCE LOADING STATE */}
 
