@@ -27,6 +27,8 @@ import {
   Brush,
   Bar,
   BarChart,
+  ComposedChart,
+  Cell,
 } from "recharts";
 
 const supabase = createClient();
@@ -177,6 +179,9 @@ export default function ProgressPage() {
   const [eligibleExerciseIds, setEligibleExerciseIds] = useState<string[]>([]);
   const [eligibilityLoading, setEligibilityLoading] = useState(false);
   const [dateRange, setDateRange] = useState<DateRange>("all");
+  const [chartMetric, setChartMetric] = useState<
+    "weight" | "reps" | "volume" | "estimated1RM"
+  >("weight");
 
   // PERFORMANCE HISTORY STATE
 
@@ -436,7 +441,9 @@ export default function ProgressPage() {
               workout_date: set.workout_completed_at,
               set_date: set.set_completed_at,
               duration: set.duration_seconds,
-              completed: set.set_number,
+              weight: set.weight_kg,
+              reps: set.reps,
+              set_number: set.set_number,
             })),
           );
         }
@@ -958,6 +965,55 @@ export default function ProgressPage() {
         )
       : null;
 
+  // WORKOUT-TO-WORKOUT WEIGHT COMPARISON
+
+  const strengthWorkoutComparisons = (() => {
+    if (selectedExercise?.tracking_type !== "reps_weight") {
+      return [];
+    }
+
+    const workoutValues = new Map<string, { weight: number; date: number }>();
+
+    for (const set of chronologicalHistory) {
+      const weight = Number(set.weight_kg);
+
+      if (!Number.isFinite(weight) || weight <= 0) {
+        continue;
+      }
+
+      const existing = workoutValues.get(set.workout_id);
+
+      if (!existing || weight > existing.weight) {
+        workoutValues.set(set.workout_id, {
+          weight,
+          date: new Date(
+            set.workout_completed_at ?? set.set_completed_at,
+          ).getTime(),
+        });
+      }
+    }
+
+    const workouts = Array.from(workoutValues.values()).sort(
+      (a, b) => a.date - b.date,
+    );
+
+    return workouts.slice(1).map((workout, index) => {
+      const previousWeight = workouts[index].weight;
+
+      return {
+        date: workout.date,
+        previousWeight,
+        currentWeight: workout.weight,
+        change:
+          workout.weight > previousWeight
+            ? "increased"
+            : workout.weight < previousWeight
+              ? "decreased"
+              : "no_change",
+      };
+    });
+  })();
+
   // REPETITION PROGRESSION
 
   const repetitionProgression =
@@ -1121,6 +1177,126 @@ export default function ProgressPage() {
       progression: estimated1RMProgression,
     },
   ].filter((metric) => metric.progression !== null);
+
+  // ACTIVE PERFORMANCE CHART DATA
+  let activeMetricLabel = "";
+  let activeMetricUnit = "";
+  let activeChartColor = "#3B82F6";
+  let activeProgression: ProgressionSummary | null = null;
+
+  let activeChartData: {
+    performance: number;
+    setId: string;
+    date: string;
+    value: number;
+    isPR: boolean;
+  }[] = [];
+
+  if (selectedExercise?.tracking_type === "reps_weight") {
+    if (chartMetric === "weight") {
+      activeMetricLabel = "Weight";
+      activeMetricUnit = weightUnit;
+      activeChartColor = "#3B82F6";
+      activeProgression = weightProgression;
+
+      activeChartData = weightChartData.map((item) => ({
+        ...item,
+        value: item.weight,
+      }));
+    } else if (chartMetric === "reps") {
+      activeMetricLabel = "Repetitions";
+      activeMetricUnit = "reps";
+      activeChartColor = "#A78BFA";
+      activeProgression = repetitionProgression;
+
+      activeChartData = repetitionChartData.map((item) => ({
+        ...item,
+        value: item.reps,
+      }));
+    } else if (chartMetric === "volume") {
+      activeMetricLabel = "Training Volume";
+      activeMetricUnit = weightUnit;
+      activeChartColor = "#22D3EE";
+      activeProgression = volumeProgression;
+
+      activeChartData = volumeChartData.map((item) => ({
+        ...item,
+        value: item.volume,
+      }));
+    } else if (chartMetric === "estimated1RM") {
+      activeMetricLabel = "Estimated 1RM";
+      activeMetricUnit = weightUnit;
+      activeChartColor = "#F97316";
+      activeProgression = estimated1RMProgression;
+
+      activeChartData = estimated1RMChartData.map((item) => ({
+        ...item,
+        value: item.estimated1RM,
+      }));
+    }
+  } else if (selectedExercise?.tracking_type === "reps") {
+    activeMetricLabel = "Repetitions";
+    activeMetricUnit = "reps";
+    activeChartColor = "#A78BFA";
+    activeProgression = repetitionProgression;
+
+    activeChartData = repetitionChartData.map((item) => ({
+      ...item,
+      value: item.reps,
+    }));
+  } else if (selectedExercise?.tracking_type === "duration") {
+    activeMetricLabel = "Duration";
+    activeMetricUnit = "seconds";
+    activeChartColor = "#22D3EE";
+    activeProgression = durationProgression;
+
+    activeChartData = durationChartData.map((item) => ({
+      ...item,
+      value: Number(item.duration),
+    }));
+  } else if (selectedExercise?.tracking_type === "distance") {
+    activeMetricLabel = "Distance";
+    activeMetricUnit = distanceUnit;
+    activeChartColor = "#F97316";
+    activeProgression = distanceProgression;
+
+    activeChartData = distanceChartData.map((item) => ({
+      ...item,
+      value: item.distance,
+    }));
+  }
+
+  // PERFORMANCE CHART SUMMARY
+  const latestChartValue =
+    activeChartData.length > 0
+      ? activeChartData[activeChartData.length - 1].value
+      : null;
+
+  const bestChartValue =
+    activeChartData.length > 0
+      ? Math.max(...activeChartData.map((item) => item.value))
+      : null;
+
+  // THREE-PERFORMANCE MOVING AVERAGE
+  const chartDisplayData = activeChartData.map((item, index, data) => {
+    const windowStart = Math.max(0, index - 2);
+    const recentValues = data
+      .slice(windowStart, index + 1)
+      .map((entry) => entry.value);
+
+    const trendValue =
+      recentValues.reduce((total, value) => total + value, 0) /
+      recentValues.length;
+
+    return {
+      ...item,
+      trendValue: Number(trendValue.toFixed(2)),
+      formattedDate: `${new Date(item.date).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+      })} · ${index + 1}`,
+    };
+  });
 
   // PROGRESSION DISPLAY FORMATTERS
 
@@ -1618,946 +1794,175 @@ export default function ProgressPage() {
             </div>
           )}
 
-        {/* PERFORMANCE CHART LEGEND */}
-
+        {/* CONSOLIDATED PERFORMANCE CHART */}
         {selectedExercise &&
           !performanceLoading &&
           !performanceError &&
-          chronologicalHistory.length > 0 && (
-            <div className='mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-white/10 bg-[#080808] px-4 py-3'>
-              <div className='flex items-center gap-2'>
-                <span className='h-3 w-3 rounded-full bg-[#FACC15]' />
+          activeChartData.length > 0 && (
+            <div className='mt-6 rounded-2xl border border-white/10 bg-[#1C1C20] p-4 sm:p-6'>
+              <div className='flex flex-wrap items-start justify-between gap-4'>
+                <div>
+                  <p className='text-sm text-zinc-400'>
+                    Latest {activeMetricLabel}
+                  </p>
+                  <p className='mt-1 text-3xl font-bold tracking-tight text-white'>
+                    {formatRecordValue(latestChartValue ?? 0, activeMetricUnit)}
+                  </p>
+                </div>
 
-                <span className='text-xs text-zinc-400'>Personal Record</span>
+                <div className='text-right'>
+                  <p className='text-xs text-zinc-500'>Personal best</p>
+                  <p className='mt-1 text-lg font-semibold text-[#FACC15]'>
+                    {formatRecordValue(bestChartValue ?? 0, activeMetricUnit)}
+                  </p>
+                </div>
               </div>
 
-              <div className='flex items-center gap-2'>
-                <span className='h-2 w-2 rounded-full bg-[#A4FF00]' />
+              {activeProgression && (
+                <div className='mt-4 flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-3'>
+                  <span className='text-sm text-zinc-400'>
+                    Change over selected period
+                  </span>
+                  <span
+                    className={`text-sm font-semibold ${
+                      activeProgression.trend === "improving"
+                        ? "text-[#34D399]"
+                        : activeProgression.trend === "declining"
+                          ? "text-[#F87171]"
+                          : "text-zinc-300"
+                    }`}
+                  >
+                    {formatProgressionPercentage(
+                      activeProgression.percentageChange,
+                    )}
+                  </span>
+                </div>
+              )}
 
-                <span className='text-xs text-zinc-400'>
-                  Regular Performance
+              {selectedExercise.tracking_type === "reps_weight" && (
+                <div className='mt-5 grid grid-cols-4 gap-2'>
+                  {(
+                    [
+                      { value: "weight", label: "Weight" },
+                      { value: "reps", label: "Reps" },
+                      { value: "volume", label: "Volume" },
+                      { value: "estimated1RM", label: "Est. 1RM" },
+                    ] as {
+                      value: typeof chartMetric;
+                      label: string;
+                    }[]
+                  ).map((metric) => (
+                    <button
+                      key={metric.value}
+                      type='button'
+                      onClick={() => setChartMetric(metric.value)}
+                      aria-pressed={chartMetric === metric.value}
+                      className={`rounded-lg border px-1 py-2 text-xs font-semibold transition-colors ${
+                        chartMetric === metric.value
+                          ? "border-white/30 bg-white/10 text-white"
+                          : "border-white/10 bg-transparent text-zinc-500 hover:text-white"
+                      }`}
+                    >
+                      {metric.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className='mt-6 h-[260px] w-full min-w-0'>
+                <ResponsiveContainer
+                  width='100%'
+                  height='100%'
+                >
+                  <ComposedChart
+                    data={chartDisplayData}
+                    margin={{ top: 12, right: 4, left: -20, bottom: 4 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray='3 3'
+                      stroke='rgba(255,255,255,0.07)'
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey='formattedDate'
+                      tick={{ fill: "#71717A", fontSize: 10 }}
+                      tickLine={false}
+                      axisLine={false}
+                      minTickGap={24}
+                    />
+                    <YAxis
+                      tick={{ fill: "#71717A", fontSize: 10 }}
+                      tickLine={false}
+                      axisLine={false}
+                      width={42}
+                      domain={["auto", "auto"]}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#18181B",
+                        border: "1px solid rgba(255,255,255,0.12)",
+                        borderRadius: "12px",
+                        color: "#FFFFFF",
+                        fontSize: "12px",
+                      }}
+                      labelStyle={{ color: "#A1A1AA" }}
+                      formatter={(value, name) => [
+                        formatRecordValue(Number(value), activeMetricUnit),
+                        name === "trendValue"
+                          ? "Progression"
+                          : activeMetricLabel,
+                      ]}
+                    />
+                    <Bar
+                      dataKey='value'
+                      name={activeMetricLabel}
+                      fill={activeChartColor}
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={28}
+                      minPointSize={3}
+                    >
+                      {chartDisplayData.map((entry) => (
+                        <Cell
+                          key={entry.setId}
+                          fill={entry.isPR ? "#FACC15" : activeChartColor}
+                        />
+                      ))}
+                    </Bar>
+                    <Line
+                      type='monotone'
+                      dataKey='trendValue'
+                      name='Progression'
+                      stroke='#FFFFFF'
+                      strokeWidth={2.5}
+                      dot={false}
+                      activeDot={{
+                        r: 5,
+                        fill: "#FFFFFF",
+                        stroke: "#18181B",
+                        strokeWidth: 2,
+                      }}
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className='mt-2 flex items-center justify-center gap-5 text-xs text-zinc-500'>
+                <span className='flex items-center gap-2'>
+                  <span
+                    className='h-2.5 w-2.5 rounded-sm'
+                    style={{ backgroundColor: activeChartColor }}
+                  />
+                  Performance
+                </span>
+                <span className='flex items-center gap-2'>
+                  <span className='h-2.5 w-2.5 rounded-sm bg-[#FACC15]' />
+                  Personal record
+                </span>
+                <span className='flex items-center gap-2'>
+                  <span className='h-0.5 w-4 bg-white' />
+                  Progression
                 </span>
               </div>
-            </div>
-          )}
-
-        {/* DURATION PERFORMANCE CHART */}
-
-        {(selectedExercise?.tracking_type === "duration" ||
-          selectedExercise?.tracking_type === "distance") &&
-          !performanceLoading &&
-          !performanceError &&
-          durationChartData.length > 0 && (
-            <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-white'>
-                Duration Progress
-              </h3>
-
-              <div className='h-[280px] w-full min-w-0'>
-                <ResponsiveContainer
-                  width='100%'
-                  height='100%'
-                >
-                  <LineChart
-                    data={durationChartData}
-                    margin={{
-                      top: 10,
-                      right: 15,
-                      left: 0,
-                      bottom: 10,
-                    }}
-                  >
-                    <CartesianGrid
-                      stroke='#292929'
-                      strokeDasharray='3 3'
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey='performance'
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                    />
-
-                    <YAxis
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                      tickFormatter={(value: number) => {
-                        const minutes = Math.floor(value / 60);
-                        const seconds = Math.floor(value % 60);
-
-                        return `${minutes}:${String(seconds).padStart(2, "0")}`;
-                      }}
-                    />
-
-                    <Tooltip
-                      cursor={{
-                        stroke: "#A4FF00",
-                        strokeWidth: 1,
-                        strokeDasharray: "4 4",
-                      }}
-                      contentStyle={{
-                        backgroundColor: "#181818",
-                        border: "1px solid #333333",
-                        borderRadius: "12px",
-                        color: "#FFFFFF",
-                      }}
-                      labelFormatter={(value, payload) => {
-                        const date = payload?.[0]?.payload?.date;
-
-                        if (!date) return `Set ${value}`;
-
-                        const formattedDate = new Date(date).toLocaleString(
-                          "en-CA",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                          },
-                        );
-
-                        return `Set ${value} — ${formattedDate}`;
-                      }}
-                      formatter={(value, _name, item) => {
-                        const totalSeconds = Number(value);
-                        const minutes = Math.floor(totalSeconds / 60);
-                        const seconds = Math.floor(totalSeconds % 60);
-
-                        const isPR = item?.payload?.isPR === true;
-
-                        return [
-                          `${minutes}m ${seconds}s`,
-                          isPR ? "Duration — New PR 🏆" : "Duration",
-                        ];
-                      }}
-                    />
-
-                    <Line
-                      type='monotone'
-                      dataKey='duration'
-                      name='Duration (seconds)'
-                      stroke='#8E8E93'
-                      strokeWidth={3}
-                      dot={({ cx, cy, payload }) => {
-                        const isPR = payload?.isPR === true;
-
-                        return (
-                          <circle
-                            key={payload?.setId}
-                            cx={cx}
-                            cy={cy}
-                            r={isPR ? 6 : 4}
-                            fill={isPR ? "#FFD60A" : "#8E8E93"}
-                            stroke={isPR ? "#FFD60A" : "none"}
-                            strokeWidth={isPR ? 1 : 0}
-                          />
-                        );
-                      }}
-                      activeDot={{
-                        r: 7,
-                        fill: "#A4FF00",
-                        stroke: "#FFFFFF",
-                        strokeWidth: 2,
-                      }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          )}
-
-        {/* WEIGHT PERFORMANCE CHART */}
-
-        {selectedExercise?.tracking_type === "reps_weight" &&
-          !performanceLoading &&
-          !performanceError &&
-          weightChartData.length > 0 && (
-            <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-white'>
-                Weight Progress
-              </h3>
-
-              <div className='h-[280px] w-full min-w-0'>
-                <ResponsiveContainer
-                  width='100%'
-                  height='100%'
-                >
-                  <LineChart
-                    data={weightChartData}
-                    margin={{ top: 10, right: 15, left: 0, bottom: 10 }}
-                  >
-                    <defs>
-                      <linearGradient
-                        id='weightGradient'
-                        x1='0'
-                        y1='0'
-                        x2='0'
-                        y2='1'
-                      >
-                        <stop
-                          offset='0%'
-                          stopColor='#A4FF00'
-                          stopOpacity={0.35}
-                        />
-                        <stop
-                          offset='100%'
-                          stopColor='#A4FF00'
-                          stopOpacity={0.02}
-                        />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid
-                      stroke='#292929'
-                      strokeDasharray='3 3'
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey='performance'
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                    />
-
-                    <YAxis
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                      unit={` ${weightUnit}`}
-                      width={65}
-                    />
-
-                    <Tooltip
-                      cursor={{
-                        stroke: "#A4FF00",
-                        strokeWidth: 1,
-                        strokeDasharray: "4 4",
-                      }}
-                      contentStyle={{
-                        backgroundColor: "#181818",
-                        border: "1px solid #333333",
-                        borderRadius: "12px",
-                        color: "#FFFFFF",
-                      }}
-                      labelFormatter={(value, payload) => {
-                        const date = payload?.[0]?.payload?.date;
-
-                        if (!date) return `Set ${value}`;
-
-                        const formattedDate = new Date(date).toLocaleString(
-                          "en-CA",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                          },
-                        );
-
-                        return `Set ${value} — ${formattedDate}`;
-                      }}
-                      formatter={(value, _name, item) => {
-                        const isPR = item?.payload?.isPR === true;
-
-                        return [
-                          `${value} ${weightUnit}`,
-                          isPR ? "Weight — New PR 🏆" : "Weight",
-                        ];
-                      }}
-                    />
-
-                    <Brush
-                      dataKey='performance'
-                      height={5}
-                      stroke='#5E9EFF'
-                      fill='#181818'
-                      travellerWidth={10}
-                      gap={1}
-                    />
-
-                    <Area
-                      type='monotone'
-                      dataKey='weight'
-                      baseValue={0}
-                      stroke='none'
-                      fill='#A4FF00'
-                      fillOpacity={0.25}
-                      isAnimationActive={false}
-                    />
-
-                    <Line
-                      type='monotone'
-                      dataKey='weight'
-                      name='Weight'
-                      stroke='#8E8E93'
-                      strokeWidth={3}
-                      dot={({ cx, cy, payload }) => {
-                        const isPR = payload?.isPR === true;
-
-                        return (
-                          <circle
-                            key={payload?.setId}
-                            cx={cx}
-                            cy={cy}
-                            r={isPR ? 6 : 4}
-                            fill={isPR ? "#FFD60A" : "#A4FF00"}
-                            stroke={isPR ? "#FFD60A" : "none"}
-                            strokeWidth={isPR ? 1 : 0}
-                          />
-                        );
-                      }}
-                      activeDot={{
-                        r: 7,
-                        fill: "#A4FF00",
-                        stroke: "#FFFFFF",
-                        strokeWidth: 2,
-                      }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          )}
-
-        {/* REPETITION PERFORMANCE CHART */}
-
-        {(selectedExercise?.tracking_type === "reps_weight" ||
-          selectedExercise?.tracking_type === "reps") &&
-          !performanceLoading &&
-          !performanceError &&
-          repetitionChartData.length > 0 && (
-            <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-white'>
-                Repetition Progress
-              </h3>
-
-              <div className='h-[280px] w-full min-w-0'>
-                <ResponsiveContainer
-                  width='100%'
-                  height='100%'
-                >
-                  <LineChart
-                    data={repetitionChartData}
-                    margin={{ top: 10, right: 15, left: 0, bottom: 10 }}
-                  >
-                    <CartesianGrid
-                      stroke='#292929'
-                      strokeDasharray='3 3'
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey='performance'
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                    />
-
-                    <YAxis
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                      allowDecimals={false}
-                      unit=' reps'
-                      width={65}
-                    />
-
-                    <Tooltip
-                      cursor={{
-                        stroke: "#A4FF00",
-                        strokeWidth: 1,
-                        strokeDasharray: "4 4",
-                      }}
-                      contentStyle={{
-                        backgroundColor: "#181818",
-                        border: "1px solid #333333",
-                        borderRadius: "12px",
-                        color: "#FFFFFF",
-                      }}
-                      labelFormatter={(value, payload) => {
-                        const date = payload?.[0]?.payload?.date;
-
-                        if (!date) return `Set ${value}`;
-
-                        const formattedDate = new Date(date).toLocaleString(
-                          "en-CA",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                          },
-                        );
-
-                        return `Set ${value} — ${formattedDate}`;
-                      }}
-                      formatter={(value, _name, item) => {
-                        const isPR = item?.payload?.isPR === true;
-
-                        return [
-                          `${value} reps`,
-                          isPR ? "Repetitions — New PR 🏆" : "Repetitions",
-                        ];
-                      }}
-                    />
-
-                    <Brush
-                      dataKey='performance'
-                      height={5}
-                      stroke='#5E9EFF'
-                      fill='#181818'
-                      travellerWidth={10}
-                      gap={1}
-                    />
-
-                    <Line
-                      type='monotone'
-                      dataKey='reps'
-                      name='Repetitions'
-                      stroke='#8E8E93'
-                      strokeWidth={3}
-                      dot={({ cx, cy, payload }) => {
-                        const isPR = payload?.isPR === true;
-
-                        return (
-                          <circle
-                            key={payload?.setId}
-                            cx={cx}
-                            cy={cy}
-                            r={isPR ? 6 : 4}
-                            fill={isPR ? "#FFD60A" : "#A4FF00"}
-                            stroke={isPR ? "#FFD60A" : "none"}
-                            strokeWidth={isPR ? 1 : 0}
-                          />
-                        );
-                      }}
-                      activeDot={{
-                        r: 7,
-                        fill: "#A4FF00",
-                        stroke: "#FFFFFF",
-                        strokeWidth: 2,
-                      }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          )}
-
-        {/* DISTANCE PERFORMANCE CHART */}
-
-        {selectedExercise?.tracking_type === "distance" &&
-          !performanceLoading &&
-          !performanceError &&
-          distanceChartData.length > 0 && (
-            <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-white'>
-                Distance Progress
-              </h3>
-
-              <div className='h-[280px] w-full min-w-0'>
-                <ResponsiveContainer
-                  width='100%'
-                  height='100%'
-                >
-                  <LineChart
-                    data={distanceChartData}
-                    margin={{ top: 10, right: 15, left: 0, bottom: 10 }}
-                  >
-                    <CartesianGrid
-                      stroke='#292929'
-                      strokeDasharray='3 3'
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey='performance'
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                    />
-
-                    <YAxis
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                      unit={` ${distanceUnit}`}
-                      width={65}
-                    />
-
-                    <Tooltip
-                      cursor={{
-                        stroke: "#A4FF00",
-                        strokeWidth: 1,
-                        strokeDasharray: "4 4",
-                      }}
-                      contentStyle={{
-                        backgroundColor: "#181818",
-                        border: "1px solid #333333",
-                        borderRadius: "12px",
-                        color: "#FFFFFF",
-                      }}
-                      labelFormatter={(value, payload) => {
-                        const date = payload?.[0]?.payload?.date;
-
-                        if (!date) return `Set ${value}`;
-
-                        const formattedDate = new Date(date).toLocaleString(
-                          "en-CA",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                          },
-                        );
-
-                        return `Set ${value} — ${formattedDate}`;
-                      }}
-                      formatter={(value, _name, item) => {
-                        const isPR = item?.payload?.isPR === true;
-
-                        return [
-                          `${value} ${distanceUnit}`,
-                          isPR ? "Distance — New PR 🏆" : "Distance",
-                        ];
-                      }}
-                    />
-
-                    <Brush
-                      dataKey='performance'
-                      height={5}
-                      stroke='#5E9EFF'
-                      fill='#181818'
-                      travellerWidth={10}
-                      gap={1}
-                    />
-
-                    <Line
-                      type='monotone'
-                      dataKey='reps'
-                      name='Repetitions'
-                      stroke='#8E8E93'
-                      strokeWidth={3}
-                      dot={({ cx, cy, payload }) => {
-                        const isPR = payload?.isPR === true;
-
-                        return (
-                          <circle
-                            key={payload?.setId}
-                            cx={cx}
-                            cy={cy}
-                            r={isPR ? 6 : 4}
-                            stroke={isPR ? "#FFD60A" : "none"}
-                            strokeWidth={isPR ? 1 : 0}
-                          />
-                        );
-                      }}
-                      activeDot={{
-                        r: 7,
-                        fill: "#A4FF00",
-                        stroke: "#FFFFFF",
-                        strokeWidth: 2,
-                      }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          )}
-
-        {/* PACE PERFORMANCE CHART */}
-
-        {selectedExercise?.tracking_type === "distance" &&
-          !performanceLoading &&
-          !performanceError &&
-          paceChartData.length > 0 && (
-            <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-white'>
-                Pace Progress
-              </h3>
-
-              <div className='h-[280px] w-full min-w-0'>
-                <ResponsiveContainer
-                  width='100%'
-                  height='100%'
-                >
-                  <LineChart
-                    data={paceChartData}
-                    margin={{ top: 10, right: 15, left: 0, bottom: 10 }}
-                  >
-                    <CartesianGrid
-                      stroke='#292929'
-                      strokeDasharray='3 3'
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey='performance'
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                    />
-
-                    <YAxis
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                      width={85}
-                      reversed
-                      tickFormatter={(value: number) => {
-                        const totalSeconds = Math.round(value);
-                        const minutes = Math.floor(totalSeconds / 60);
-                        const seconds = totalSeconds % 60;
-
-                        return `${minutes}:${String(seconds).padStart(2, "0")} ${paceUnit}`;
-                      }}
-                    />
-
-                    <Tooltip
-                      cursor={{
-                        stroke: "#A4FF00",
-                        strokeWidth: 1,
-                        strokeDasharray: "4 4",
-                      }}
-                      contentStyle={{
-                        backgroundColor: "#181818",
-                        border: "1px solid #333333",
-                        borderRadius: "12px",
-                        color: "#FFFFFF",
-                      }}
-                      labelFormatter={(value, payload) => {
-                        const date = payload?.[0]?.payload?.date;
-
-                        if (!date) return `Set ${value}`;
-
-                        const formattedDate = new Date(date).toLocaleString(
-                          "en-CA",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                          },
-                        );
-
-                        return `Set ${value} — ${formattedDate}`;
-                      }}
-                      formatter={(value, _name, item) => {
-                        const totalSeconds = Math.round(Number(value));
-                        const minutes = Math.floor(totalSeconds / 60);
-                        const seconds = totalSeconds % 60;
-
-                        const isPR = item?.payload?.isPR === true;
-
-                        return [
-                          `${minutes}:${String(seconds).padStart(2, "0")} ${paceUnit}`,
-                          isPR ? "Average Pace — New PR 🏆" : "Average Pace",
-                        ];
-                      }}
-                    />
-
-                    <Brush
-                      dataKey='performance'
-                      height={5}
-                      stroke='#5E9EFF'
-                      fill='#181818'
-                      travellerWidth={10}
-                      gap={1}
-                    />
-
-                    <Line
-                      type='monotone'
-                      dataKey='reps'
-                      name='Repetitions'
-                      stroke='#8E8E93'
-                      strokeWidth={3}
-                      dot={({ cx, cy, payload }) => {
-                        const isPR = payload?.isPR === true;
-
-                        return (
-                          <circle
-                            key={payload?.setId}
-                            cx={cx}
-                            cy={cy}
-                            r={isPR ? 6 : 4}
-                            stroke={isPR ? "#FFD60A" : "none"}
-                            strokeWidth={isPR ? 1 : 0}
-                          />
-                        );
-                      }}
-                      activeDot={{
-                        r: 7,
-                        fill: "#A4FF00",
-                        stroke: "#FFFFFF",
-                        strokeWidth: 2,
-                      }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-
-              <p className='mt-2 text-xs text-zinc-500'>
-                A lower pace indicates faster performance.
-              </p>
-            </div>
-          )}
-
-        {/* VOLUME PERFORMANCE CHART */}
-
-        {selectedExercise?.tracking_type === "reps_weight" &&
-          !performanceLoading &&
-          !performanceError &&
-          volumeChartData.length > 0 && (
-            <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-white'>
-                Training Volume Progress
-              </h3>
-
-              <div className='h-[280px] w-full min-w-0'>
-                <ResponsiveContainer
-                  width='100%'
-                  height='100%'
-                >
-                  <LineChart
-                    data={volumeChartData}
-                    margin={{ top: 10, right: 15, left: 0, bottom: 10 }}
-                  >
-                    <CartesianGrid
-                      stroke='#292929'
-                      strokeDasharray='3 3'
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey='performance'
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                    />
-
-                    <YAxis
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                      unit={` ${weightUnit}`}
-                      width={80}
-                    />
-
-                    <Tooltip
-                      cursor={{
-                        stroke: "#A4FF00",
-                        strokeWidth: 1,
-                        strokeDasharray: "4 4",
-                      }}
-                      contentStyle={{
-                        backgroundColor: "#181818",
-                        border: "1px solid #333333",
-                        borderRadius: "12px",
-                        color: "#FFFFFF",
-                      }}
-                      labelFormatter={(value, payload) => {
-                        const date = payload?.[0]?.payload?.date;
-
-                        if (!date) return `Set ${value}`;
-
-                        const formattedDate = new Date(date).toLocaleString(
-                          "en-CA",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                          },
-                        );
-
-                        return `Set ${value} — ${formattedDate}`;
-                      }}
-                      formatter={(value, _name, item) => {
-                        const isPR = item?.payload?.isPR === true;
-
-                        return [
-                          `${value} ${weightUnit}`,
-                          isPR ? "Set Volume — New PR 🏆" : "Set Volume",
-                        ];
-                      }}
-                    />
-
-                    <Brush
-                      dataKey='performance'
-                      height={5}
-                      stroke='#5E9EFF'
-                      fill='#181818'
-                      travellerWidth={10}
-                      gap={1}
-                    />
-
-                    <Line
-                      type='monotone'
-                      dataKey='volume'
-                      name='Set Volume'
-                      stroke='#8E8E93'
-                      strokeWidth={3}
-                      dot={({ cx, cy, payload }) => {
-                        const isPR = payload?.isPR === true;
-
-                        return (
-                          <circle
-                            key={payload?.setId}
-                            cx={cx}
-                            cy={cy}
-                            r={isPR ? 6 : 4}
-                            fill={isPR ? "#FFD60A" : "#A4FF00"}
-                            stroke={isPR ? "#FFD60A" : "none"}
-                            strokeWidth={isPR ? 1 : 0}
-                          />
-                        );
-                      }}
-                      activeDot={{
-                        r: 7,
-                        fill: "#A4FF00",
-                        stroke: "#FFFFFF",
-                        strokeWidth: 2,
-                      }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-
-              <p className='mt-2 text-xs text-zinc-500'>
-                Set volume is calculated by multiplying weight by repetitions.
-              </p>
-            </div>
-          )}
-
-        {/* ESTIMATED 1RM PERFORMANCE CHART */}
-
-        {selectedExercise?.tracking_type === "reps_weight" &&
-          !performanceLoading &&
-          !performanceError &&
-          estimated1RMChartData.length > 0 && (
-            <div className='mt-6'>
-              <h3 className='mb-4 text-sm font-semibold text-white'>
-                Estimated 1RM Progress
-              </h3>
-
-              <div className='h-[280px] w-full min-w-0'>
-                <ResponsiveContainer
-                  width='100%'
-                  height='100%'
-                >
-                  <LineChart
-                    data={estimated1RMChartData}
-                    margin={{ top: 10, right: 15, left: 0, bottom: 10 }}
-                  >
-                    <CartesianGrid
-                      stroke='#292929'
-                      strokeDasharray='3 3'
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey='performance'
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                    />
-
-                    <YAxis
-                      stroke='#71717A'
-                      tick={{ fontSize: 12 }}
-                      unit={` ${weightUnit}`}
-                      width={65}
-                    />
-
-                    <Tooltip
-                      cursor={{
-                        stroke: "#A4FF00",
-                        strokeWidth: 1,
-                        strokeDasharray: "4 4",
-                      }}
-                      contentStyle={{
-                        backgroundColor: "#181818",
-                        border: "1px solid #333333",
-                        borderRadius: "12px",
-                        color: "#FFFFFF",
-                      }}
-                      labelFormatter={(value, payload) => {
-                        const date = payload?.[0]?.payload?.date;
-
-                        if (!date) return `Set ${value}`;
-
-                        const formattedDate = new Date(date).toLocaleString(
-                          "en-CA",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                          },
-                        );
-
-                        return `Set ${value} — ${formattedDate}`;
-                      }}
-                      formatter={(value, _name, item) => {
-                        const isPR = item?.payload?.isPR === true;
-
-                        return [
-                          `${value} ${weightUnit}`,
-                          isPR ? "Estimated 1RM — New PR 🏆" : "Estimated 1RM",
-                        ];
-                      }}
-                    />
-
-                    <Brush
-                      dataKey='performance'
-                      height={5}
-                      stroke='#5E9EFF'
-                      fill='#181818'
-                      travellerWidth={10}
-                      gap={1}
-                    />
-
-                    <Line
-                      type='monotone'
-                      dataKey='estimated1RM'
-                      name='Estimated 1RM'
-                      stroke='#8E8E93'
-                      strokeWidth={3}
-                      dot={({ cx, cy, payload }) => {
-                        const isPR = payload?.isPR === true;
-
-                        return (
-                          <circle
-                            key={payload?.setId}
-                            cx={cx}
-                            cy={cy}
-                            r={isPR ? 6 : 4}
-                            fill={isPR ? "#FFD60A" : "#A4FF00"}
-                            stroke={isPR ? "#FFD60A" : "none"}
-                            strokeWidth={isPR ? 1 : 0}
-                          />
-                        );
-                      }}
-                      activeDot={{
-                        r: 7,
-                        fill: "#A4FF00",
-                        stroke: "#FFFFFF",
-                        strokeWidth: 2,
-                      }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-
-              <p className='mt-2 text-xs text-zinc-500'>
-                Estimated maximum lifting strength based on sets of 1–10
-                repetitions.
-              </p>
             </div>
           )}
 
@@ -2581,137 +1986,21 @@ export default function ProgressPage() {
         )}
       </div>
 
-      {/* PROGRESSIVE OVERLOAD */}
-
-      {selectedExercise && !performanceLoading && !performanceError && (
-        <section className='mb-8 rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
-          <h2 className='text-xl font-bold'>Progressive Overload</h2>
-
-          <p className='mt-1 text-sm text-zinc-400'>
-            Compare your first and latest workout performance within the
-            selected date range.
-          </p>
-
-          <p className='mt-3 text-sm font-semibold text-white'>
-            {selectedExercise.name}
-          </p>
-
-          {progressionMetrics.length > 0 ? (
-            <div className='mt-5 grid grid-cols-1 gap-4 md:grid-cols-2'>
-              {progressionMetrics.map((metric) => {
-                const progression = metric.progression;
-
-                if (!progression) return null;
-
-                const trendColor =
-                  progression.trend === "improving"
-                    ? "text-[#30D158]"
-                    : progression.trend === "declining"
-                      ? "text-red-400"
-                      : "text-zinc-400";
-
-                return (
-                  <div
-                    key={metric.id}
-                    className='rounded-xl border border-white/10 bg-[#080808] p-4'
-                  >
-                    <h3 className='font-semibold text-white'>{metric.label}</h3>
-
-                    <div className='mt-4 grid grid-cols-2 gap-3'>
-                      <div>
-                        <p className='text-xs text-zinc-400'>
-                          Starting Performance
-                        </p>
-
-                        <p className='mt-1 text-lg font-bold'>
-                          {formatRecordValue(
-                            progression.startingValue,
-                            metric.unit,
-                          )}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className='text-xs text-zinc-400'>
-                          Latest Performance
-                        </p>
-
-                        <p className='mt-1 text-lg font-bold'>
-                          {formatRecordValue(
-                            progression.latestValue,
-                            metric.unit,
-                          )}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className='text-xs text-zinc-400'>
-                          Percentage Change
-                        </p>
-
-                        <p className={`mt-1 text-xl font-bold ${trendColor}`}>
-                          {formatProgressionPercentage(
-                            progression.percentageChange,
-                          )}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className='text-xs text-zinc-400'>Absolute Change</p>
-
-                        <p className={`mt-1 text-lg font-bold ${trendColor}`}>
-                          {formatProgressionChange(
-                            progression.absoluteChange,
-                            metric.unit,
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className='mt-4 border-t border-white/10 pt-3'>
-                      <p className={`text-sm font-medium ${trendColor}`}>
-                        {progression.trend === "improving"
-                          ? "Improving performance"
-                          : progression.trend === "declining"
-                            ? "Declining performance"
-                            : "Stable performance"}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className='mt-5 rounded-xl border border-white/10 bg-[#080808] p-6 text-center'>
-              <Dumbbell
-                size={28}
-                className='mx-auto mb-3 text-zinc-500'
-              />
-
-              <p className='font-semibold text-white'>
-                Not enough workout history
-              </p>
-
-              <p className='mt-2 text-sm text-zinc-400'>
-                At least two qualifying workouts within the selected date range
-                are required to calculate performance progression.
-              </p>
-            </div>
-          )}
-        </section>
-      )}
-
       {/* RECENT PERSONAL RECORD ACHIEVEMENTS */}
 
-      <section className='mb-8 rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
-        <div className='flex items-center gap-3'>
+      <details className='group mb-8 rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
+        <summary className='flex cursor-pointer list-none items-center gap-3'>
           <Trophy
             size={24}
             className='text-[#FACC15]'
           />
 
           <h2 className='text-xl font-bold'>Recent Achievements</h2>
-        </div>
+
+          <span className='ml-auto text-sm text-zinc-500 transition-transform group-open:rotate-180'>
+            ▼
+          </span>
+        </summary>
 
         <p className='mt-2 text-sm text-zinc-400'>
           Celebrate your latest personal records.
@@ -2795,7 +2084,7 @@ export default function ProgressPage() {
             </p>
           </div>
         )}
-      </section>
+      </details>
     </main>
   );
 }
