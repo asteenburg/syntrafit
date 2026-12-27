@@ -20,6 +20,9 @@ import {
   CalendarRange,
   ChevronLeft,
   ChevronRight,
+  Pencil,
+  Check,
+  X,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -58,6 +61,12 @@ export default function WorkoutsPage() {
   const [calendarView, setCalendarView] = useState<"month" | "week">("month");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [displayDate, setDisplayDate] = useState(new Date());
+  const [renamingWorkoutId, setRenamingWorkoutId] = useState<string | null>(
+    null,
+  );
+  const [workoutNameDraft, setWorkoutNameDraft] = useState("");
+  const [savingRename, setSavingRename] = useState(false);
+  const [renameError, setRenameError] = useState("");
 
   useEffect(() => {
     async function loadWorkouts() {
@@ -141,6 +150,64 @@ export default function WorkoutsPage() {
     loadWorkouts();
   }, []);
 
+  function startRename(workout: Workout) {
+    setRenamingWorkoutId(workout.id);
+    setWorkoutNameDraft(workout.name);
+    setRenameError("");
+  }
+
+  async function saveWorkoutName(workout: Workout) {
+    const newName = workoutNameDraft.trim();
+
+    if (!newName) {
+      setRenameError("Workout name cannot be empty.");
+      return;
+    }
+
+    if (newName.length > 60) {
+      setRenameError("Workout name cannot exceed 60 characters.");
+      return;
+    }
+
+    setSavingRename(true);
+    setRenameError("");
+
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError) throw authError;
+      if (!user) throw new Error("User not authenticated.");
+
+      const { error: updateError } = await supabase
+        .from("workouts")
+        .update({ name: newName })
+        .eq("id", workout.id)
+        .eq("user_id", user.id);
+
+      if (updateError) throw updateError;
+
+      setWorkouts((current) =>
+        current.map((item) =>
+          item.id === workout.id ? { ...item, name: newName } : item,
+        ),
+      );
+
+      setRenamingWorkoutId(null);
+      setWorkoutNameDraft("");
+    } catch (err) {
+      const message =
+        err && typeof err === "object" && "message" in err
+          ? String(err.message)
+          : "Unable to rename workout.";
+
+      setRenameError(message);
+    } finally {
+      setSavingRename(false);
+    }
+  }
   const activeWorkouts = workouts.filter(
     (workout) => workout.status === "in_progress",
   );
@@ -376,9 +443,69 @@ export default function WorkoutsPage() {
             </div>
 
             <div className='min-w-0'>
-              <h3 className='truncate font-bold text-white transition-colors group-hover:text-white'>
-                {workout.name}
-              </h3>
+              {renamingWorkoutId === workout.id ? (
+                <div className='space-y-2'>
+                  <input
+                    type='text'
+                    value={workoutNameDraft}
+                    onChange={(e) => setWorkoutNameDraft(e.target.value)}
+                    maxLength={60}
+                    autoFocus
+                    className='w-full rounded-lg border border-white/20 bg-[#1C1C20] px-3 py-2 text-sm font-semibold text-white outline-none focus:border-white/40'
+                    placeholder='Workout name'
+                  />
+
+                  <div className='flex items-center gap-2'>
+                    <button
+                      type='button'
+                      onClick={() => saveWorkoutName(workout)}
+                      disabled={savingRename}
+                      className='flex items-center gap-1.5 rounded-lg bg-white/[0.10] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/[0.16] disabled:opacity-50'
+                    >
+                      <Check size={14} />
+                      {savingRename ? "Saving..." : "Save"}
+                    </button>
+
+                    <button
+                      type='button'
+                      onClick={() => {
+                        setRenamingWorkoutId(null);
+                        setWorkoutNameDraft("");
+                        setRenameError("");
+                      }}
+                      disabled={savingRename}
+                      className='flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-[#8E8E93] transition hover:text-white'
+                    >
+                      <X size={14} />
+                      Cancel
+                    </button>
+                  </div>
+
+                  {renameError && (
+                    <p className='text-xs text-red-400'>{renameError}</p>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div className='flex items-center gap-2'>
+                    <h3 className='truncate font-bold text-white transition-colors group-hover:text-white'>
+                      {workout.name}
+                    </h3>
+
+                    {workout.status === "planned" && (
+                      <button
+                        type='button'
+                        onClick={() => startRename(workout)}
+                        aria-label='Rename workout'
+                        title='Rename workout'
+                        className='shrink-0 rounded-lg p-1.5 text-[#8E8E93] transition hover:bg-white/[0.08] hover:text-white'
+                      >
+                        <Pencil size={14} />
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
 
               <p className='mt-1 text-xs font-medium text-[#8E8E93]'>
                 {formatLabel(workout.source)}
