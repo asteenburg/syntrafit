@@ -1237,7 +1237,7 @@ export default function ProfilePage() {
                 <button
                   type='button'
                   onClick={() => setPrivacySettingsOpen(true)}
-                  className='mb-4 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
+                  className='mb-4 flex w-full items-center justify-between p-4 text-left'
                 >
                   <span className='font-medium text-white'>
                     Privacy Settings
@@ -1248,7 +1248,7 @@ export default function ProfilePage() {
                   <Link
                     href='/terms'
                     onClick={() => setPrivacyDrawerOpen(false)}
-                    className='mt-3 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
+                    className='mt-3 flex w-full items-center justify-between p-4 text-left'
                   >
                     <span className='font-medium text-white'>
                       Terms of Service
@@ -1257,7 +1257,7 @@ export default function ProfilePage() {
                   <Link
                     href='/acceptable-use'
                     onClick={() => setPrivacyDrawerOpen(false)}
-                    className='mt-3 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
+                    className='mt-3 flex w-full items-center justify-between p-4 text-left'
                   >
                     <span className='font-medium text-white'>
                       Acceptable Use
@@ -1266,7 +1266,7 @@ export default function ProfilePage() {
                   <Link
                     href='/privacy'
                     onClick={() => setPrivacyDrawerOpen(false)}
-                    className='mt-3 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
+                    className='mt-3 flex w-full items-center justify-between p-4 text-left'
                   >
                     <span className='font-medium text-white'>
                       Privacy Policy
