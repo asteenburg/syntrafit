@@ -1240,17 +1240,17 @@ export default function ProfilePage() {
                   </span>
                   <span className='text-xl text-zinc-400'>›</span>
                 </button>
-                <span className='pt-4 pb-4 text-xl text-zinc-400'>›</span>
-                <Link
-                  href='/terms'
-                  onClick={() => setPrivacyDrawerOpen(false)}
-                  className='mt-3 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
-                >
-                  <span className='font-medium text-white'>
-                    Terms of Service
-                  </span>
-                  <span className='text-xl text-zinc-400'>›</span>
-                </Link>
+                <div className='mt-4 border-t border-white/10 pt-4'>
+                  <Link
+                    href='/terms'
+                    onClick={() => setPrivacyDrawerOpen(false)}
+                    className='mt-3 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
+                  >
+                    <span className='font-medium text-white'>
+                      Terms of Service
+                    </span>
+                  </Link>
+                </div>
                 <div className='mt-4 border-t border-white/10 pt-4'>
                   <SignOutButton />
                 </div>
