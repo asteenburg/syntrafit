@@ -1229,7 +1229,7 @@ export default function ProfilePage() {
                     <X size={20} />
                   </button>
                 </div>
-                <div className='mt-4 pt-4'>
+                <div className='mt-4 mb-4 pt-4 underline'>
                   <h2 className='text-lg font-semibold text-white'>
                     Privacy & Security
                   </h2>
