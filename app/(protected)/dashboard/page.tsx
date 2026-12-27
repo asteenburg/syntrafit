@@ -242,7 +242,7 @@ export default async function DashboardPage() {
               aria-label='View your profile'
               className='shrink-0 rounded-full transition hover:scale-105'
             >
-              <div className='flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-[#8E8E93]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.12)] sm:h-16 sm:w-16'>
+              <div className='flex h-[100px] w-[100px] items-center justify-center overflow-hidden rounded-full border-2 border-[#8E8E93]/60 bg-[#1c1c1c] shadow-[0_0_22px_rgba(164,255,0,0.12)] sm:h-[100px] sm:w-[100px]'>
                 {avatarUrl ? (
                   <img
                     src={avatarUrl}
