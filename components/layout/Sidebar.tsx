@@ -103,7 +103,7 @@ const navigation = [
         name: "Settings",
         href: "/settings",
         icon: Settings,
-        enabled: false,
+        enabled: true,
       },
     ],
   },
