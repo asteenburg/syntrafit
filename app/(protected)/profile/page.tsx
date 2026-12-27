@@ -1233,7 +1233,7 @@ export default function ProfilePage() {
                 <button
                   type='button'
                   onClick={() => setPrivacySettingsOpen(true)}
-                  className='flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
+                  className='mb-4 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
                 >
                   <span className='font-medium text-white'>
                     Privacy Settings
