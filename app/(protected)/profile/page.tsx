@@ -1216,7 +1216,7 @@ export default function ProfilePage() {
           <aside className='absolute right-0 top-0 flex h-full w-[88%] max-w-sm flex-col border-l border-white/10 bg-[#111111] p-6 shadow-2xl'>
             {!privacySettingsOpen ? (
               <>
-                <div className='mb-8 flex items-center justify-between'>
+                <div className='mb-8 flex items-center justify-between border-b border-white/10'>
                   <h2 className='text-lg font-semibold text-white'>
                     Account Settings
                   </h2>
@@ -1229,7 +1229,7 @@ export default function ProfilePage() {
                     <X size={20} />
                   </button>
                 </div>
-                <div className='mt-4 mb-4 pt-4 underline'>
+                <div className='mt-4 mb-4 pt-4'>
                   <h2 className='text-lg font-semibold text-white'>
                     Privacy & Security
                   </h2>
