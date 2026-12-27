@@ -164,6 +164,8 @@ export default function Home() {
 
       {/* HERO */}
       <section className='relative'>
+        <div className='pointer-events-none absolute -right-40 top-0 h-[600px] w-[600px] rounded-full' />
+
         <div className='relative mx-auto grid min-h-[680px] max-w-7xl items-center gap-16 px-6 py-24 lg:grid-cols-2'>
           <div>
             {/*<div className='mb-8 inline-flex items-center gap-2 rounded-full border border-[#A4FF00]/20 bg-[#A4FF00]/5 px-4 py-2 text-xs font-semibold tracking-widest text-[#A4FF00]'>
@@ -255,7 +257,7 @@ export default function Home() {
           ].map(([title, subtitle]) => (
             <div key={title}>
               <p className='text-xl font-black sm:text-2xl'>{title}</p>
-              <p className='mt-2 bg-gradient-to-r from-[#A4FF00] to-white/15 bg-clip-text text-xs font-medium uppercase tracking-widest text-transparent'>
+              <p className='mt-2 text-[#A4FF00] text-xs font-medium uppercase tracking-widest'>
                 {subtitle}
               </p>
             </div>
