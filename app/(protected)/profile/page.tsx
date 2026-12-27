@@ -1240,6 +1240,7 @@ export default function ProfilePage() {
                   </span>
                   <span className='text-xl text-zinc-400'>›</span>
                 </button>
+                <span className='pt-4 pb-4 text-xl text-zinc-400'>›</span>
                 <Link
                   href='/terms'
                   onClick={() => setPrivacyDrawerOpen(false)}
