@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import {
-  Activity,
   ArrowRight,
   ArrowLeft,
   Mail,
@@ -34,7 +33,7 @@ export default function LoginPage() {
     try {
       const supabase = createClient();
 
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -54,54 +53,32 @@ export default function LoginPage() {
   }
 
   return (
-    <main className='relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080808] px-6 py-24 text-white'>
-      {/* BACKGROUND GLOW */}
-      <div className='pointer-events-none absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#A4FF00]/10 blur-[150px]' />
+    <main className='relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080808] px-5 py-16 text-white'>
+      {/* BACKGROUND */}
+      <div className='pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.035),transparent_55%)]' />
 
-      <div className='pointer-events-none absolute -bottom-40 -left-40 h-[400px] w-[400px] rounded-full bg-[#A4FF00]/5 blur-[120px]' />
-
-      {/* BACK TO HOME */}
-      <Link
-        href='/'
-        className='absolute left-6 top-8 flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white sm:left-10'
-      >
-        <ArrowLeft size={18} />
-        Back to home
-      </Link>
-
-      <div className='relative w-full max-w-md'>
+      <div className='relative w-full max-w-[420px]'>
         {/* BRANDING */}
-        <div className='mb-10 text-center'>
+        <div className='mb-9 text-center'>
           <Link
             href='/'
-            className='inline-flex items-center gap-3'
+            className='inline-block'
           >
-            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-[#A4FF00] text-black'>
-              <Activity
-                size={28}
-                strokeWidth={3}
-              />
-            </div>
-
-            <span className='text-3xl font-black tracking-tight'>
+            <span className='text-3xl font-black tracking-tight text-white'>
               Syntra<span className='text-[#A4FF00]'>Fit</span>
             </span>
           </Link>
 
-          <h1 className='mt-8 text-4xl font-black tracking-tight'>
-            Welcome back.
-          </h1>
-
-          <p className='mt-3 text-sm text-zinc-400'>
-            Your fitness journey continues here.
+          <p className='mt-2 text-sm text-zinc-500'>
+            Sign in to continue your training.
           </p>
         </div>
 
         {/* LOGIN CARD */}
-        <div className='rounded-[28px] border border-white/10 bg-[#111111] p-6 shadow-2xl sm:p-8'>
+        <div className='rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-6 shadow-2xl shadow-black/40 sm:p-8'>
           <form
             onSubmit={handleLogin}
-            className='space-y-6'
+            className='space-y-5'
           >
             {/* ERROR MESSAGE */}
             {error && (
@@ -110,7 +87,7 @@ export default function LoginPage() {
                 className='flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400'
               >
                 <AlertCircle
-                  size={20}
+                  size={19}
                   className='shrink-0'
                 />
                 <p>{error}</p>
@@ -128,7 +105,7 @@ export default function LoginPage() {
 
               <div className='relative'>
                 <Mail
-                  size={20}
+                  size={18}
                   className='absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500'
                 />
 
@@ -142,7 +119,7 @@ export default function LoginPage() {
                   autoComplete='email'
                   disabled={loading}
                   required
-                  className='w-full rounded-xl border border-white/10 bg-[#191919] py-4 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#A4FF00] disabled:opacity-50'
+                  className='w-full rounded-xl border border-white/10 bg-[#191919] py-3.5 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/30 focus:bg-[#202020] disabled:opacity-50'
                 />
               </div>
             </div>
@@ -158,7 +135,7 @@ export default function LoginPage() {
 
               <div className='relative'>
                 <Lock
-                  size={20}
+                  size={18}
                   className='absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500'
                 />
 
@@ -172,7 +149,7 @@ export default function LoginPage() {
                   autoComplete='current-password'
                   disabled={loading}
                   required
-                  className='w-full rounded-xl border border-white/10 bg-[#191919] py-4 pl-12 pr-12 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#A4FF00] disabled:opacity-50'
+                  className='w-full rounded-xl border border-white/10 bg-[#191919] py-3.5 pl-11 pr-12 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/30 focus:bg-[#202020] disabled:opacity-50'
                 />
 
                 <button
@@ -181,14 +158,14 @@ export default function LoginPage() {
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 transition hover:text-white'
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
               </div>
 
               <div className='mt-3 text-right'>
                 <Link
                   href='/forgot-password'
-                  className='text-xs font-medium text-[#A4FF00] hover:underline'
+                  className='text-xs font-medium text-zinc-400 transition hover:text-[#A4FF00]'
                 >
                   Forgot password?
                 </Link>
@@ -199,12 +176,12 @@ export default function LoginPage() {
             <button
               type='submit'
               disabled={loading}
-              className='flex w-full items-center justify-center gap-3 rounded-xl bg-[#A4FF00] py-4 font-bold text-black transition hover:bg-[#baff40] disabled:cursor-not-allowed disabled:opacity-50'
+              className='flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] py-3.5 font-bold text-black shadow-lg shadow-[#A4FF00]/10 transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50'
             >
               {loading ? (
                 <>
                   <Loader2
-                    size={20}
+                    size={19}
                     className='animate-spin'
                   />
                   Signing in...
@@ -212,21 +189,21 @@ export default function LoginPage() {
               ) : (
                 <>
                   Sign In
-                  <ArrowRight size={20} />
+                  <ArrowRight size={19} />
                 </>
               )}
             </button>
           </form>
 
           {/* DIVIDER */}
-          <div className='my-8 h-px bg-white/10' />
+          <div className='my-7 h-px bg-white/[0.08]' />
 
           {/* REGISTRATION */}
-          <p className='text-center text-sm text-zinc-400'>
+          <p className='text-center text-sm text-zinc-500'>
             Don't have an account?{" "}
             <Link
               href='/signup'
-              className='font-semibold text-[#A4FF00] hover:underline'
+              className='font-semibold text-white transition hover:text-[#A4FF00]'
             >
               Create an account
             </Link>
@@ -234,16 +211,14 @@ export default function LoginPage() {
         </div>
 
         {/* MOBILE APP NOTICE */}
-        <div className='mt-6 rounded-xl border border-white/5 bg-white/[0.02] p-4 text-center'>
-          <p className='text-xs leading-relaxed text-zinc-500'>
-            Already using SyntraFit Mobile? Sign in with your existing account
-            to access your workout history and training data.
-          </p>
-        </div>
+        <p className='mt-6 px-4 text-center text-xs leading-relaxed text-zinc-600'>
+          Already using SyntraFit Mobile? Sign in with your existing account to
+          access your workout history and training data.
+        </p>
 
         {/* COPYRIGHT */}
-        <p className='mt-10 text-center text-xs text-zinc-600'>
-          &copy; 2026 SyntraFit. All rights reserved.
+        <p className='mt-9 text-center text-xs text-zinc-700'>
+          © 2026 SyntraFit. All rights reserved.
         </p>
       </div>
     </main>

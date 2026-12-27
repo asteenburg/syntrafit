@@ -116,7 +116,7 @@ export default function Home() {
 
             <Link
               href='/signup'
-              className='rounded-full bg-[#A4FF00] px-6 py-3 text-sm font-bold text-black transition hover:bg-[#baff40]'
+              className='rounded-full bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-6 py-3 text-sm font-bold text-black transition hover:brightness-105'
             >
               Get Started
             </Link>
@@ -154,7 +154,7 @@ export default function Home() {
 
             <Link
               href='/signup'
-              className='block rounded-full bg-[#A4FF00] py-3 text-center font-bold text-black'
+              className='block rounded-full bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] py-3 text-center font-bold text-black transition hover:brightness-105'
             >
               Get Started
             </Link>
@@ -168,10 +168,10 @@ export default function Home() {
 
         <div className='relative mx-auto grid min-h-[680px] max-w-7xl items-center gap-16 px-6 py-24 lg:grid-cols-2'>
           <div>
-            <div className='mb-8 inline-flex items-center gap-2 rounded-full border border-[#A4FF00]/20 bg-[#A4FF00]/5 px-4 py-2 text-xs font-semibold tracking-widest text-[#A4FF00]'>
+            {/*<div className='mb-8 inline-flex items-center gap-2 rounded-full border border-[#A4FF00]/20 bg-[#A4FF00]/5 px-4 py-2 text-xs font-semibold tracking-widest text-[#A4FF00]'>
               <span className='h-2 w-2 rounded-full bg-[#A4FF00]' />
-              THE NEXT GENERATION OF FITNESS
-            </div>
+              TEXT PLACEHOLDER
+            </div> */}
 
             <h1 className='text-6xl font-black leading-[0.95] tracking-tighter sm:text-7xl lg:text-8xl'>
               Train smarter.
@@ -188,7 +188,7 @@ export default function Home() {
             <div className='mt-10 flex flex-wrap gap-4'>
               <Link
                 href='/signup'
-                className='flex items-center gap-3 rounded-full bg-[#A4FF00] px-8 py-4 font-bold text-black transition hover:bg-[#baff40]'
+                className='flex items-center gap-3 rounded-full bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-8 py-4 font-bold text-black transition hover:brightness-105'
               >
                 Start Training
                 <ArrowRight size={20} />
@@ -210,99 +210,37 @@ export default function Home() {
                 />
                 Personalized training
               </span>
-
               <span className='flex items-center gap-2'>
                 <Check
                   size={16}
-                  className='text-[#A4FF00]'
+                  className='text-[#64D2FF]'
                 />
                 Built for every level
-              </span>
+              </span>{" "}
             </div>
           </div>
 
-          {/* DASHBOARD PREVIEW */}
-          <div className='relative mx-auto w-full max-w-lg'>
-            <div className='absolute inset-0 rounded-[40px] bg-[#A4FF00]/10 blur-3xl' />
-
-            <div className='relative rounded-[32px] border border-white/10 bg-[#111111] p-6 shadow-2xl sm:p-8'>
-              <div className='flex items-center justify-between'>
-                <div>
-                  <p className='text-sm text-zinc-500'>Your fitness journey</p>
-                  <h2 className='mt-1 text-2xl font-bold'>Performance</h2>
+          {/* HERO FITNESS IMAGE */}
+          <div className='relative mx-auto w-full max-w-xl'>
+            <div className='absolute -inset-4 rounded-[40px] bg-white/5 blur-3xl' />
+            <div
+              className='relative aspect-[4/5] overflow-hidden rounded-[32px] border border-white/10 bg-cover bg-center shadow-2xl'
+              style={{ backgroundImage: "url('/images/hero-strength.png')" }}
+            >
+              <div className='absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/5' />
+              <div className='absolute bottom-0 left-0 right-0 p-8 sm:p-10'>
+                <div className='inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/40 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white backdrop-blur-md'>
+                  {/*<span className='h-2 w-2 rounded-full bg-[#A4FF00]' />*/}
+                  {/*Built for your next level*/}
                 </div>
-
-                <div className='rounded-xl bg-[#A4FF00]/10 p-3 text-[#A4FF00]'>
-                  <Activity />
-                </div>
+                <h2 className='mt-5 text-4xl font-black tracking-tight text-white sm:text-5xl'>
+                  Every rep.
+                  <br />
+                  Every step.
+                  <br />
+                  <span className='text-[#A4FF00]'>Stronger.</span>
+                </h2>
               </div>
-
-              <div className='mt-8 rounded-2xl border border-white/5 bg-[#191919] p-5'>
-                <div className='flex justify-between'>
-                  <div>
-                    <p className='text-sm text-zinc-400'>Weekly activity</p>
-                    <p className='mt-2 text-4xl font-black'>
-                      284
-                      <span className='ml-2 text-sm font-medium text-zinc-500'>
-                        min
-                      </span>
-                    </p>
-                  </div>
-
-                  <span className='text-sm font-bold text-[#A4FF00]'>+18%</span>
-                </div>
-
-                <div className='mt-6 flex h-28 items-end gap-3'>
-                  {[40, 65, 45, 90, 60, 100, 75].map((height, index) => (
-                    <div
-                      key={index}
-                      className={`flex-1 rounded-t-md ${
-                        index === 5 ? "bg-[#A4FF00]" : "bg-[#A4FF00]/25"
-                      }`}
-                      style={{ height: `${height}%` }}
-                    />
-                  ))}
-                </div>
-
-                <div className='mt-3 flex justify-between text-xs text-zinc-500'>
-                  {["M", "T", "W", "T", "F", "S", "S"].map((day, index) => (
-                    <span key={index}>{day}</span>
-                  ))}
-                </div>
-              </div>
-
-              <div className='mt-4 grid grid-cols-2 gap-4'>
-                <div className='rounded-2xl bg-[#191919] p-5'>
-                  <Dumbbell className='mb-4 text-[#A4FF00]' />
-                  <p className='text-3xl font-black'>12</p>
-                  <p className='mt-1 text-xs text-zinc-500'>
-                    Workouts completed
-                  </p>
-                </div>
-
-                <div className='rounded-2xl bg-[#191919] p-5'>
-                  <Target className='mb-4 text-[#A4FF00]' />
-                  <p className='text-3xl font-black'>85%</p>
-                  <p className='mt-1 text-xs text-zinc-500'>Weekly goal</p>
-                </div>
-              </div>
-
-              <div className='mt-4 flex items-center justify-between rounded-2xl bg-[#A4FF00] p-5 text-black'>
-                <div>
-                  <p className='text-xs font-bold uppercase tracking-wider'>
-                    Today's workout
-                  </p>
-                  <p className='mt-1 text-xl font-black'>Upper Body Strength</p>
-                  <p className='mt-1 text-sm opacity-70'>
-                    45 min · Intermediate
-                  </p>
-                </div>
-                <ArrowUpRight size={28} />
-              </div>
-
-              <p className='mt-4 text-center text-xs text-zinc-600'>
-                Illustrative dashboard preview
-              </p>
             </div>
           </div>
         </div>
@@ -319,7 +257,7 @@ export default function Home() {
           ].map(([title, subtitle]) => (
             <div key={title}>
               <p className='text-xl font-black sm:text-2xl'>{title}</p>
-              <p className='mt-2 text-xs font-medium uppercase tracking-widest text-[#A4FF00]'>
+              <p className='mt-2 bg-gradient-to-r from-[#A4FF00] to-white/15 bg-clip-text text-xs font-medium uppercase tracking-widest text-transparent'>
                 {subtitle}
               </p>
             </div>
@@ -423,32 +361,37 @@ export default function Home() {
       {/* ABOUT / CALL TO ACTION */}
       <section
         id='about'
-        className='mx-auto max-w-7xl scroll-mt-24 px-6 py-24'
+        className='mx-auto max-w-7xl scroll-mt-24 px-6 py-20'
       >
-        <div className='relative overflow-hidden rounded-[40px] bg-[#A4FF00] px-8 py-20 text-center text-black sm:px-16'>
-          <Activity
-            size={400}
-            strokeWidth={0.5}
-            className='pointer-events-none absolute -right-24 -top-20 opacity-10'
-          />
+        <div
+          className='relative isolate flex min-h-[440px] items-center overflow-hidden rounded-[36px] border border-white/5 bg-cover bg-center px-8 py-16 sm:px-14 lg:px-20'
+          style={{
+            backgroundImage:
+              "url('/images/scott-webb-xwMlVSqP20U-unsplash.jpg')",
+          }}
+        >
+          <div className='absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/30 to-black/35' />
+          <div className='absolute inset-0 -z-10 bg-black/20' />
 
-          <div className='relative'>
-            <p className='text-sm font-bold uppercase tracking-[0.2em]'>
+          <div className='max-w-2xl'>
+            <p className='text-sm font-bold uppercase tracking-[0.22em] text-[#A4FF00]'>
               Your next chapter starts here
             </p>
 
-            <h2 className='mx-auto mt-6 max-w-3xl text-5xl font-black leading-none tracking-tighter sm:text-7xl'>
-              Stronger than yesterday.
+            <h2 className='mt-6 text-5xl font-black leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl'>
+              Stronger than
+              <br />
+              yesterday.
             </h2>
 
-            <p className='mx-auto mt-6 max-w-xl text-lg text-black/70'>
+            <p className='mt-6 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg'>
               Take control of your fitness. Build better habits. Unlock your
               potential with SyntraFit.
             </p>
 
             <Link
               href='/signup'
-              className='mt-10 inline-flex items-center gap-3 rounded-full bg-black px-8 py-4 font-bold text-white transition hover:bg-zinc-800'
+              className='mt-9 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-8 py-4 font-bold text-black transition hover:scale-[1.03]'
             >
               Join SyntraFit
               <ArrowRight size={20} />
@@ -456,7 +399,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       {/* FOOTER */}
       <footer className='border-t border-white/10'>
         <div className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-10 md:flex-row'>
