@@ -492,7 +492,8 @@ export default function WorkoutsPage() {
                       {workout.name}
                     </h3>
 
-                    {workout.status === "planned" && (
+                    {(workout.status === "planned" ||
+                      workout.status === "completed") && (
                       <button
                         type='button'
                         onClick={() => startRename(workout)}
