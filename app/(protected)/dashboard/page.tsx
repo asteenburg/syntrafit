@@ -306,7 +306,7 @@ export default async function DashboardPage() {
                 initialNotifications={notificationsResult.data ?? []}
               />
 
-             {/* <Link
+              {/* <Link
                 href='/profile'
                 aria-label='Account settings'
                 title='Account settings'

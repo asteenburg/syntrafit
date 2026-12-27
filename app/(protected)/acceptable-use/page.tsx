@@ -359,7 +359,7 @@ const sections = [
         <p>
           <span className='font-semibold text-white'>SyntraFit Support</span>
           <br />
-          Email: [Insert SyntraFit support email]
+          Email: syntrafit@gmail.com
           <br />
           Website: https://syntrafit.vercel.app
         </p>
