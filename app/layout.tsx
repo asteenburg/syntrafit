@@ -25,6 +25,9 @@ export const metadata: Metadata = {
   description:
     "Intelligent workout planning, personalized fitness and performance tracking. Build strength, track your progress and train smarter with SyntraFit.",
   applicationName: "SyntraFit",
+  verification: {
+    google: "oQZ5PqHrv-CvQCG_xAPc1ZiTj_LcaGhDCzlc1rCGJnM",
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
