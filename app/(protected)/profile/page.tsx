@@ -218,6 +218,7 @@ export default function ProfilePage() {
 
   const [userId, setUserId] = useState("");
   const [badges, setBadges] = useState<ProfileBadge[]>([]);
+  const [isIdentityVerified, setIsIdentityVerified] = useState(false);
   const [email, setEmail] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -367,6 +368,7 @@ export default function ProfilePage() {
         }
 
         const profile = profileResult.data;
+        setIsIdentityVerified(profile.verification_status === "verified");
         const preferences = preferencesResult.data;
 
         setFullName(profile.full_name ?? "");
@@ -706,6 +708,33 @@ export default function ProfilePage() {
               {badge.badge_type === "founder" ? "Founder" : "Team"}
             </span>
           ))}
+          {isIdentityVerified && (
+            <span
+              title='SyntraFit Verified'
+              className='inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-white'
+            >
+              <svg
+                width='18'
+                height='18'
+                viewBox='0 0 24 24'
+                fill='none'
+                aria-hidden='true'
+              >
+                <path
+                  d='M12 2L3.5 5.2V11C3.5 16.4 7.1 21.1 12 22.5C16.9 21.1 20.5 16.4 20.5 11V5.2L12 2Z'
+                  fill='#1877F2'
+                />
+                <path
+                  d='M8.5 12.1L10.8 14.3L15.8 9.4'
+                  stroke='#FFFFFF'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                />
+              </svg>
+              Verified
+            </span>
+          )}
         </div>
 
         <p className='mt-2 text-sm text-zinc-400'>
@@ -1036,27 +1065,34 @@ export default function ProfilePage() {
             maintained.
           </p>
 
-          <button
-            type='button'
-            onClick={startIdentityPayment}
-            disabled={startingVerification}
-            className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
-          >
-            {startingVerification ? (
-              <>
-                <Loader2
-                  size={16}
-                  className='animate-spin'
-                />
-                Starting verification...
-              </>
-            ) : (
-              <>
-                Get Verified — CA$2.00
-                <ArrowRight size={16} />
-              </>
-            )}
-          </button>
+          {isIdentityVerified ? (
+            <div className='flex w-full items-center justify-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm font-semibold text-white'>
+              <ShieldCheck size={16} />
+              Identity Verified
+            </div>
+          ) : (
+            <button
+              type='button'
+              onClick={startIdentityPayment}
+              disabled={startingVerification}
+              className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
+            >
+              {startingVerification ? (
+                <>
+                  <Loader2
+                    size={16}
+                    className='animate-spin'
+                  />
+                  Starting verification...
+                </>
+              ) : (
+                <>
+                  Get Verified — CA$2.00
+                  <ArrowRight size={16} />
+                </>
+              )}
+            </button>
+          )}
           <p className='mt-3 text-center text-xs text-zinc-500'>
             Identity verification is securely handled by Stripe.
           </p>
