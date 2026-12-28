@@ -5,7 +5,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 26512,
+      "htmlSize": 26570,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -62,7 +62,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 11082,
+      "htmlSize": 11140,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -90,7 +90,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 44340,
+      "htmlSize": 44405,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -105,6 +105,34 @@
       "initialRevalidateSeconds": false,
       "srcRoute": "/acceptable-use",
       "dataRoute": "/acceptable-use.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
+    "/contact": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 17761,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/contact",
+      "dataRoute": "/contact.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -150,7 +178,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 14557,
+      "htmlSize": 14615,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -178,7 +206,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 66846,
+      "htmlSize": 66893,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -238,7 +266,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 15580,
+      "htmlSize": 15638,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -298,7 +326,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 65454,
+      "htmlSize": 65511,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -326,7 +354,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 11530,
+      "htmlSize": 11588,
       "experimentalBypassFor": [
         {
           "type": "header",

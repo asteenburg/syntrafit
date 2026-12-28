@@ -281,6 +281,19 @@
     ]
   },
   {
+    "route": "/contact",
+    "firstLoadUncompressedJsBytes": 467834,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/2p3775iyqz9tf.js",
+      ".next/static/chunks/3ndwvuym-ibmy.js",
+      ".next/static/chunks/3y705tc4v-41-.js",
+      ".next/static/chunks/2rv5jvl35qh22.js",
+      ".next/static/chunks/39_j1bdzreq0m.js",
+      ".next/static/chunks/34dnacv0-3khd.js",
+      ".next/static/chunks/turbopack-2u1d16houkiyo.js"
+    ]
+  },
+  {
     "route": "/members/[id]/followers",
     "firstLoadUncompressedJsBytes": 467834,
     "firstLoadChunkPaths": [

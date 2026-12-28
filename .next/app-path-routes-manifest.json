@@ -1,5 +1,6 @@
 {
   "/(legal)/acceptable-use/page": "/acceptable-use",
+  "/(legal)/contact/page": "/contact",
   "/(legal)/privacy/page": "/privacy",
   "/(legal)/terms/page": "/terms",
   "/(protected)/admin/badges/page": "/admin/badges",

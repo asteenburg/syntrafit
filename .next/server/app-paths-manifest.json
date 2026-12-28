@@ -1,5 +1,6 @@
 {
   "/(legal)/acceptable-use/page": "app/(legal)/acceptable-use/page.js",
+  "/(legal)/contact/page": "app/(legal)/contact/page.js",
   "/(legal)/privacy/page": "app/(legal)/privacy/page.js",
   "/(legal)/terms/page": "app/(legal)/terms/page.js",
   "/(protected)/admin/badges/page": "app/(protected)/admin/badges/page.js",
