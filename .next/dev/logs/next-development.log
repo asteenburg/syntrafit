@@ -4,3 +4,5 @@
 {"timestamp":"00:02:19.191","source":"Browser","level":"WARN","message":"Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\"smooth\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior"}
 {"timestamp":"00:02:19.773","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mDetected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\\\"smooth\\\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior\\u001b[39m\""}
 {"timestamp":"00:25:04.368","source":"Server","level":"LOG","message":"✓ Compiled in 257ms"}
+{"timestamp":"01:09:06.952","source":"Server","level":"LOG","message":"  Reload env: .env.local"}
+{"timestamp":"01:09:21.350","source":"Server","level":"LOG","message":"  Reload env: .env.local"}
