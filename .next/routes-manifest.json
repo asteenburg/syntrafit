@@ -1,0 +1,278 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "onMatchHeaders": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/exercises/[muscle]",
+      "regex": "^/exercises/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPmuscle": "nxtPmuscle"
+      },
+      "namedRegex": "^/exercises/(?<nxtPmuscle>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/members/[id]",
+      "regex": "^/members/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/members/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/members/[id]/followers",
+      "regex": "^/members/([^/]+?)/followers(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/members/(?<nxtPid>[^/]+?)/followers(?:/)?$"
+    },
+    {
+      "page": "/members/[id]/following",
+      "regex": "^/members/([^/]+?)/following(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/members/(?<nxtPid>[^/]+?)/following(?:/)?$"
+    },
+    {
+      "page": "/workouts/[id]",
+      "regex": "^/workouts/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/workouts/(?<nxtPid>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/acceptable-use",
+      "regex": "^/acceptable\\-use(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/acceptable\\-use(?:/)?$"
+    },
+    {
+      "page": "/admin/badges",
+      "regex": "^/admin/badges(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/badges(?:/)?$"
+    },
+    {
+      "page": "/api/admin/badges",
+      "regex": "^/api/admin/badges(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/badges(?:/)?$"
+    },
+    {
+      "page": "/api/cron/workout-reminders",
+      "regex": "^/api/cron/workout\\-reminders(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cron/workout\\-reminders(?:/)?$"
+    },
+    {
+      "page": "/api/push/subscribe",
+      "regex": "^/api/push/subscribe(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/push/subscribe(?:/)?$"
+    },
+    {
+      "page": "/api/push/unsubscribe",
+      "regex": "^/api/push/unsubscribe(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/push/unsubscribe(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/checkout",
+      "regex": "^/api/stripe/checkout(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/checkout(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/identity",
+      "regex": "^/api/stripe/identity(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/identity(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/webhook",
+      "regex": "^/api/stripe/webhook(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/webhook(?:/)?$"
+    },
+    {
+      "page": "/auth/callback",
+      "regex": "^/auth/callback(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/callback(?:/)?$"
+    },
+    {
+      "page": "/dashboard",
+      "regex": "^/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard(?:/)?$"
+    },
+    {
+      "page": "/exercises",
+      "regex": "^/exercises(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/exercises(?:/)?$"
+    },
+    {
+      "page": "/favicon.ico",
+      "regex": "^/favicon\\.ico(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/favicon\\.ico(?:/)?$"
+    },
+    {
+      "page": "/followers",
+      "regex": "^/followers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/followers(?:/)?$"
+    },
+    {
+      "page": "/following",
+      "regex": "^/following(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/following(?:/)?$"
+    },
+    {
+      "page": "/generator",
+      "regex": "^/generator(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/generator(?:/)?$"
+    },
+    {
+      "page": "/goals",
+      "regex": "^/goals(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/goals(?:/)?$"
+    },
+    {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
+    },
+    {
+      "page": "/measurements",
+      "regex": "^/measurements(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/measurements(?:/)?$"
+    },
+    {
+      "page": "/members",
+      "regex": "^/members(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/members(?:/)?$"
+    },
+    {
+      "page": "/privacy",
+      "regex": "^/privacy(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/privacy(?:/)?$"
+    },
+    {
+      "page": "/profile",
+      "regex": "^/profile(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/profile(?:/)?$"
+    },
+    {
+      "page": "/progress",
+      "regex": "^/progress(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/progress(?:/)?$"
+    },
+    {
+      "page": "/robots.txt",
+      "regex": "^/robots\\.txt(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/robots\\.txt(?:/)?$"
+    },
+    {
+      "page": "/signup",
+      "regex": "^/signup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/signup(?:/)?$"
+    },
+    {
+      "page": "/sitemap.xml",
+      "regex": "^/sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sitemap\\.xml(?:/)?$"
+    },
+    {
+      "page": "/terms",
+      "regex": "^/terms(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/terms(?:/)?$"
+    },
+    {
+      "page": "/workout-history",
+      "regex": "^/workout\\-history(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/workout\\-history(?:/)?$"
+    },
+    {
+      "page": "/workouts",
+      "regex": "^/workouts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/workouts(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

@@ -1,0 +1,3 @@
+{
+  "/api/stripe/identity/route": "app/api/stripe/identity/route.js"
+}

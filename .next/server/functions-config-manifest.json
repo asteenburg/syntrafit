@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/admin/badges": {},
+    "/api/cron/workout-reminders": {},
+    "/api/stripe/checkout": {},
+    "/api/stripe/identity": {},
+    "/api/stripe/webhook": {}
+  }
+}

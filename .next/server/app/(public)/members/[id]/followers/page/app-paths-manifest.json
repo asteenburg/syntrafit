@@ -1,0 +1,3 @@
+{
+  "/(public)/members/[id]/followers/page": "app/(public)/members/[id]/followers/page.js"
+}
