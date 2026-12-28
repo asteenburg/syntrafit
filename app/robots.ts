@@ -22,9 +22,6 @@ export default function robots(): MetadataRoute.Robots {
           "/goals",
           "/measurements",
           "/workout-history",
-          "/privacy",
-          "/terms",
-          "/acceptable-use",
         ],
       },
       {
