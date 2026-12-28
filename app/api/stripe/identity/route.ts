@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
 
 export async function POST() {
@@ -18,7 +17,6 @@ export async function POST() {
     }
 
     const appUrl = process.env.APP_URL;
-
     if (!appUrl) {
       return NextResponse.json(
         { error: "Application URL is not configured." },
@@ -42,7 +40,7 @@ export async function POST() {
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("verification_status")
+      .select("verification_status, identity_verification_paid")
       .eq("id", user.id)
       .single();
 
@@ -50,6 +48,13 @@ export async function POST() {
       return NextResponse.json(
         { error: "Unable to load your profile." },
         { status: 500 },
+      );
+    }
+
+    if (!profile.identity_verification_paid) {
+      return NextResponse.json(
+        { error: "Please complete the CA$2.00 verification payment first." },
+        { status: 403 },
       );
     }
 
@@ -88,7 +93,6 @@ export async function POST() {
 
     if (updateError) {
       await stripe.identity.verificationSessions.cancel(session.id);
-
       throw updateError;
     }
 
@@ -96,9 +100,7 @@ export async function POST() {
       throw new Error("Stripe did not return a verification URL.");
     }
 
-    return NextResponse.json({
-      url: session.url,
-    });
+    return NextResponse.json({ url: session.url });
   } catch (error) {
     console.error("Stripe Identity error:", error);
 

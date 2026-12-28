@@ -210,9 +210,37 @@ export async function POST(request: Request) {
       }
 
       // CHECKOUT COMPLETED
+
+      // CHECKOUT COMPLETED
       case "checkout.session.completed": {
         const session = event.data.object;
 
+        // ONE-TIME IDENTITY VERIFICATION PAYMENT
+        if (
+          session.mode === "payment" &&
+          session.metadata?.payment_purpose === "identity_verification_fee"
+        ) {
+          if (session.payment_status !== "paid") {
+            break;
+          }
+
+          const userId = session.metadata.supabase_user_id;
+          if (!userId) break;
+
+          const { error } = await supabase
+            .from("profiles")
+            .update({
+              identity_verification_paid: true,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", userId);
+
+          if (error) throw error;
+
+          break;
+        }
+
+        // EXISTING SUBSCRIPTION CHECKOUT
         if (
           session.mode !== "subscription" ||
           typeof session.subscription !== "string"
@@ -221,7 +249,6 @@ export async function POST(request: Request) {
         }
 
         const userId = session.metadata?.supabase_user_id;
-
         if (!userId) break;
 
         const subscription = await stripe.subscriptions.retrieve(
@@ -243,7 +270,6 @@ export async function POST(request: Request) {
           .eq("id", userId);
 
         if (error) throw error;
-
         break;
       }
 

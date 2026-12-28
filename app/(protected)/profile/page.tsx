@@ -416,6 +416,58 @@ export default function ProfilePage() {
     }
 
     loadProfile();
+
+    const paymentStatus = new URLSearchParams(window.location.search).get(
+      "identity_payment",
+    );
+
+    if (paymentStatus === "cancelled") {
+      setError("Identity verification payment was cancelled.");
+      window.history.replaceState({}, "", "/profile");
+    }
+
+    if (paymentStatus === "success") {
+      window.history.replaceState({}, "", "/profile");
+
+      async function confirmIdentityPayment() {
+        try {
+          const {
+            data: { user },
+          } = await supabase.auth.getUser();
+
+          if (!user) return;
+
+          for (let attempt = 0; attempt < 15; attempt++) {
+            const { data, error: paymentError } = await supabase
+              .from("profiles")
+              .select("identity_verification_paid")
+              .eq("id", user.id)
+              .single();
+
+            if (paymentError) throw paymentError;
+
+            if (data?.identity_verification_paid) {
+              await startIdentityVerification();
+              return;
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+          }
+
+          setError(
+            "Your payment is still processing. Please wait a moment and try again.",
+          );
+        } catch (err) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to confirm your payment.",
+          );
+        }
+      }
+
+      confirmIdentityPayment();
+    }
   }, []);
 
   function toggleEquipment(value: string) {
@@ -487,6 +539,46 @@ export default function ProfilePage() {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function startIdentityPayment() {
+    if (startingVerification) return;
+
+    setStartingVerification(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch("/api/stripe/identity-payment", {
+        method: "POST",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to start identity verification payment.",
+        );
+      }
+
+      if (result.alreadyPaid) {
+        await startIdentityVerification();
+        return;
+      }
+
+      if (!result.url) {
+        throw new Error("Stripe did not return a checkout URL.");
+      }
+
+      window.location.assign(result.url);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to start identity verification payment.",
+      );
+      setStartingVerification(false);
     }
   }
 
@@ -929,7 +1021,7 @@ export default function ProfilePage() {
 
           <button
             type='button'
-            onClick={startIdentityVerification}
+            onClick={startIdentityPayment}
             disabled={startingVerification}
             className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
           >
@@ -943,7 +1035,7 @@ export default function ProfilePage() {
               </>
             ) : (
               <>
-                Get Verified
+                Get Verified — CA$2.00
                 <ArrowRight size={16} />
               </>
             )}
