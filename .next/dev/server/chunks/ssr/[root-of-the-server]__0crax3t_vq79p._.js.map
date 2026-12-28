@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 46, "column": 0}, "map": {"version":3,"sources":["file:///Users/adamsteenburg/syntrafit/syntrafit/components/layout/pwa/ServiceWorkerRegistration.tsx"],"sourcesContent":["\"use client\";\n\nimport { useEffect } from \"react\";\n\nexport default function ServiceWorkerRegistration() {\n  useEffect(() => {\n    if (\"serviceWorker\" in navigator) {\n      navigator.serviceWorker.register(\"/sw.js\").catch((error) => {\n        console.error(\"Service worker registration failed:\", error);\n      });\n    }\n  }, []);\n\n  return null;\n}\n"],"names":["ServiceWorkerRegistration","navigator","serviceWorker","register","catch","error","console"],"mappings":";;;;AAEA;AAFA;;AAIe,SAASA;IACtB,IAAA,kNAAS,EAAC;QACR,IAAI,mBAAmBC,WAAW;YAChCA,UAAUC,aAAa,CAACC,QAAQ,CAAC,UAAUC,KAAK,CAAC,CAACC;gBAChDC,QAAQD,KAAK,CAAC,uCAAuCA;YACvD;QACF;IACF,GAAG,EAAE;IAEL,OAAO;AACT"}}]
-}
