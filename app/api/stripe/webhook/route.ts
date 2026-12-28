@@ -34,11 +34,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+    const webhookSecrets = [
+      process.env.STRIPE_WEBHOOK_SECRET_LIVE,
+      process.env.STRIPE_WEBHOOK_SECRET_TEST,
+      process.env.STRIPE_WEBHOOK_SECRET,
+    ].filter((secret): secret is string => Boolean(secret));
 
-    if (!webhookSecret) {
+    if (webhookSecrets.length === 0) {
       return NextResponse.json(
-        { error: "Webhook secret is not configured." },
+        { error: "No Stripe webhook secrets are configured." },
         { status: 500 },
       );
     }
@@ -54,11 +58,23 @@ export async function POST(request: Request) {
 
     const rawBody = await request.text();
 
-    const event = stripe.webhooks.constructEvent(
-      rawBody,
-      signature,
-      webhookSecret,
-    );
+    let event: Stripe.Event | null = null;
+
+    for (const secret of webhookSecrets) {
+      try {
+        event = stripe.webhooks.constructEvent(rawBody, signature, secret);
+        break;
+      } catch {
+        // Try the next configured signing secret.
+      }
+    }
+
+    if (!event) {
+      return NextResponse.json(
+        { error: "Invalid Stripe webhook signature." },
+        { status: 400 },
+      );
+    }
 
     eventId = event.id;
     supabase = createAdminClient();
