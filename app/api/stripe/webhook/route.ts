@@ -147,22 +147,34 @@ export async function POST(request: Request) {
     // PROCESS STRIPE EVENT
     switch (event.type) {
       // IDENTITY VERIFIED
+
+      // IDENTITY VERIFIED
       case "identity.verification_session.verified": {
         const session = event.data.object;
-        const userId = session.metadata?.supabase_user_id;
+        const userId =
+          session.metadata?.supabase_user_id || session.client_reference_id;
 
-        if (!userId) break;
+        if (!userId) {
+          throw new Error("Verified Identity session is missing its user ID.");
+        }
 
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("profiles")
           .update({
             verification_status: "verified",
             updated_at: new Date().toISOString(),
           })
           .eq("id", userId)
-          .eq("identity_verification_session_id", session.id);
+          .eq("identity_verification_session_id", session.id)
+          .select("id")
+          .maybeSingle();
 
         if (error) throw error;
+        if (!data) {
+          throw new Error(
+            `No matching profile found for verified Identity session ${session.id}.`,
+          );
+        }
 
         break;
       }
@@ -170,20 +182,30 @@ export async function POST(request: Request) {
       // IDENTITY REQUIRES INPUT
       case "identity.verification_session.requires_input": {
         const session = event.data.object;
-        const userId = session.metadata?.supabase_user_id;
+        const userId =
+          session.metadata?.supabase_user_id || session.client_reference_id;
 
-        if (!userId) break;
+        if (!userId) {
+          throw new Error("Identity session is missing its user ID.");
+        }
 
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("profiles")
           .update({
             verification_status: "requires_input",
             updated_at: new Date().toISOString(),
           })
           .eq("id", userId)
-          .eq("identity_verification_session_id", session.id);
+          .eq("identity_verification_session_id", session.id)
+          .select("id")
+          .maybeSingle();
 
         if (error) throw error;
+        if (!data) {
+          throw new Error(
+            `No matching profile found for Identity session ${session.id}.`,
+          );
+        }
 
         break;
       }
@@ -191,25 +213,33 @@ export async function POST(request: Request) {
       // IDENTITY CANCELED
       case "identity.verification_session.canceled": {
         const session = event.data.object;
-        const userId = session.metadata?.supabase_user_id;
+        const userId =
+          session.metadata?.supabase_user_id || session.client_reference_id;
 
-        if (!userId) break;
+        if (!userId) {
+          throw new Error("Canceled Identity session is missing its user ID.");
+        }
 
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("profiles")
           .update({
             verification_status: "unverified",
             updated_at: new Date().toISOString(),
           })
           .eq("id", userId)
-          .eq("identity_verification_session_id", session.id);
+          .eq("identity_verification_session_id", session.id)
+          .select("id")
+          .maybeSingle();
 
         if (error) throw error;
+        if (!data) {
+          throw new Error(
+            `No matching profile found for canceled Identity session ${session.id}.`,
+          );
+        }
 
         break;
       }
-
-      // CHECKOUT COMPLETED
 
       // CHECKOUT COMPLETED
       case "checkout.session.completed": {
