@@ -229,6 +229,7 @@ export default function ProfilePage() {
   const [isPrivate, setIsPrivate] = useState(false);
   const [privacyDrawerOpen, setPrivacyDrawerOpen] = useState(false);
   const [privacySettingsOpen, setPrivacySettingsOpen] = useState(false);
+  const [passwordSettingsOpen, setPasswordSettingsOpen] = useState(false);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [heightCm, setHeightCm] = useState<number | null>(null);
   const [weightKg, setWeightKg] = useState<number | null>(null);
@@ -1421,7 +1422,155 @@ export default function ProfilePage() {
           {/* ACCOUNT */}
 
           <aside className='absolute right-0 top-0 flex h-full w-[88%] max-w-sm flex-col border-l border-white/10 bg-[#111111] p-6 shadow-2xl'>
-            {!privacySettingsOpen ? (
+            {passwordSettingsOpen ? (
+              <div className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
+                <div className='mb-8 flex items-center justify-between'>
+                  <div className='flex items-center gap-3'>
+                    <button
+                      type='button'
+                      aria-label='Back to Account Settings'
+                      onClick={() => setPasswordSettingsOpen(false)}
+                      className='rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white'
+                    >
+                      ←
+                    </button>
+                    <h2 className='text-lg font-semibold text-white'>
+                      Change Password
+                    </h2>
+                  </div>
+                  <button
+                    type='button'
+                    aria-label='Close settings menu'
+                    onClick={() => setPrivacyDrawerOpen(false)}
+                    className='rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white'
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+
+                <form
+                  onSubmit={changePassword}
+                  className='space-y-5'
+                >
+                  <div>
+                    <label className={labelClass}>Current Password</label>
+                    <div className='relative'>
+                      <input
+                        type={showCurrentPassword ? "text" : "password"}
+                        autoComplete='current-password'
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        className={`${inputClass} pr-12`}
+                        placeholder='Enter current password'
+                        required
+                      />
+                      <button
+                        type='button'
+                        onClick={() =>
+                          setShowCurrentPassword((current) => !current)
+                        }
+                        className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400'
+                      >
+                        {showCurrentPassword ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>New Password</label>
+                    <div className='relative'>
+                      <input
+                        type={showNewPassword ? "text" : "password"}
+                        autoComplete='new-password'
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className={`${inputClass} pr-12`}
+                        placeholder='Enter new password'
+                        minLength={8}
+                        required
+                      />
+                      <button
+                        type='button'
+                        onClick={() =>
+                          setShowNewPassword((current) => !current)
+                        }
+                        className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400'
+                      >
+                        {showNewPassword ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </div>
+                    <p className='mt-2 text-xs text-zinc-500'>
+                      Minimum 8 characters.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Confirm New Password</label>
+                    <div className='relative'>
+                      <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        autoComplete='new-password'
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className={`${inputClass} pr-12`}
+                        placeholder='Confirm new password'
+                        minLength={8}
+                        required
+                      />
+                      <button
+                        type='button'
+                        onClick={() =>
+                          setShowConfirmPassword((current) => !current)
+                        }
+                        className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400'
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {passwordError && (
+                    <p className='text-sm text-red-400'>{passwordError}</p>
+                  )}
+
+                  {passwordSuccess && (
+                    <p className='text-sm text-emerald-400'>
+                      {passwordSuccess}
+                    </p>
+                  )}
+
+                  <button
+                    type='submit'
+                    disabled={changingPassword}
+                    className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/15 disabled:opacity-50'
+                  >
+                    {changingPassword ? (
+                      <Loader2
+                        size={18}
+                        className='animate-spin'
+                      />
+                    ) : (
+                      <ShieldCheck size={18} />
+                    )}
+                    {changingPassword
+                      ? "Updating Password..."
+                      : "Update Password"}
+                  </button>
+                </form>
+              </div>
+            ) : !privacySettingsOpen ? (
               <>
                 <div className='mb-8 flex items-center justify-between border-b border-white/10'>
                   <h2 className='text-lg font-semibold text-white'>
@@ -1448,6 +1597,16 @@ export default function ProfilePage() {
                 >
                   <span className='font-medium text-white'>
                     Privacy Settings
+                  </span>
+                  <span className='text-xl text-zinc-400'>›</span>
+                </button>
+                <button
+                  type='button'
+                  onClick={() => setPasswordSettingsOpen(true)}
+                  className='mb-4 flex w-full items-center justify-between p-4 text-left'
+                >
+                  <span className='font-medium text-white'>
+                    Change Password
                   </span>
                   <span className='text-xl text-zinc-400'>›</span>
                 </button>
