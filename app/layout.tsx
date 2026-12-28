@@ -17,15 +17,41 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SyntraFit | Train Smarter. Become Stronger.",
+  metadataBase: new URL("https://syntrafit.app"),
+
+  title: {
+    default: "SyntraFit | Train Smarter. Become Stronger.",
+    template: "%s | SyntraFit",
+  },
+
   description:
-    "Intelligent workout planning, personalized fitness and performance tracking. Unlock your potential with SyntraFit.",
+    "SyntraFit is a fitness platform for personalized workout planning, strength training, exercise tracking and performance progress.",
+
   applicationName: "SyntraFit",
+
   manifest: "/manifest.json",
+
   appleWebApp: {
     capable: true,
     title: "SyntraFit",
     statusBarStyle: "black-translucent",
+  },
+
+  openGraph: {
+    type: "website",
+    locale: "en_CA",
+    siteName: "SyntraFit",
+    title: "SyntraFit | Train Smarter. Become Stronger.",
+    description:
+      "Personalized workout planning, strength training and performance tracking. Train smarter with SyntraFit.",
+    url: "https://syntrafit.app",
+  },
+
+  twitter: {
+    card: "summary",
+    title: "SyntraFit | Train Smarter. Become Stronger.",
+    description:
+      "Personalized workout planning, strength training and performance tracking.",
   },
 };
 
