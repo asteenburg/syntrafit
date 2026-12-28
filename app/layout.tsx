@@ -18,25 +18,19 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://syntrafit.app"),
-
   title: {
     default: "SyntraFit | Train Smarter. Become Stronger.",
     template: "%s | SyntraFit",
   },
-
   description:
-    "SyntraFit is a fitness platform for personalized workout planning, strength training, exercise tracking and performance progress.",
-
+    "Intelligent workout planning, personalized fitness and performance tracking. Build strength, track your progress and train smarter with SyntraFit.",
   applicationName: "SyntraFit",
-
   manifest: "/manifest.json",
-
   appleWebApp: {
     capable: true,
     title: "SyntraFit",
     statusBarStyle: "black-translucent",
   },
-
   openGraph: {
     type: "website",
     locale: "en_CA",
@@ -46,9 +40,8 @@ export const metadata: Metadata = {
       "Personalized workout planning, strength training and performance tracking. Train smarter with SyntraFit.",
     url: "https://syntrafit.app",
   },
-
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "SyntraFit | Train Smarter. Become Stronger.",
     description:
       "Personalized workout planning, strength training and performance tracking.",
