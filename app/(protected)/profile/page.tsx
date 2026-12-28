@@ -19,6 +19,8 @@ import {
   Ruler,
   ArrowRight,
   ShieldCheck,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -247,6 +249,83 @@ export default function ProfilePage() {
   const [startingVerification, setStartingVerification] = useState(false);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordSuccess, setPasswordSuccess] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
+  const changePassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    setPasswordError("");
+    setPasswordSuccess("");
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError("Please complete all password fields.");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setPasswordError("Password must contain at least 8 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError("New passwords do not match.");
+      return;
+    }
+
+    if (currentPassword === newPassword) {
+      setPasswordError(
+        "Your new password must be different from your current password.",
+      );
+      return;
+    }
+
+    if (!email) {
+      setPasswordError(
+        "Unable to verify your account email. Please sign in again.",
+      );
+      return;
+    }
+
+    setChangingPassword(true);
+
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password: currentPassword,
+      });
+
+      if (signInError) {
+        throw new Error("Your current password is incorrect.");
+      }
+
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (updateError) throw updateError;
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordSuccess("Your password has been updated successfully.");
+    } catch (err) {
+      setPasswordError(
+        err instanceof Error
+          ? err.message
+          : "Unable to update your password. Please try again.",
+      );
+    } finally {
+      setChangingPassword(false);
+    }
+  };
 
   useEffect(() => {
     async function loadProfile() {
@@ -1152,6 +1231,144 @@ export default function ProfilePage() {
             />
           </button>
         </div>
+
+        <section className='mt-6 rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6'>
+          <div className='mb-6 flex items-center gap-3'>
+            <div className='rounded-xl bg-white/5 p-3'>
+              <ShieldCheck
+                size={22}
+                className='text-zinc-300'
+              />
+            </div>
+            <div>
+              <h2 className='font-semibold text-white'>Password & Security</h2>
+              <p className='mt-1 text-xs text-zinc-400'>
+                Update your account password.
+              </p>
+            </div>
+          </div>
+
+          <form
+            onSubmit={changePassword}
+            className='max-w-xl space-y-5'
+          >
+            <div>
+              <label className={labelClass}>Current Password</label>
+              <div className='relative'>
+                <input
+                  type={showCurrentPassword ? "text" : "password"}
+                  autoComplete='current-password'
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className={`${inputClass} pr-12`}
+                  placeholder='Enter current password'
+                  required
+                />
+                <button
+                  type='button'
+                  onClick={() => setShowCurrentPassword((current) => !current)}
+                  aria-label={
+                    showCurrentPassword
+                      ? "Hide current password"
+                      : "Show current password"
+                  }
+                  className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-white'
+                >
+                  {showCurrentPassword ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className={labelClass}>New Password</label>
+              <div className='relative'>
+                <input
+                  type={showNewPassword ? "text" : "password"}
+                  autoComplete='new-password'
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className={`${inputClass} pr-12`}
+                  placeholder='Enter new password'
+                  minLength={8}
+                  required
+                />
+                <button
+                  type='button'
+                  onClick={() => setShowNewPassword((current) => !current)}
+                  aria-label={
+                    showNewPassword ? "Hide new password" : "Show new password"
+                  }
+                  className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-white'
+                >
+                  {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              <p className='mt-2 text-xs text-zinc-500'>
+                Must contain at least 8 characters.
+              </p>
+            </div>
+
+            <div>
+              <label className={labelClass}>Confirm New Password</label>
+              <div className='relative'>
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  autoComplete='new-password'
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className={`${inputClass} pr-12`}
+                  placeholder='Confirm new password'
+                  minLength={8}
+                  required
+                />
+                <button
+                  type='button'
+                  onClick={() => setShowConfirmPassword((current) => !current)}
+                  aria-label={
+                    showConfirmPassword
+                      ? "Hide confirmation password"
+                      : "Show confirmation password"
+                  }
+                  className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-white'
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {passwordError && (
+              <p className='text-sm text-red-400'>{passwordError}</p>
+            )}
+
+            {passwordSuccess && (
+              <p className='text-sm text-emerald-400'>{passwordSuccess}</p>
+            )}
+
+            <button
+              type='submit'
+              disabled={changingPassword}
+              className='flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-50'
+            >
+              {changingPassword ? (
+                <Loader2
+                  size={18}
+                  className='animate-spin'
+                />
+              ) : (
+                <ShieldCheck size={18} />
+              )}
+              {changingPassword ? "Updating Password..." : "Update Password"}
+            </button>
+          </form>
+        </section>
 
         <p className='mt-3 text-xs leading-relaxed text-amber-400/80'>
           Privacy controls are being rolled out. Selecting Private saves your
