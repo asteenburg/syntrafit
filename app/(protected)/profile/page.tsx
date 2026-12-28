@@ -563,7 +563,24 @@ export default function ProfilePage() {
       }
 
       if (result.alreadyPaid) {
-        await startIdentityVerification();
+        const verificationResponse = await fetch("/api/stripe/identity", {
+          method: "POST",
+        });
+
+        const verificationResult = await verificationResponse.json();
+
+        if (!verificationResponse.ok) {
+          throw new Error(
+            verificationResult.error ||
+              "Unable to start identity verification.",
+          );
+        }
+
+        if (!verificationResult.url) {
+          throw new Error("Stripe did not return a verification URL.");
+        }
+
+        window.location.assign(verificationResult.url);
         return;
       }
 
