@@ -406,6 +406,12 @@ export async function POST(request: Request) {
               : null,
             subscription_cancel_at_period_end:
               subscription.cancel_at_period_end ?? false,
+            subscription_is_paused: Boolean(subscription.pause_collection),
+            subscription_paused_until: subscription.pause_collection?.resumes_at
+              ? new Date(
+                  subscription.pause_collection.resumes_at * 1000,
+                ).toISOString()
+              : null,
             ...(subscription.status === "active"
               ? {
                   subscription_grace_period_started_at: null,
@@ -469,6 +475,8 @@ export async function POST(request: Request) {
                 ).toISOString()
               : null,
             subscription_cancel_at_period_end: false,
+            subscription_is_paused: false,
+            subscription_paused_until: null,
             updated_at: new Date().toISOString(),
           })
           .eq("id", userId);

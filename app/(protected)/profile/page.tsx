@@ -390,10 +390,23 @@ export default function ProfilePage() {
           new Date(profile.subscription_current_period_end).getTime() >
             Date.now();
 
+        const scheduledCancellationStillPaid =
+          profile.subscription_cancel_at_period_end === true &&
+          Boolean(
+            profile.subscription_current_period_end &&
+            new Date(profile.subscription_current_period_end).getTime() >
+              Date.now(),
+          );
+
+        const pauseOverridesEntitlement =
+          profile.subscription_is_paused === true &&
+          !scheduledCancellationStillPaid;
+
         const subscriptionEntitled =
-          profile.subscription_status === "active" ||
-          paymentWarning ||
-          cancellationStillPaid;
+          (profile.subscription_status === "active" ||
+            paymentWarning ||
+            cancellationStillPaid) &&
+          !pauseOverridesEntitlement;
 
         setIsPaymentWarning(
           profile.verification_status === "verified" && paymentWarning,
