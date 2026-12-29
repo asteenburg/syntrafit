@@ -407,7 +407,10 @@ export async function POST(request: Request) {
             subscription_cancel_at_period_end:
               subscription.cancel_at_period_end ?? false,
             ...(subscription.status === "active"
-              ? { subscription_grace_period_started_at: null }
+              ? {
+                  subscription_grace_period_started_at: null,
+                  subscription_access_revoked_at: null,
+                }
               : {}),
             updated_at: new Date().toISOString(),
           })
