@@ -218,8 +218,7 @@ export default function ProfilePage() {
 
   const [userId, setUserId] = useState("");
   const [badges, setBadges] = useState<ProfileBadge[]>([]);
-  const [isIdentityVerified, setIsIdentityVerified] = useState(false);
-  const [hasVerifiedEntitlement, setHasVerifiedEntitlement] = useState(false);
+
   const [isPaymentWarning, setIsPaymentWarning] = useState(false);
   const [email, setEmail] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -236,7 +235,7 @@ export default function ProfilePage() {
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [heightCm, setHeightCm] = useState<number | null>(null);
   const [weightKg, setWeightKg] = useState<number | null>(null);
-
+  const [hasVerifiedEntitlement, setHasVerifiedEntitlement] = useState(false);
   const [experienceLevel, setExperienceLevel] = useState("beginner");
 
   const [fitnessGoal, setFitnessGoal] = useState("");
@@ -250,8 +249,7 @@ export default function ProfilePage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [startingVerification, setStartingVerification] = useState(false);
-  const [startingSubscription, setStartingSubscription] = useState(false);
+
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -371,7 +369,6 @@ export default function ProfilePage() {
         }
 
         const profile = profileResult.data;
-        setIsIdentityVerified(profile.verification_status === "verified");
 
         const graceStarted = profile.subscription_grace_period_started_at
           ? new Date(profile.subscription_grace_period_started_at).getTime()
@@ -456,58 +453,6 @@ export default function ProfilePage() {
     }
 
     loadProfile();
-
-    const paymentStatus = new URLSearchParams(window.location.search).get(
-      "identity_payment",
-    );
-
-    if (paymentStatus === "cancelled") {
-      setError("Identity verification payment was cancelled.");
-      window.history.replaceState({}, "", "/profile");
-    }
-
-    if (paymentStatus === "success") {
-      window.history.replaceState({}, "", "/profile");
-
-      async function confirmIdentityPayment() {
-        try {
-          const {
-            data: { user },
-          } = await supabase.auth.getUser();
-
-          if (!user) return;
-
-          for (let attempt = 0; attempt < 15; attempt++) {
-            const { data, error: paymentError } = await supabase
-              .from("profiles")
-              .select("identity_verification_paid")
-              .eq("id", user.id)
-              .single();
-
-            if (paymentError) throw paymentError;
-
-            if (data?.identity_verification_paid) {
-              await startIdentityVerification();
-              return;
-            }
-
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-          }
-
-          setError(
-            "Your payment is still processing. Please wait a moment and try again.",
-          );
-        } catch (err) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to confirm your payment.",
-          );
-        }
-      }
-
-      confirmIdentityPayment();
-    }
   }, []);
 
   function toggleEquipment(value: string) {
@@ -579,133 +524,6 @@ export default function ProfilePage() {
       );
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function startIdentityPayment() {
-    if (startingVerification) return;
-
-    setStartingVerification(true);
-    setError("");
-    setSuccess("");
-
-    try {
-      const response = await fetch("/api/stripe/identity-payment", {
-        method: "POST",
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.error || "Unable to start identity verification payment.",
-        );
-      }
-
-      if (result.alreadyPaid) {
-        const verificationResponse = await fetch("/api/stripe/identity", {
-          method: "POST",
-        });
-
-        const verificationResult = await verificationResponse.json();
-
-        if (!verificationResponse.ok) {
-          throw new Error(
-            verificationResult.error ||
-              "Unable to start identity verification.",
-          );
-        }
-
-        if (!verificationResult.url) {
-          throw new Error("Stripe did not return a verification URL.");
-        }
-
-        window.location.assign(verificationResult.url);
-        return;
-      }
-
-      if (!result.url) {
-        throw new Error("Stripe did not return a checkout URL.");
-      }
-
-      window.location.assign(result.url);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to start identity verification payment.",
-      );
-      setStartingVerification(false);
-    }
-  }
-
-  async function startIdentityVerification() {
-    if (startingVerification) return;
-
-    setStartingVerification(true);
-    setError("");
-    setSuccess("");
-
-    try {
-      const response = await fetch("/api/stripe/identity", {
-        method: "POST",
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.error || "Unable to start identity verification.",
-        );
-      }
-
-      if (!result.url) {
-        throw new Error("Stripe did not return a verification URL.");
-      }
-
-      window.location.assign(result.url);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to start identity verification.",
-      );
-      setStartingVerification(false);
-    }
-  }
-
-  async function startSubscriptionCheckout() {
-    if (startingSubscription) return;
-
-    setStartingSubscription(true);
-    setError("");
-    setSuccess("");
-
-    try {
-      const response = await fetch("/api/stripe/checkout", {
-        method: "POST",
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.error || "Unable to start Verified subscription.",
-        );
-      }
-
-      if (!result.url) {
-        throw new Error("Stripe did not return a checkout URL.");
-      }
-
-      window.location.assign(result.url);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to start Verified subscription.",
-      );
-      setStartingSubscription(false);
     }
   }
 
@@ -1140,89 +958,6 @@ export default function ProfilePage() {
             Add Measurements
             <ArrowRight size={16} />
           </Link>
-        </section>
-
-        {/* VERIFIED BADGE */}
-
-        <section className={cardClass}>
-          <div className='mb-6 flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
-              <ShieldCheck
-                className='text-white'
-                size={23}
-              />
-            </div>
-
-            <div>
-              <h2 className='font-semibold'>SyntraFit Verified</h2>
-              <p className='text-xs text-zinc-500'>
-                Verify your identity and earn your badge
-              </p>
-            </div>
-          </div>
-
-          <p className='mb-6 text-sm leading-relaxed text-zinc-400'>
-            Confirm your identity to receive a verified badge on your SyntraFit
-            profile. Your badge remains active while your subscription is
-            maintained.
-          </p>
-
-          {isIdentityVerified ? (
-            <div className='flex w-full items-center justify-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm font-semibold text-white'>
-              <ShieldCheck size={16} />
-              Identity Verified
-            </div>
-          ) : (
-            <button
-              type='button'
-              onClick={startIdentityPayment}
-              disabled={startingVerification}
-              className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
-            >
-              {startingVerification ? (
-                <>
-                  <Loader2
-                    size={16}
-                    className='animate-spin'
-                  />
-                  Starting verification...
-                </>
-              ) : (
-                <>
-                  Get Verified — CA$2.00
-                  <ArrowRight size={16} />
-                </>
-              )}
-            </button>
-          )}
-
-          {isIdentityVerified && !hasVerifiedEntitlement && (
-            <button
-              type='button'
-              onClick={startSubscriptionCheckout}
-              disabled={startingSubscription}
-              className='mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
-            >
-              {startingSubscription ? (
-                <>
-                  <Loader2
-                    size={16}
-                    className='animate-spin'
-                  />
-                  Starting subscription...
-                </>
-              ) : (
-                <>
-                  Subscribe — CA$2.99/month
-                  <ArrowRight size={16} />
-                </>
-              )}
-            </button>
-          )}
-
-          <p className='mt-3 text-center text-xs text-zinc-500'>
-            Identity verification is securely handled by Stripe.
-          </p>
         </section>
 
         {/* FITNESS PREFERENCES */}
@@ -1729,6 +1464,14 @@ export default function ProfilePage() {
                     <X size={20} />
                   </button>
                 </div>
+                <Link
+                  href='/subscription'
+                  onClick={() => setPrivacyDrawerOpen(false)}
+                  className='mb-4 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
+                >
+                  <span className='font-medium text-white'>Subscription</span>
+                  <span className='text-xl text-zinc-400'>›</span>
+                </Link>
                 <div className='mt-4 mb-4 pt-4'>
                   <h2 className='text-lg font-semibold text-white'>
                     Privacy & Security

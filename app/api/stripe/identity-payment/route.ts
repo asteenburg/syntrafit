@@ -88,8 +88,8 @@ export async function POST() {
           payment_purpose: "identity_verification_fee",
         },
       },
-      success_url: `${appUrl}/profile?identity_payment=success`,
-      cancel_url: `${appUrl}/profile?identity_payment=cancelled`,
+      success_url: `${appUrl}/subscription?identity_payment=success`,
+      cancel_url: `${appUrl}/subscription?identity_payment=cancelled`,
     });
 
     if (!session.url) {

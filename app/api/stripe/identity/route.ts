@@ -79,7 +79,7 @@ export async function POST() {
           require_matching_selfie: true,
         },
       },
-      return_url: `${appUrl}/profile?verification=returned`,
+      return_url: `${appUrl}/subscription?verification=returned`,
     });
 
     const { error: updateError } = await supabase

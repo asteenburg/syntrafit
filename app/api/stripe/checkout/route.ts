@@ -68,8 +68,8 @@ export async function POST(request: Request) {
           supabase_user_id: user.id,
         },
       },
-      success_url: `${appUrl}/profile?checkout=success`,
-      cancel_url: `${appUrl}/profile?checkout=cancelled`,
+      success_url: `${appUrl}/subscription?checkout=success`,
+      cancel_url: `${appUrl}/subscription?checkout=cancelled`,
     });
 
     if (!session.url) {
