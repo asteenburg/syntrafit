@@ -27,6 +27,7 @@ type SubscriptionProfile = {
   subscription_access_revoked_at: string | null;
   stripe_customer_id: string | null;
   subscription_is_paused: boolean | null;
+  subscription_pause_at: string | null;
   subscription_paused_until: string | null;
 };
 
@@ -51,7 +52,7 @@ export default function SubscriptionPage() {
     const { data, error: profileError } = await supabase
       .from("profiles")
       .select(
-        "verification_status, identity_verification_paid, subscription_status, subscription_current_period_end, subscription_cancel_at_period_end, subscription_grace_period_started_at, subscription_access_revoked_at, stripe_customer_id, subscription_is_paused, subscription_paused_until",
+        "verification_status, identity_verification_paid, subscription_status, subscription_current_period_end, subscription_cancel_at_period_end, subscription_grace_period_started_at, subscription_access_revoked_at, stripe_customer_id, subscription_is_paused, subscription_pause_at, subscription_paused_until",
       )
       .eq("id", user.id)
       .single();
@@ -388,6 +389,12 @@ export default function SubscriptionPage() {
   const cancellationScheduled =
     profile?.subscription_cancel_at_period_end === true;
 
+  const pauseScheduled =
+    Boolean(
+      profile?.subscription_pause_at &&
+      new Date(profile.subscription_pause_at).getTime() > Date.now(),
+    ) && !profile?.subscription_is_paused;
+
   const hasStripeCustomer = Boolean(profile?.stripe_customer_id);
 
   const periodEnd = profile?.subscription_current_period_end
@@ -542,13 +549,15 @@ export default function SubscriptionPage() {
                 ? "Identity verification required"
                 : cancellationScheduled
                   ? "Cancellation scheduled"
-                  : profile?.subscription_is_paused
-                    ? "Paused"
-                    : paymentWarning
-                      ? "Payment issue"
-                      : hasVerifiedEntitlement
-                        ? "Active"
-                        : "Not subscribed"}
+                  : pauseScheduled
+                    ? "Pause scheduled"
+                    : profile?.subscription_is_paused
+                      ? "Paused"
+                      : paymentWarning
+                        ? "Payment issue"
+                        : hasVerifiedEntitlement
+                          ? "Active"
+                          : "Not subscribed"}
             </span>
           </div>
 
@@ -556,6 +565,21 @@ export default function SubscriptionPage() {
             <p className='mt-3 text-sm text-zinc-400'>
               Your subscription is scheduled to end on {periodEnd}. Your
               Verified access remains available until then.
+            </p>
+          )}
+
+          {pauseScheduled && !cancellationScheduled && (
+            <p className='mt-3 text-sm text-zinc-400'>
+              Your subscription pause is scheduled to begin on{" "}
+              {new Date(profile!.subscription_pause_at!).toLocaleDateString(
+                "en-CA",
+                {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                },
+              )}
+              . Your SyntraFit Verified badge will remain available until then.
             </p>
           )}
 

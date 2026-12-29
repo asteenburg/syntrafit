@@ -406,12 +406,17 @@ export async function POST(request: Request) {
               : null,
             subscription_cancel_at_period_end:
               subscription.cancel_at_period_end ?? false,
-            subscription_is_paused: Boolean(subscription.pause_collection),
-            subscription_paused_until: subscription.pause_collection?.resumes_at
-              ? new Date(
-                  subscription.pause_collection.resumes_at * 1000,
-                ).toISOString()
-              : null,
+            ...(subscription.pause_collection
+              ? {
+                  subscription_is_paused: true,
+                  subscription_paused_until: subscription.pause_collection
+                    .resumes_at
+                    ? new Date(
+                        subscription.pause_collection.resumes_at * 1000,
+                      ).toISOString()
+                    : null,
+                }
+              : {}),
             ...(subscription.status === "active"
               ? {
                   subscription_grace_period_started_at: null,
@@ -455,6 +460,62 @@ export async function POST(request: Request) {
         break;
       }
 
+      // SUBSCRIPTION SCHEDULE UPDATED
+      case "subscription_schedule.updated": {
+        const eventSchedule = event.data.object;
+
+        const schedule = await stripe.subscriptionSchedules.retrieve(
+          eventSchedule.id,
+        );
+
+        const subscriptionId =
+          typeof schedule.subscription === "string"
+            ? schedule.subscription
+            : (schedule.subscription?.id ?? schedule.released_subscription);
+
+        if (!subscriptionId) break;
+
+        const subscription =
+          await stripe.subscriptions.retrieve(subscriptionId);
+
+        const userId = subscription.metadata?.supabase_user_id;
+        if (!userId) break;
+
+        const pauseSchedule =
+          schedule.pause_schedules[schedule.pause_schedules.length - 1] ?? null;
+
+        const pauseStatus = pauseSchedule?.pause.status.type;
+        const resumeStatus = pauseSchedule?.resume?.status.type;
+
+        const resumeCompleted = resumeStatus === "succeeded";
+
+        const hasPauseSchedule =
+          schedule.status === "active" &&
+          (pauseStatus === "scheduled" || pauseStatus === "succeeded") &&
+          !resumeCompleted;
+
+        const isPaused = hasPauseSchedule && pauseStatus === "succeeded";
+
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            subscription_pause_at: hasPauseSchedule
+              ? new Date(pauseSchedule.pause.pause_at * 1000).toISOString()
+              : null,
+            subscription_is_paused: isPaused,
+            subscription_paused_until:
+              hasPauseSchedule && pauseSchedule.resume
+                ? new Date(pauseSchedule.resume.resume_at * 1000).toISOString()
+                : null,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", userId);
+
+        if (error) throw error;
+
+        break;
+      }
+
       // SUBSCRIPTION DELETED
       case "customer.subscription.deleted": {
         const subscription = event.data.object;
@@ -477,6 +538,7 @@ export async function POST(request: Request) {
             subscription_cancel_at_period_end: false,
             subscription_is_paused: false,
             subscription_paused_until: null,
+            subscription_pause_at: null,
             updated_at: new Date().toISOString(),
           })
           .eq("id", userId);
