@@ -251,6 +251,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [startingVerification, setStartingVerification] = useState(false);
+  const [startingSubscription, setStartingSubscription] = useState(false);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -670,6 +671,41 @@ export default function ProfilePage() {
           : "Unable to start identity verification.",
       );
       setStartingVerification(false);
+    }
+  }
+
+  async function startSubscriptionCheckout() {
+    if (startingSubscription) return;
+
+    setStartingSubscription(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch("/api/stripe/checkout", {
+        method: "POST",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to start Verified subscription.",
+        );
+      }
+
+      if (!result.url) {
+        throw new Error("Stripe did not return a checkout URL.");
+      }
+
+      window.location.assign(result.url);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to start Verified subscription.",
+      );
+      setStartingSubscription(false);
     }
   }
 
@@ -1159,6 +1195,31 @@ export default function ProfilePage() {
               )}
             </button>
           )}
+
+          {isIdentityVerified && !hasVerifiedEntitlement && (
+            <button
+              type='button'
+              onClick={startSubscriptionCheckout}
+              disabled={startingSubscription}
+              className='mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
+            >
+              {startingSubscription ? (
+                <>
+                  <Loader2
+                    size={16}
+                    className='animate-spin'
+                  />
+                  Starting subscription...
+                </>
+              ) : (
+                <>
+                  Subscribe — CA$2.99/month
+                  <ArrowRight size={16} />
+                </>
+              )}
+            </button>
+          )}
+
           <p className='mt-3 text-center text-xs text-zinc-500'>
             Identity verification is securely handled by Stripe.
           </p>
