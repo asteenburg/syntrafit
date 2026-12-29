@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import NotificationSettings from "@/components/layout/pwa/NotificationSettings";
 import { createClient } from "@/lib/supabase/client";
-import SignOutButton from "@/components/layout/SignOutButton";
 import Link from "next/link";
 import {
   User,
@@ -18,9 +16,6 @@ import {
   X,
   Ruler,
   ArrowRight,
-  ShieldCheck,
-  Eye,
-  EyeOff,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -217,10 +212,9 @@ export default function ProfilePage() {
   };
 
   const [userId, setUserId] = useState("");
-  const [badges, setBadges] = useState<ProfileBadge[]>([]);
-
-  const [isPaymentWarning, setIsPaymentWarning] = useState(false);
   const [email, setEmail] = useState("");
+  const [badges, setBadges] = useState<ProfileBadge[]>([]);
+  const [isPaymentWarning, setIsPaymentWarning] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState("");
@@ -228,107 +222,21 @@ export default function ProfilePage() {
   const [avatarPath, setAvatarPath] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fullName, setFullName] = useState("");
-  const [isPrivate, setIsPrivate] = useState(false);
-  const [privacyDrawerOpen, setPrivacyDrawerOpen] = useState(false);
-  const [privacySettingsOpen, setPrivacySettingsOpen] = useState(false);
-  const [passwordSettingsOpen, setPasswordSettingsOpen] = useState(false);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [heightCm, setHeightCm] = useState<number | null>(null);
   const [weightKg, setWeightKg] = useState<number | null>(null);
   const [hasVerifiedEntitlement, setHasVerifiedEntitlement] = useState(false);
   const [experienceLevel, setExperienceLevel] = useState("beginner");
-
   const [fitnessGoal, setFitnessGoal] = useState("");
   const [duration, setDuration] = useState(45);
   const [workoutsPerWeek, setWorkoutsPerWeek] = useState(3);
-
   const [equipment, setEquipment] = useState<string[]>([]);
   const [muscleGroups, setMuscleGroups] = useState<string[]>([]);
-
   const [measurementSystem, setMeasurementSystem] = useState("imperial");
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [changingPassword, setChangingPassword] = useState(false);
-  const [passwordSuccess, setPasswordSuccess] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-
-  const changePassword = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    setPasswordError("");
-    setPasswordSuccess("");
-
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError("Please complete all password fields.");
-      return;
-    }
-
-    if (newPassword.length < 8) {
-      setPasswordError("Password must contain at least 8 characters.");
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setPasswordError("New passwords do not match.");
-      return;
-    }
-
-    if (currentPassword === newPassword) {
-      setPasswordError(
-        "Your new password must be different from your current password.",
-      );
-      return;
-    }
-
-    if (!email) {
-      setPasswordError(
-        "Unable to verify your account email. Please sign in again.",
-      );
-      return;
-    }
-
-    setChangingPassword(true);
-
-    try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password: currentPassword,
-      });
-
-      if (signInError) {
-        throw new Error("Your current password is incorrect.");
-      }
-
-      const { error: updateError } = await supabase.auth.updateUser({
-        password: newPassword,
-      });
-
-      if (updateError) throw updateError;
-
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setPasswordSuccess("Your password has been updated successfully.");
-    } catch (err) {
-      setPasswordError(
-        err instanceof Error
-          ? err.message
-          : "Unable to update your password. Please try again.",
-      );
-    } finally {
-      setChangingPassword(false);
-    }
-  };
 
   useEffect(() => {
     async function loadProfile() {
@@ -420,7 +328,6 @@ export default function ProfilePage() {
         const preferences = preferencesResult.data;
 
         setFullName(profile.full_name ?? "");
-        setIsPrivate(profile.is_private ?? false);
         const savedAvatarPath = profile.avatar_url ?? "";
         setAvatarPath(savedAvatarPath);
 
@@ -504,7 +411,7 @@ export default function ProfilePage() {
         .from("profiles")
         .update({
           full_name: fullName.trim() || null,
-          is_private: isPrivate,
+
           date_of_birth: dateOfBirth || null,
           height_cm: heightCm === null ? null : Number(heightCm.toFixed(2)),
           weight_kg: weightKg === null ? null : Number(weightKg.toFixed(2)),
@@ -1215,55 +1122,6 @@ export default function ProfilePage() {
         </section>
       </div>
 
-      <section className='mt-6 hidden p-5 md:block'>
-        <div className='mb-4'>
-          <h2 className='font-semibold text-white'>Account Privacy</h2>
-          <p className='mt-1 text-xs leading-relaxed text-zinc-500'>
-            Choose who can follow your account.
-          </p>
-        </div>
-
-        <div className='flex items-center justify-start rounded-xl border border-white/10 bg-black/20 p-4'>
-          <div>
-            <p className='font-semibold text-white'>
-              {isPrivate ? "Private Account" : "Public Account"}
-            </p>
-            <p className='mt-1 text-xs text-zinc-400'>
-              {isPrivate
-                ? "You will approve follow requests."
-                : "Anyone can follow you."}
-            </p>
-          </div>
-
-          <button
-            type='button'
-            role='switch'
-            aria-checked={isPrivate}
-            aria-label='Private account'
-            onClick={() => setIsPrivate((current) => !current)}
-            className={`ml-20 relative flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 ${
-              isPrivate ? "bg-[#FFFFFF]/10" : "bg-zinc-600"
-            }`}
-          >
-            <span
-              className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                isPrivate ? "translate-x-5" : "translate-x-0"
-              }`}
-            />
-          </button>
-        </div>
-
-        <p className='mt-3 text-xs leading-relaxed text-amber-400/80'>
-          Privacy controls are being rolled out. Selecting Private saves your
-          preference, but follow requests and private-content restrictions are
-          not active yet.
-        </p>
-      </section>
-
-      <div className='mt-6'>
-        <NotificationSettings userId={userId} />
-      </div>
-
       {/* SAVE BUTTON */}
 
       <div className='mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between'>
@@ -1289,327 +1147,6 @@ export default function ProfilePage() {
           {saving ? "Saving..." : "Save Profile"}
         </button>
       </div>
-      <button
-        type='button'
-        onClick={() => setPrivacyDrawerOpen(true)}
-        className='mt-6 flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#1c1c1c] p-5 text-left transition hover:bg-white/5 md:hidden'
-      >
-        <div>
-          <p className='font-semibold text-white'>Account Settings</p>
-          <p className='mt-1 text-xs text-zinc-400'>
-            Manage your account preferences
-          </p>
-        </div>
-        <span className='text-zinc-400'>›</span>
-      </button>
-      {privacyDrawerOpen && (
-        <div className='fixed inset-0 z-50 md:hidden'>
-          <button
-            type='button'
-            aria-label='Close privacy menu'
-            onClick={() => setPrivacyDrawerOpen(false)}
-            className='absolute inset-0 bg-black/70'
-          />
-
-          {/* ACCOUNT */}
-
-          <aside className='absolute right-0 top-0 flex h-full w-[88%] max-w-sm flex-col border-l border-white/10 bg-[#111111] p-6 shadow-2xl'>
-            {passwordSettingsOpen ? (
-              <div className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
-                <div className='mb-8 flex items-center justify-between'>
-                  <div className='flex items-center gap-3'>
-                    <button
-                      type='button'
-                      aria-label='Back to Account Settings'
-                      onClick={() => setPasswordSettingsOpen(false)}
-                      className='rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white'
-                    >
-                      ←
-                    </button>
-                    <h2 className='text-lg font-semibold text-white'>
-                      Change Password
-                    </h2>
-                  </div>
-                  <button
-                    type='button'
-                    aria-label='Close settings menu'
-                    onClick={() => setPrivacyDrawerOpen(false)}
-                    className='rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white'
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-
-                <form
-                  onSubmit={changePassword}
-                  className='space-y-5'
-                >
-                  <div>
-                    <label className={labelClass}>Current Password</label>
-                    <div className='relative'>
-                      <input
-                        type={showCurrentPassword ? "text" : "password"}
-                        autoComplete='current-password'
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        className={`${inputClass} pr-12`}
-                        placeholder='Enter current password'
-                        required
-                      />
-                      <button
-                        type='button'
-                        onClick={() =>
-                          setShowCurrentPassword((current) => !current)
-                        }
-                        className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400'
-                      >
-                        {showCurrentPassword ? (
-                          <EyeOff size={18} />
-                        ) : (
-                          <Eye size={18} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>New Password</label>
-                    <div className='relative'>
-                      <input
-                        type={showNewPassword ? "text" : "password"}
-                        autoComplete='new-password'
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        className={`${inputClass} pr-12`}
-                        placeholder='Enter new password'
-                        minLength={8}
-                        required
-                      />
-                      <button
-                        type='button'
-                        onClick={() =>
-                          setShowNewPassword((current) => !current)
-                        }
-                        className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400'
-                      >
-                        {showNewPassword ? (
-                          <EyeOff size={18} />
-                        ) : (
-                          <Eye size={18} />
-                        )}
-                      </button>
-                    </div>
-                    <p className='mt-2 text-xs text-zinc-500'>
-                      Minimum 8 characters.
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Confirm New Password</label>
-                    <div className='relative'>
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        autoComplete='new-password'
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className={`${inputClass} pr-12`}
-                        placeholder='Confirm new password'
-                        minLength={8}
-                        required
-                      />
-                      <button
-                        type='button'
-                        onClick={() =>
-                          setShowConfirmPassword((current) => !current)
-                        }
-                        className='absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400'
-                      >
-                        {showConfirmPassword ? (
-                          <EyeOff size={18} />
-                        ) : (
-                          <Eye size={18} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {passwordError && (
-                    <p className='text-sm text-red-400'>{passwordError}</p>
-                  )}
-
-                  {passwordSuccess && (
-                    <p className='text-sm text-emerald-400'>
-                      {passwordSuccess}
-                    </p>
-                  )}
-
-                  <button
-                    type='submit'
-                    disabled={changingPassword}
-                    className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/15 disabled:opacity-50'
-                  >
-                    {changingPassword ? (
-                      <Loader2
-                        size={18}
-                        className='animate-spin'
-                      />
-                    ) : (
-                      <ShieldCheck size={18} />
-                    )}
-                    {changingPassword
-                      ? "Updating Password..."
-                      : "Update Password"}
-                  </button>
-                </form>
-              </div>
-            ) : !privacySettingsOpen ? (
-              <>
-                <div className='mb-8 flex items-center justify-between border-b border-white/10'>
-                  <h2 className='text-lg font-semibold text-white'>
-                    Account Settings
-                  </h2>
-                  <button
-                    type='button'
-                    aria-label='Close settings menu'
-                    onClick={() => setPrivacyDrawerOpen(false)}
-                    className='rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white'
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-                <Link
-                  href='/subscription'
-                  onClick={() => setPrivacyDrawerOpen(false)}
-                  className='mb-4 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4 text-left transition hover:bg-white/10'
-                >
-                  <span className='font-medium text-white'>Subscription</span>
-                  <span className='text-xl text-zinc-400'>›</span>
-                </Link>
-                <div className='mt-4 mb-4 pt-4'>
-                  <h2 className='text-lg font-semibold text-white'>
-                    Privacy & Security
-                  </h2>
-                </div>
-                <button
-                  type='button'
-                  onClick={() => setPrivacySettingsOpen(true)}
-                  className='mb-4 flex w-full items-center justify-between p-4 text-left'
-                >
-                  <span className='font-medium text-white'>
-                    Privacy Settings
-                  </span>
-                  <span className='text-xl text-zinc-400'>›</span>
-                </button>
-                <button
-                  type='button'
-                  onClick={() => setPasswordSettingsOpen(true)}
-                  className='mb-4 flex w-full items-center justify-between p-4 text-left'
-                >
-                  <span className='font-medium text-white'>
-                    Change Password
-                  </span>
-                  <span className='text-xl text-zinc-400'>›</span>
-                </button>
-                <div className='mt-4 border-t border-white/10 pt-4'>
-                  <Link
-                    href='/terms'
-                    onClick={() => setPrivacyDrawerOpen(false)}
-                    className='mt-3 flex w-full items-center justify-between p-4 text-left'
-                  >
-                    <span className='font-medium text-white'>
-                      Terms of Service
-                    </span>
-                  </Link>
-                  <Link
-                    href='/acceptable-use'
-                    onClick={() => setPrivacyDrawerOpen(false)}
-                    className='mt-3 flex w-full items-center justify-between p-4 text-left'
-                  >
-                    <span className='font-medium text-white'>
-                      Acceptable Use
-                    </span>
-                  </Link>
-                  <Link
-                    href='/privacy'
-                    onClick={() => setPrivacyDrawerOpen(false)}
-                    className='mt-3 flex w-full items-center justify-between p-4 text-left'
-                  >
-                    <span className='font-medium text-white'>
-                      Privacy Policy
-                    </span>
-                  </Link>
-                </div>
-                <div className='mt-4 border-t border-white/10 pt-4'>
-                  <SignOutButton />
-                </div>
-              </>
-            ) : (
-              <>
-                <div className='mb-8 flex items-center justify-between'>
-                  <div className='flex items-center gap-3'>
-                    <button
-                      type='button'
-                      aria-label='Back to Account Settings'
-                      onClick={() => setPrivacySettingsOpen(false)}
-                      className='rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white'
-                    >
-                      ←
-                    </button>
-                    <h2 className='text-lg font-semibold text-white'>
-                      Privacy Settings
-                    </h2>
-                  </div>
-
-                  <button
-                    type='button'
-                    aria-label='Close settings menu'
-                    onClick={() => setPrivacyDrawerOpen(false)}
-                    className='rounded-full p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white'
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-
-                <div className='flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-4'>
-                  <div>
-                    <p className='font-semibold text-white'>
-                      {isPrivate ? "Private Account" : "Public Account"}
-                    </p>
-                    <p className='mt-1 text-xs text-zinc-400'>
-                      {isPrivate
-                        ? "You will approve follow requests."
-                        : "Anyone can follow you."}
-                    </p>
-                  </div>
-
-                  <button
-                    type='button'
-                    role='switch'
-                    aria-checked={isPrivate}
-                    aria-label='Private account'
-                    onClick={() => setIsPrivate((current) => !current)}
-                    className={`relative flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 ${
-                      isPrivate ? "bg-[#FFFFFF]/10" : "bg-zinc-600"
-                    }`}
-                  >
-                    <span
-                      className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                        isPrivate ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                <p className='mt-4 text-xs leading-relaxed text-amber-400/80'>
-                  Privacy controls are being rolled out. Selecting Private saves
-                  your preference, but follow requests and private-content
-                  restrictions are not active yet.
-                </p>
-              </>
-            )}
-          </aside>
-        </div>
-      )}
     </main>
   );
 }
