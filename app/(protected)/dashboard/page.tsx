@@ -55,8 +55,8 @@ export default async function DashboardPage() {
     notificationsResult,
   ] = await Promise.all([
     supabase
-      .from("profiles")
-      .select("full_name, avatar_url, verification_status")
+      .from("public_profiles")
+      .select("full_name, avatar_url, has_verified_badge")
       .eq("id", user.id)
       .single(),
 
@@ -157,7 +157,7 @@ export default async function DashboardPage() {
   const userBadges = userBadgesResult.data ?? [];
   const followingCount = followingResult.count ?? 0;
   const followersCount = followersResult.count ?? 0;
-  const isVerified = profileResult.data?.verification_status === "verified";
+  const isVerified = profileResult.data?.has_verified_badge === true;
 
   let avatarUrl: string | null = null;
 

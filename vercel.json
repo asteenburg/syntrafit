@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/stripe/subscription-maintenance",
+      "schedule": "0 14 * * *"
+    }
+  ]
+}

@@ -219,6 +219,8 @@ export default function ProfilePage() {
   const [userId, setUserId] = useState("");
   const [badges, setBadges] = useState<ProfileBadge[]>([]);
   const [isIdentityVerified, setIsIdentityVerified] = useState(false);
+  const [hasVerifiedEntitlement, setHasVerifiedEntitlement] = useState(false);
+  const [isPaymentWarning, setIsPaymentWarning] = useState(false);
   const [email, setEmail] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -369,6 +371,41 @@ export default function ProfilePage() {
 
         const profile = profileResult.data;
         setIsIdentityVerified(profile.verification_status === "verified");
+
+        const graceStarted = profile.subscription_grace_period_started_at
+          ? new Date(profile.subscription_grace_period_started_at).getTime()
+          : null;
+
+        const withinGracePeriod =
+          graceStarted !== null &&
+          Date.now() - graceStarted < 7 * 24 * 60 * 60 * 1000;
+
+        const paymentWarning =
+          (profile.subscription_status === "past_due" ||
+            profile.subscription_status === "unpaid") &&
+          withinGracePeriod &&
+          !profile.subscription_access_revoked_at;
+
+        const cancellationStillPaid =
+          profile.subscription_status === "canceled" &&
+          profile.subscription_current_period_end &&
+          new Date(profile.subscription_current_period_end).getTime() >
+            Date.now();
+
+        const subscriptionEntitled =
+          profile.subscription_status === "active" ||
+          paymentWarning ||
+          cancellationStillPaid;
+
+        setIsPaymentWarning(
+          profile.verification_status === "verified" && paymentWarning,
+        );
+
+        setHasVerifiedEntitlement(
+          profile.verification_status === "verified" &&
+            subscriptionEntitled &&
+            !profile.subscription_access_revoked_at,
+        );
         const preferences = preferencesResult.data;
 
         setFullName(profile.full_name ?? "");
@@ -708,7 +745,8 @@ export default function ProfilePage() {
               {badge.badge_type === "founder" ? "Founder" : "Team"}
             </span>
           ))}
-          {isIdentityVerified && (
+
+          {hasVerifiedEntitlement && !isPaymentWarning && (
             <span
               title='SyntraFit Verified'
               className='inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-white'
@@ -733,6 +771,34 @@ export default function ProfilePage() {
                 />
               </svg>
               Verified
+            </span>
+          )}
+
+          {isPaymentWarning && (
+            <span
+              title='Payment required to maintain Verified access'
+              className='inline-flex items-center gap-1.5 rounded-full border border-yellow-500/30 bg-yellow-500/10 px-3 py-1.5 text-xs font-semibold text-yellow-400'
+            >
+              <svg
+                width='18'
+                height='18'
+                viewBox='0 0 24 24'
+                fill='none'
+                aria-hidden='true'
+              >
+                <path
+                  d='M12 2L3.5 5.2V11C3.5 16.4 7.1 21.1 12 22.5C16.9 21.1 20.5 16.4 20.5 11V5.2L12 2Z'
+                  fill='#EAB308'
+                />
+                <path
+                  d='M9 9L15 15M15 9L9 15'
+                  stroke='#FFFFFF'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                />
+              </svg>
+              Payment Required
             </span>
           )}
         </div>

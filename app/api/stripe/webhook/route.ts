@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendSubscriptionEmail } from "@/lib/email/subscription";
 
 export const runtime = "nodejs";
 
@@ -311,6 +312,17 @@ export async function POST(request: Request) {
             subscription_status: normalizeSubscriptionStatus(
               subscription.status,
             ),
+            subscription_current_period_end: subscription.items.data[0]
+              ? new Date(
+                  subscription.items.data[0].current_period_end * 1000,
+                ).toISOString()
+              : null,
+            subscription_cancel_at_period_end:
+              subscription.cancel_at_period_end ?? false,
+            subscription_grace_period_started_at:
+              subscription.status === "past_due"
+                ? new Date().toISOString()
+                : null,
             updated_at: new Date().toISOString(),
           })
           .eq("id", userId);
@@ -343,6 +355,17 @@ export async function POST(request: Request) {
             subscription_status: normalizeSubscriptionStatus(
               subscription.status,
             ),
+            subscription_current_period_end: subscription.items.data[0]
+              ? new Date(
+                  subscription.items.data[0].current_period_end * 1000,
+                ).toISOString()
+              : null,
+            subscription_cancel_at_period_end:
+              subscription.cancel_at_period_end ?? false,
+            subscription_grace_period_started_at:
+              subscription.status === "past_due"
+                ? new Date().toISOString()
+                : null,
             updated_at: new Date().toISOString(),
           })
           .eq("id", userId);
@@ -376,11 +399,49 @@ export async function POST(request: Request) {
             subscription_status: normalizeSubscriptionStatus(
               subscription.status,
             ),
+            subscription_current_period_end: subscription.items.data[0]
+              ? new Date(
+                  subscription.items.data[0].current_period_end * 1000,
+                ).toISOString()
+              : null,
+            subscription_cancel_at_period_end:
+              subscription.cancel_at_period_end ?? false,
+            ...(subscription.status === "active"
+              ? { subscription_grace_period_started_at: null }
+              : {}),
             updated_at: new Date().toISOString(),
           })
           .eq("id", userId);
 
         if (error) throw error;
+
+        if (
+          subscription.cancel_at_period_end &&
+          subscription.items.data[0]?.current_period_end
+        ) {
+          const periodEnd = new Date(
+            subscription.items.data[0].current_period_end * 1000,
+          ).toISOString();
+
+          await sendSubscriptionEmail({
+            userId,
+            notificationType: "subscription_cancelled",
+            dedupeKey: `subscription-cancelled:${periodEnd}`,
+            subject: "Your SyntraFit Verified subscription has been cancelled",
+            heading: "Subscription cancellation confirmed",
+            message: `Your SyntraFit Verified subscription is set to end on ${new Intl.DateTimeFormat(
+              "en-CA",
+              {
+                timeZone: "America/Toronto",
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              },
+            ).format(
+              new Date(periodEnd),
+            )}. Your Verified subscription access will remain available until that date.`,
+          });
+        }
 
         break;
       }
@@ -399,6 +460,12 @@ export async function POST(request: Request) {
             stripe_subscription_id: subscription.id,
             stripe_price_id: null,
             subscription_status: "canceled",
+            subscription_current_period_end: subscription.items.data[0]
+              ? new Date(
+                  subscription.items.data[0].current_period_end * 1000,
+                ).toISOString()
+              : null,
+            subscription_cancel_at_period_end: false,
             updated_at: new Date().toISOString(),
           })
           .eq("id", userId);
@@ -435,6 +502,8 @@ export async function POST(request: Request) {
             subscription_status: normalizeSubscriptionStatus(
               subscription.status,
             ),
+            subscription_grace_period_started_at: null,
+            subscription_access_revoked_at: null,
             updated_at: new Date().toISOString(),
           })
           .eq("stripe_subscription_id", subscriptionId);
@@ -465,17 +534,40 @@ export async function POST(request: Request) {
         const subscription =
           await stripe.subscriptions.retrieve(subscriptionId);
 
+        const { data: existingProfile, error: profileLookupError } =
+          await supabase
+            .from("profiles")
+            .select("id, subscription_grace_period_started_at")
+            .eq("stripe_subscription_id", subscriptionId)
+            .maybeSingle();
+
+        if (profileLookupError) throw profileLookupError;
+
         const { error } = await supabase
           .from("profiles")
           .update({
             subscription_status: normalizeSubscriptionStatus(
               subscription.status,
             ),
-            updated_at: new Date().toISOString(),
+            subscription_grace_period_started_at:
+              existingProfile?.subscription_grace_period_started_at ??
+              new Date().toISOString(),
           })
           .eq("stripe_subscription_id", subscriptionId);
 
         if (error) throw error;
+
+        if (existingProfile?.id) {
+          await sendSubscriptionEmail({
+            userId: existingProfile.id,
+            notificationType: "payment_failed",
+            dedupeKey: `payment-failed:${invoice.id}`,
+            subject: "Payment failed: your SyntraFit Verified subscription",
+            heading: "We couldn't process your payment",
+            message:
+              "Your SyntraFit Verified subscription payment was unsuccessful. Your seven-day grace period has started. Please update your payment method in your account settings to avoid losing your Verified subscription access.",
+          });
+        }
 
         break;
       }

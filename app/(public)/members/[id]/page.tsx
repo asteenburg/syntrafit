@@ -18,6 +18,7 @@ interface MemberProfile {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
+  has_verified_badge: boolean;
 }
 
 interface MemberBadge {
@@ -101,7 +102,7 @@ export default async function MemberProfilePage({
   ] = await Promise.all([
     supabase
       .from("public_profiles")
-      .select("id, full_name, avatar_url")
+      .select("id, full_name, avatar_url, has_verified_badge")
       .eq("id", id)
       .maybeSingle(),
 
@@ -211,8 +212,21 @@ export default async function MemberProfilePage({
             <p className='mt-1 text-sm text-[#8E8E93]'>SyntraFit Member</p>
             {user && user.id !== id && <FollowButton memberId={id} />}
 
-            {badges.length > 0 && (
+            {(badges.length > 0 || profile.has_verified_badge) && (
               <div className='mt-5 flex flex-wrap justify-center gap-3'>
+                {profile.has_verified_badge && (
+                  <div
+                    title='SyntraFit Verified'
+                    className='inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-3 py-1.5 text-sm font-semibold text-white'
+                  >
+                    <ShieldCheck
+                      size={19}
+                      className='text-blue-400'
+                      strokeWidth={2.5}
+                    />
+                    Verified
+                  </div>
+                )}
                 {badges.map((badge) => {
                   const label =
                     badge.badge_type === "founder" ? "Founder" : "Team";
