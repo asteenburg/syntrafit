@@ -29,6 +29,8 @@ import {
   BarChart,
   ComposedChart,
   Cell,
+  PieChart,
+  Pie,
 } from "recharts";
 
 const supabase = createClient();
@@ -67,6 +69,18 @@ interface PerformanceHistory {
   weight_kg: number | null;
   duration_seconds: number | null;
   distance_meters: number | null;
+}
+
+interface CompletedWorkout {
+  id: string;
+  completed_at: string | null;
+  duration_seconds: number | null;
+}
+
+interface AnalyticsPerformanceHistory extends PerformanceHistory {
+  exercise_id: string;
+  muscle_group: string;
+  tracking_type: ExerciseHistory["tracking_type"];
 }
 interface PersonalRecord {
   user_id: string;
@@ -170,6 +184,14 @@ export default function ProgressPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // HISTORICAL ANALYTICS STATE
+  const [completedWorkouts, setCompletedWorkouts] = useState<
+    CompletedWorkout[]
+  >([]);
+  const [analyticsHistory, setAnalyticsHistory] = useState<
+    AnalyticsPerformanceHistory[]
+  >([]);
 
   // EXERCISE HISTORY STATE
 
@@ -334,6 +356,7 @@ export default function ProgressPage() {
         }
 
         const completedWorkouts = workoutResult.data ?? [];
+        setCompletedWorkouts(completedWorkouts);
 
         const historicalRecords = recordsResult.data ?? [];
         setPersonalRecords(historicalRecords);
@@ -540,13 +563,31 @@ export default function ProgressPage() {
               }
             }
 
-            return qualifyingWorkouts.size >= 2 ? exercise.id : null;
+            return {
+              exerciseId: exercise.id,
+              exercise,
+              history: (data ?? []) as PerformanceHistory[],
+              eligible: qualifyingWorkouts.size >= 2,
+            };
           }),
         );
 
         if (!cancelled) {
           setEligibleExerciseIds(
-            results.filter((id): id is string => id !== null),
+            results
+              .filter((result) => result.eligible)
+              .map((result) => result.exerciseId),
+          );
+
+          setAnalyticsHistory(
+            results.flatMap(({ exercise, history }) =>
+              history.map((set) => ({
+                ...set,
+                exercise_id: exercise.id,
+                muscle_group: exercise.muscle_group,
+                tracking_type: exercise.tracking_type,
+              })),
+            ),
           );
         }
       } catch (error) {
@@ -578,6 +619,219 @@ export default function ProgressPage() {
     }
   }, [eligibilityLoading, eligibleExerciseIds, selectedExerciseId]);
 
+  // TRAINING DISTRIBUTION
+  const trainingDistribution = Object.entries(
+    analyticsHistory.reduce<Record<string, number>>((groups, set) => {
+      if (set.tracking_type === "reps_weight" || set.tracking_type === "reps") {
+        if (Number(set.reps) > 0) {
+          const group = set.muscle_group || "Other";
+          groups[group] = (groups[group] ?? 0) + 1;
+        }
+      } else if (
+        set.tracking_type === "duration" &&
+        Number(set.duration_seconds) > 0
+      ) {
+        const group = set.muscle_group || "Other";
+        groups[group] = (groups[group] ?? 0) + 1;
+      } else if (
+        set.tracking_type === "distance" &&
+        Number(set.distance_meters) > 0
+      ) {
+        const group = set.muscle_group || "Other";
+        groups[group] = (groups[group] ?? 0) + 1;
+      }
+
+      return groups;
+    }, {}),
+  ).map(([name, value]) => ({ name, value }));
+
+  const totalDistributionSets = trainingDistribution.reduce(
+    (total, group) => total + group.value,
+    0,
+  );
+
+  // WEEKLY CONSISTENCY
+  const weeklyConsistency = Array.from({ length: 4 }, (_, index) => {
+    const weekStart = new Date();
+    weekStart.setHours(0, 0, 0, 0);
+
+    const day = weekStart.getDay();
+    weekStart.setDate(
+      weekStart.getDate() - (day === 0 ? 6 : day - 1) - 7 * (3 - index),
+    );
+
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 7);
+
+    const workouts = completedWorkouts.filter((workout) => {
+      if (!workout.completed_at) return false;
+
+      const date = new Date(workout.completed_at);
+      return date >= weekStart && date < weekEnd;
+    }).length;
+
+    return {
+      week: weekStart.toLocaleDateString("en-CA", {
+        month: "short",
+        day: "numeric",
+      }),
+      workouts,
+    };
+  });
+
+  // WEEKLY TRAINING VOLUME
+  const weeklyTrainingVolume = Array.from({ length: 8 }, (_, index) => {
+    const weekStart = new Date();
+    weekStart.setHours(0, 0, 0, 0);
+
+    const day = weekStart.getDay();
+    weekStart.setDate(
+      weekStart.getDate() - (day === 0 ? 6 : day - 1) - 7 * (7 - index),
+    );
+
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 7);
+
+    const volume = analyticsHistory.reduce((total, set) => {
+      if (set.tracking_type !== "reps_weight" || !set.set_completed_at) {
+        return total;
+      }
+
+      const date = new Date(set.set_completed_at);
+
+      if (date < weekStart || date >= weekEnd) return total;
+
+      const weight = Number(set.weight_kg);
+      const reps = Number(set.reps);
+
+      if (!Number.isFinite(weight) || !Number.isFinite(reps)) return total;
+      if (weight <= 0 || reps <= 0) return total;
+
+      return total + weight * reps;
+    }, 0);
+
+    return {
+      week: weekStart.toLocaleDateString("en-CA", {
+        month: "short",
+        day: "numeric",
+      }),
+      volume: Number(
+        (volume * (measurementSystem === "imperial" ? 2.20462262 : 1)).toFixed(
+          1,
+        ),
+      ),
+    };
+  });
+
+  // STRENGTH PROGRESSION
+  const strengthBaselines = analyticsHistory.reduce<
+    Record<string, { date: number; value: number }>
+  >((baselines, set) => {
+    if (set.tracking_type !== "reps_weight" || !set.set_completed_at) {
+      return baselines;
+    }
+
+    const weight = Number(set.weight_kg);
+    const reps = Number(set.reps);
+    const date = new Date(set.set_completed_at).getTime();
+
+    if (
+      !Number.isFinite(weight) ||
+      !Number.isFinite(reps) ||
+      weight <= 0 ||
+      reps <= 0 ||
+      reps > 30 ||
+      !Number.isFinite(date)
+    ) {
+      return baselines;
+    }
+
+    const estimated1RM = weight * (1 + reps / 30);
+    const existing = baselines[set.exercise_id];
+
+    if (!existing || date < existing.date) {
+      baselines[set.exercise_id] = {
+        date,
+        value: estimated1RM,
+      };
+    }
+
+    return baselines;
+  }, {});
+
+  const strengthProgression = weeklyTrainingVolume.map((week) => {
+    const weekStart = new Date(`${week.week} ${new Date().getFullYear()}`);
+
+    // Match the actual calendar week using the volume chart's chronological position.
+    const currentWeekStart = new Date();
+    currentWeekStart.setHours(0, 0, 0, 0);
+    const day = currentWeekStart.getDay();
+
+    currentWeekStart.setDate(
+      currentWeekStart.getDate() -
+        (day === 0 ? 6 : day - 1) -
+        7 * (7 - weeklyTrainingVolume.indexOf(week)),
+    );
+
+    const weekEnd = new Date(currentWeekStart);
+    weekEnd.setDate(weekEnd.getDate() + 7);
+
+    const weeklyBest: Record<string, number> = {};
+
+    analyticsHistory.forEach((set) => {
+      if (set.tracking_type !== "reps_weight" || !set.set_completed_at) {
+        return;
+      }
+
+      const date = new Date(set.set_completed_at);
+      const weight = Number(set.weight_kg);
+      const reps = Number(set.reps);
+
+      if (
+        date < currentWeekStart ||
+        date >= weekEnd ||
+        weight <= 0 ||
+        reps <= 0 ||
+        reps > 30
+      ) {
+        return;
+      }
+
+      const estimated1RM = weight * (1 + reps / 30);
+
+      weeklyBest[set.exercise_id] = Math.max(
+        weeklyBest[set.exercise_id] ?? 0,
+        estimated1RM,
+      );
+    });
+
+    const relativeProgress = Object.entries(weeklyBest)
+      .filter(([exerciseId]) => strengthBaselines[exerciseId]?.value > 0)
+      .map(
+        ([exerciseId, value]) =>
+          (value / strengthBaselines[exerciseId].value) * 100,
+      );
+
+    return {
+      week: week.week,
+      strengthIndex:
+        relativeProgress.length > 0
+          ? Number(
+              (
+                relativeProgress.reduce((total, value) => total + value, 0) /
+                relativeProgress.length
+              ).toFixed(1),
+            )
+          : null,
+    };
+  });
+  const latestStrengthIndex =
+    [...strengthProgression]
+      .reverse()
+      .find((week) => week.strengthIndex !== null)?.strengthIndex ?? null;
+
+  const strengthPercentageChange =
+    latestStrengthIndex === null ? null : latestStrengthIndex - 100;
   // SELECTED EXERCISE
 
   const selectedExercise = exerciseHistory.find(
@@ -1460,6 +1714,342 @@ export default function ProgressPage() {
           </p>
         </div>
       </div>
+
+      {/* HISTORICAL TRAINING ANALYTICS */}
+      <section className='mt-8 space-y-4'>
+        <div>
+          <h2 className='text-xl font-semibold text-white'>
+            Training Analytics
+          </h2>
+          <p className='mt-1 text-sm text-white/50'>
+            Insights from your completed workout history.
+          </p>
+        </div>
+
+        <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+          {/* TRAINING DISTRIBUTION */}
+          <div className='rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
+            <h3 className='text-base font-semibold text-white'>
+              Training Distribution
+            </h3>
+            <p className='mt-1 text-xs text-white/50'>
+              Share of recorded sets by muscle group
+            </p>
+
+            {totalDistributionSets > 0 ? (
+              <>
+                <div className='mt-5 h-56'>
+                  <ResponsiveContainer
+                    width='100%'
+                    height='100%'
+                  >
+                    <PieChart>
+                      <Pie
+                        data={trainingDistribution}
+                        dataKey='value'
+                        nameKey='name'
+                        innerRadius={62}
+                        outerRadius={88}
+                        paddingAngle={3}
+                        stroke='none'
+                      >
+                        {trainingDistribution.map((entry, index) => {
+                          const colors = [
+                            "#BF8BFF",
+                            "#5E9BFF",
+                            "#FFB454",
+                            "#A4FF00",
+                            "#FF6B8A",
+                            "#55D6BE",
+                            "#FACC15",
+                          ];
+
+                          return (
+                            <Cell
+                              key={entry.name}
+                              fill={colors[index % colors.length]}
+                            />
+                          );
+                        })}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#1C1C20",
+                          border: "1px solid rgba(255,255,255,0.1)",
+                          borderRadius: "12px",
+                          color: "#fff",
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className='mt-3 grid grid-cols-2 gap-2'>
+                  {trainingDistribution.map((group, index) => {
+                    const colors = [
+                      "#BF8BFF",
+                      "#5E9BFF",
+                      "#FFB454",
+                      "#A4FF00",
+                      "#FF6B8A",
+                      "#55D6BE",
+                      "#FACC15",
+                    ];
+
+                    const percentage =
+                      (group.value / totalDistributionSets) * 100;
+
+                    return (
+                      <div
+                        key={group.name}
+                        className='flex min-w-0 items-center gap-2 text-xs'
+                      >
+                        <span
+                          className='h-2 w-2 shrink-0 rounded-full'
+                          style={{
+                            backgroundColor: colors[index % colors.length],
+                          }}
+                        />
+                        <span className='truncate text-white/65'>
+                          {group.name}
+                        </span>
+                        <span className='ml-auto text-white/40'>
+                          {percentage.toFixed(0)}%
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div className='flex h-64 items-center justify-center text-center text-sm text-white/40'>
+                Complete workouts with recorded sets to see your training
+                distribution.
+              </div>
+            )}
+          </div>
+
+          {/* STRENGTH PROGRESSION */}
+          <div className='rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
+            <h3 className='text-base font-semibold text-white'>
+              Strength Progression
+            </h3>
+            <p className='mt-1 text-xs text-white/50'>
+              Normalized estimated strength across exercises
+            </p>
+
+            {latestStrengthIndex !== null ? (
+              <>
+                <div className='mt-4'>
+                  <p className='text-3xl font-semibold text-[#5E9BFF]'>
+                    {strengthPercentageChange !== null
+                      ? `${strengthPercentageChange >= 0 ? "+" : ""}${strengthPercentageChange.toFixed(1)}%`
+                      : "—"}
+                  </p>
+                  <p className='text-xs text-white/40'>
+                    Change from historical baseline
+                  </p>
+                </div>
+
+                <div className='mt-3 h-48'>
+                  <ResponsiveContainer
+                    width='100%'
+                    height='100%'
+                  >
+                    <LineChart data={strengthProgression}>
+                      <CartesianGrid
+                        stroke='rgba(255,255,255,0.07)'
+                        vertical={false}
+                      />
+                      <XAxis
+                        dataKey='week'
+                        tick={{ fill: "#8E8E93", fontSize: 10 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        domain={["auto", "auto"]}
+                        tick={{ fill: "#8E8E93", fontSize: 10 }}
+                        axisLine={false}
+                        tickLine={false}
+                        width={42}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#1C1C20",
+                          border: "1px solid rgba(255,255,255,0.1)",
+                          borderRadius: "12px",
+                          color: "#fff",
+                        }}
+                        formatter={(value) => [
+                          value === null
+                            ? "No data"
+                            : `${Number(value).toFixed(1)}`,
+                          "Strength index",
+                        ]}
+                      />
+                      <Line
+                        type='monotone'
+                        dataKey='strengthIndex'
+                        stroke='#5E9BFF'
+                        strokeWidth={2.5}
+                        connectNulls={false}
+                        dot={false}
+                        activeDot={{ r: 5 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className='mt-2 text-[11px] text-white/35'>
+                  100 represents your first recorded estimated strength for each
+                  exercise.
+                </p>
+              </>
+            ) : (
+              <div className='flex h-64 items-center justify-center text-center text-sm text-white/40'>
+                More resistance training history is needed to show strength
+                progression.
+              </div>
+            )}
+          </div>
+
+          {/* WEEKLY CONSISTENCY */}
+          <div className='rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
+            <h3 className='text-base font-semibold text-white'>
+              Weekly Consistency
+            </h3>
+            <p className='mt-1 text-xs text-white/50'>
+              Completed workouts over the last four weeks
+            </p>
+
+            <div className='mt-5 h-56'>
+              <ResponsiveContainer
+                width='100%'
+                height='100%'
+              >
+                <AreaChart data={weeklyConsistency}>
+                  <defs>
+                    <linearGradient
+                      id='consistencyGradient'
+                      x1='0'
+                      y1='0'
+                      x2='0'
+                      y2='1'
+                    >
+                      <stop
+                        offset='0%'
+                        stopColor='#BF8BFF'
+                        stopOpacity={0.4}
+                      />
+                      <stop
+                        offset='95%'
+                        stopColor='#BF8BFF'
+                        stopOpacity={0.02}
+                      />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    stroke='rgba(255,255,255,0.07)'
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey='week'
+                    tick={{ fill: "#8E8E93", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    domain={[0, "auto"]}
+                    tick={{ fill: "#8E8E93", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={28}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "#1C1C20",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      borderRadius: "12px",
+                      color: "#fff",
+                    }}
+                    formatter={(value) => [Number(value), "Workouts"]}
+                  />
+                  <Area
+                    type='monotone'
+                    dataKey='workouts'
+                    stroke='#BF8BFF'
+                    strokeWidth={2.5}
+                    fill='url(#consistencyGradient)'
+                    activeDot={{ r: 5 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* TRAINING VOLUME */}
+          <div className='rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
+            <h3 className='text-base font-semibold text-white'>
+              Training Volume
+            </h3>
+            <p className='mt-1 text-xs text-white/50'>
+              Weekly resistance training workload (
+              {measurementSystem === "imperial" ? "lb" : "kg"} × reps)
+            </p>
+
+            {weeklyTrainingVolume.some((week) => week.volume > 0) ? (
+              <div className='mt-5 h-56'>
+                <ResponsiveContainer
+                  width='100%'
+                  height='100%'
+                >
+                  <BarChart data={weeklyTrainingVolume}>
+                    <CartesianGrid
+                      stroke='rgba(255,255,255,0.07)'
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey='week'
+                      tick={{ fill: "#8E8E93", fontSize: 10 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fill: "#8E8E93", fontSize: 10 }}
+                      axisLine={false}
+                      tickLine={false}
+                      width={48}
+                      tickFormatter={(value) => Number(value).toLocaleString()}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#1C1C20",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        borderRadius: "12px",
+                        color: "#fff",
+                      }}
+                      formatter={(value) => [
+                        `${Number(value).toLocaleString()} ${measurementSystem === "imperial" ? "lb" : "kg"} × reps`,
+                        "Volume",
+                      ]}
+                    />
+                    <Bar
+                      dataKey='volume'
+                      fill='#FFB454'
+                      radius={[5, 5, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className='flex h-64 items-center justify-center text-center text-sm text-white/40'>
+                Complete resistance training sets to see your weekly volume.
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
 
       {/* SHARE MY PROGRESS */}
       <section className='mb-8 rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
