@@ -2052,7 +2052,7 @@ export default function ProgressPage() {
       </section>
 
       {/* SHARE MY PROGRESS */}
-      <section className='mb-8 rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
+      <section className='mb-8 mt-8 rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
         <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
           <div>
             <div className='flex items-center gap-3'>
