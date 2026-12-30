@@ -9,6 +9,11 @@ interface Member {
   avatar_url: string | null;
 }
 
+interface Follow {
+  member_id: string;
+  created_at: string;
+}
+
 interface PublicFollowListProps {
   memberId: string;
   listType: "followers" | "following";
@@ -30,38 +35,31 @@ export default async function PublicFollowList({
     throw new Error("Unable to load member profile.");
   }
 
-  if (!profile) notFound();
+  if (!profile) {
+    notFound();
+  }
 
   const isFollowers = listType === "followers";
   const heading = isFollowers ? "Followers" : "Following";
 
-  let memberIds: string[] = [];
+  const { data: followData, error: followsError } = await supabase.rpc(
+    "get_member_follow_list",
+    {
+      target_member_id: memberId,
+      list_type: listType,
+    },
+  );
 
-  if (isFollowers) {
-    const { data, error } = await supabase
-      .from("user_follows")
-      .select("follower_id, created_at")
-      .eq("following_id", memberId)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      throw new Error("Unable to load member followers.");
-    }
-
-    memberIds = (data ?? []).map((follow) => follow.follower_id);
-  } else {
-    const { data, error } = await supabase
-      .from("user_follows")
-      .select("following_id, created_at")
-      .eq("follower_id", memberId)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      throw new Error("Unable to load member following.");
-    }
-
-    memberIds = (data ?? []).map((follow) => follow.following_id);
+  if (followsError) {
+    throw new Error(
+      isFollowers
+        ? "Unable to load member followers."
+        : "Unable to load member following.",
+    );
   }
+
+  const follows = (followData ?? []) as Follow[];
+  const memberIds = follows.map((follow) => follow.member_id);
 
   let members: Member[] = [];
 
@@ -75,24 +73,28 @@ export default async function PublicFollowList({
       throw new Error("Unable to load member profiles.");
     }
 
-    members = (data ?? []) as Member[];
+    const profileMembers: Member[] = data ?? [];
 
     members = await Promise.all(
-      members.map(async (member) => {
-        if (!member.avatar_url) return member;
+      profileMembers.map(async (member) => {
+        if (!member.avatar_url) {
+          return member;
+        }
 
-        const { data: avatarData } = await supabase.storage
+        const { data: avatarData, error: avatarError } = await supabase.storage
           .from("avatars")
           .createSignedUrl(member.avatar_url, 60 * 60);
 
         return {
           ...member,
-          avatar_url: avatarData?.signedUrl ?? null,
+          avatar_url: avatarError ? null : avatarData.signedUrl,
         };
       }),
     );
 
-    const order = new Map(memberIds.map((id, index) => [id, index]));
+    const order = new Map<string, number>(
+      memberIds.map((id, index): [string, number] => [id, index]),
+    );
 
     members.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   }
