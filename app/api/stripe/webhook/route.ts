@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -25,6 +26,7 @@ function normalizeSubscriptionStatus(status: string) {
 export async function POST(request: Request) {
   let supabase: ReturnType<typeof createAdminClient> | null = null;
   let eventId: string | null = null;
+  let processingToken: string | null = null;
 
   try {
     if (!stripe) {
@@ -77,6 +79,7 @@ export async function POST(request: Request) {
 
     eventId = event.id;
     supabase = createAdminClient();
+    processingToken = randomUUID();
 
     // CHECK WHETHER THIS EVENT HAS ALREADY BEEN RECEIVED
     const { error: insertError } = await supabase
@@ -85,6 +88,7 @@ export async function POST(request: Request) {
         event_id: event.id,
         event_type: event.type,
         status: "processing",
+        processing_token: processingToken,
       });
 
     if (insertError) {
@@ -95,7 +99,7 @@ export async function POST(request: Request) {
       // EVENT EXISTS: CHECK ITS CURRENT STATUS
       const { data: existingEvent, error: lookupError } = await supabase
         .from("stripe_webhook_events")
-        .select("status, processing_started_at")
+        .select("status, processing_started_at, processing_token")
         .eq("event_id", event.id)
         .single();
 
@@ -112,15 +116,27 @@ export async function POST(request: Request) {
 
       const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
 
+      // CLAIM THE EVENT ONLY IF ITS PREVIOUS TOKEN STILL MATCHES.
+      // This prevents simultaneous retries from claiming the same event.
       let claimQuery = supabase
         .from("stripe_webhook_events")
         .update({
           status: "processing",
           processing_started_at: new Date().toISOString(),
+          processing_token: processingToken,
           processed_at: null,
           last_error: null,
         })
         .eq("event_id", event.id);
+
+      if (existingEvent.processing_token) {
+        claimQuery = claimQuery.eq(
+          "processing_token",
+          existingEvent.processing_token,
+        );
+      } else {
+        claimQuery = claimQuery.is("processing_token", null);
+      }
 
       if (existingEvent.status === "failed") {
         claimQuery = claimQuery.eq("status", "failed");
@@ -694,16 +710,26 @@ export async function POST(request: Request) {
     }
 
     // MARK EVENT AS SUCCESSFULLY PROCESSED
-    const { error: completionError } = await supabase
+    const { data: completedEvent, error: completionError } = await supabase
       .from("stripe_webhook_events")
       .update({
         status: "processed",
         processed_at: new Date().toISOString(),
         last_error: null,
       })
-      .eq("event_id", event.id);
+      .eq("event_id", event.id)
+      .eq("processing_token", processingToken)
+      .select("event_id")
+      .maybeSingle();
 
     if (completionError) throw completionError;
+
+    if (!completedEvent) {
+      return NextResponse.json(
+        { error: "Webhook processing ownership was lost." },
+        { status: 409 },
+      );
+    }
 
     return NextResponse.json({
       received: true,
@@ -712,7 +738,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Stripe webhook error:", error);
 
-    if (supabase && eventId) {
+    if (supabase && eventId && processingToken) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
 
@@ -722,7 +748,8 @@ export async function POST(request: Request) {
           status: "failed",
           last_error: errorMessage.slice(0, 1000),
         })
-        .eq("event_id", eventId);
+        .eq("event_id", eventId)
+        .eq("processing_token", processingToken);
 
       if (trackingError) {
         console.error("Webhook tracking error:", trackingError);
