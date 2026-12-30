@@ -1726,19 +1726,19 @@ export default function ProgressPage() {
           </p>
         </div>
 
-        <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+        <div className='grid grid-cols-2 gap-3 sm:gap-4'>
           {/* TRAINING DISTRIBUTION */}
-          <div className='rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
-            <h3 className='text-base font-semibold text-white'>
+          <div className='flex min-h-[250px] flex-col rounded-2xl border border-white/10 bg-[#1C1C20] p-3 sm:min-h-[280px] sm:p-5 lg:p-6'>
+            <h3 className='text-sm font-semibold text-white sm:text-base'>
               Training Distribution
             </h3>
-            <p className='mt-1 text-xs text-white/50'>
+            <p className='mt-1 text-[10px] leading-snug text-white/50 sm:text-xs'>
               Share of recorded sets by muscle group
             </p>
 
             {totalDistributionSets > 0 ? (
               <>
-                <div className='mt-5 h-56'>
+                <div className='mt-3 h-36 sm:h-48 lg:h-56'>
                   <ResponsiveContainer
                     width='100%'
                     height='100%'
@@ -1748,8 +1748,8 @@ export default function ProgressPage() {
                         data={trainingDistribution}
                         dataKey='value'
                         nameKey='name'
-                        innerRadius={62}
-                        outerRadius={88}
+                        innerRadius={38}
+                        outerRadius={55}
                         paddingAngle={3}
                         stroke='none'
                       >
@@ -1830,11 +1830,11 @@ export default function ProgressPage() {
           </div>
 
           {/* STRENGTH PROGRESSION */}
-          <div className='rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
-            <h3 className='text-base font-semibold text-white'>
+          <div className='flex min-h-[250px] flex-col rounded-2xl border border-white/10 bg-[#1C1C20] p-3 sm:min-h-[280px] sm:p-5 lg:p-6'>
+            <h3 className='text-sm font-semibold text-white sm:text-base'>
               Strength Progression
             </h3>
-            <p className='mt-1 text-xs text-white/50'>
+            <p className='mt-1 text-[10px] leading-snug text-white/50 sm:text-xs'>
               Normalized estimated strength across exercises
             </p>
 
@@ -1851,7 +1851,7 @@ export default function ProgressPage() {
                   </p>
                 </div>
 
-                <div className='mt-3 h-48'>
+                <div className='mt-3 h-36 sm:h-44 lg:h-48'>
                   <ResponsiveContainer
                     width='100%'
                     height='100%'
@@ -1914,15 +1914,15 @@ export default function ProgressPage() {
           </div>
 
           {/* WEEKLY CONSISTENCY */}
-          <div className='rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
-            <h3 className='text-base font-semibold text-white'>
+          <div className='flex min-h-[250px] flex-col rounded-2xl border border-white/10 bg-[#1C1C20] p-3 sm:min-h-[280px] sm:p-5 lg:p-6'>
+            <h3 className='text-sm font-semibold text-white sm:text-base'>
               Weekly Consistency
             </h3>
-            <p className='mt-1 text-xs text-white/50'>
+            <p className='mt-1 text-[10px] leading-snug text-white/50 sm:text-xs'>
               Completed workouts over the last four weeks
             </p>
 
-            <div className='mt-5 h-56'>
+            <div className='mt-3 h-36 sm:h-48 lg:h-56'>
               <ResponsiveContainer
                 width='100%'
                 height='100%'
@@ -1989,17 +1989,17 @@ export default function ProgressPage() {
           </div>
 
           {/* TRAINING VOLUME */}
-          <div className='rounded-2xl border border-white/10 bg-[#1C1C20] p-5 sm:p-6'>
-            <h3 className='text-base font-semibold text-white'>
+          <div className='flex min-h-[250px] flex-col rounded-2xl border border-white/10 bg-[#1C1C20] p-3 sm:min-h-[280px] sm:p-5 lg:p-6'>
+            <h3 className='text-sm font-semibold text-white sm:text-base'>
               Training Volume
             </h3>
-            <p className='mt-1 text-xs text-white/50'>
+            <p className='mt-1 text-[10px] leading-snug text-white/50 sm:text-xs'>
               Weekly resistance training workload (
               {measurementSystem === "imperial" ? "lb" : "kg"} × reps)
             </p>
 
             {weeklyTrainingVolume.some((week) => week.volume > 0) ? (
-              <div className='mt-5 h-56'>
+              <div className='mt-3 h-36 sm:h-48 lg:h-56'>
                 <ResponsiveContainer
                   width='100%'
                   height='100%'
