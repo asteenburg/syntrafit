@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
@@ -8,6 +9,9 @@ const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
 
 export async function POST() {
+  let userId: string | null = null;
+  let lockTimestamp: string | null = null;
+
   try {
     if (!stripe) {
       return NextResponse.json(
@@ -46,9 +50,15 @@ export async function POST() {
       );
     }
 
-    const { data: profile, error: profileError } = await supabase
+    userId = user.id;
+
+    const admin = createAdminClient();
+
+    const { data: profile, error: profileError } = await admin
       .from("profiles")
-      .select("identity_verification_paid, verification_status")
+      .select(
+        "identity_verification_paid, verification_status, identity_verification_payment_session_id, identity_verification_payment_started_at",
+      )
       .eq("id", user.id)
       .single();
 
@@ -73,35 +83,116 @@ export async function POST() {
       });
     }
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      line_items: [{ price: priceId, quantity: 1 }],
-      client_reference_id: user.id,
-      customer_email: user.email,
-      metadata: {
-        supabase_user_id: user.id,
-        payment_purpose: "identity_verification_fee",
-      },
-      payment_intent_data: {
+    // Reuse an existing open Checkout session.
+    if (profile.identity_verification_payment_session_id) {
+      const existingSession = await stripe.checkout.sessions.retrieve(
+        profile.identity_verification_payment_session_id,
+      );
+
+      if (existingSession.status === "open" && existingSession.url) {
+        return NextResponse.json({ url: existingSession.url });
+      }
+
+      if (existingSession.payment_status === "paid") {
+        return NextResponse.json(
+          {
+            error: "Your payment is being confirmed. Please refresh shortly.",
+          },
+          { status: 409 },
+        );
+      }
+    }
+
+    // Claim a short-lived lock to prevent concurrent session creation.
+    const now = new Date();
+    const staleBefore = new Date(now.getTime() - 5 * 60 * 1000);
+    lockTimestamp = now.toISOString();
+
+    const { data: claimedProfile, error: claimError } = await admin
+      .from("profiles")
+      .update({
+        identity_verification_payment_started_at: lockTimestamp,
+      })
+      .eq("id", user.id)
+      .or(
+        `identity_verification_payment_started_at.is.null,identity_verification_payment_started_at.lt.${staleBefore.toISOString()}`,
+      )
+      .select("id")
+      .maybeSingle();
+
+    if (claimError) {
+      throw claimError;
+    }
+
+    if (!claimedProfile) {
+      return NextResponse.json(
+        {
+          error:
+            "A payment session is already being created. Please try again shortly.",
+        },
+        { status: 409 },
+      );
+    }
+
+    const session = await stripe.checkout.sessions.create(
+      {
+        mode: "payment",
+        line_items: [{ price: priceId, quantity: 1 }],
+        client_reference_id: user.id,
+        customer_email: user.email,
         metadata: {
           supabase_user_id: user.id,
           payment_purpose: "identity_verification_fee",
         },
+        payment_intent_data: {
+          metadata: {
+            supabase_user_id: user.id,
+            payment_purpose: "identity_verification_fee",
+          },
+        },
+        success_url: `${appUrl}/subscription?identity_payment=success`,
+        cancel_url: `${appUrl}/subscription?identity_payment=cancelled`,
       },
-      success_url: `${appUrl}/subscription?identity_payment=success`,
-      cancel_url: `${appUrl}/subscription?identity_payment=cancelled`,
-    });
+      {
+        idempotencyKey: `identity-verification-${user.id}-${lockTimestamp}`,
+      },
+    );
 
     if (!session.url) {
-      return NextResponse.json(
-        { error: "Stripe did not return a checkout URL." },
-        { status: 500 },
-      );
+      throw new Error("Stripe did not return a checkout URL.");
+    }
+
+    const { error: saveError } = await admin
+      .from("profiles")
+      .update({
+        identity_verification_payment_session_id: session.id,
+      })
+      .eq("id", user.id)
+      .eq("identity_verification_payment_started_at", lockTimestamp);
+
+    if (saveError) {
+      throw saveError;
     }
 
     return NextResponse.json({ url: session.url });
   } catch (error) {
     console.error("Identity payment checkout error:", error);
+
+    if (userId && lockTimestamp) {
+      try {
+        const admin = createAdminClient();
+
+        await admin
+          .from("profiles")
+          .update({
+            identity_verification_payment_started_at: null,
+          })
+          .eq("id", userId)
+          .eq("identity_verification_payment_started_at", lockTimestamp);
+      } catch (cleanupError) {
+        console.error("Identity payment lock cleanup error:", cleanupError);
+      }
+    }
 
     return NextResponse.json(
       { error: "Unable to start identity verification payment." },
