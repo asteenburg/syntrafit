@@ -1450,7 +1450,7 @@ export default function ProgressPage() {
     if (chartMetric === "weight") {
       activeMetricLabel = "Weight";
       activeMetricUnit = weightUnit;
-      activeChartColor = "#3B82F6";
+      activeChartColor = "#FACC15";
       activeProgression = weightProgression;
 
       activeChartData = weightChartData.map((item) => ({
@@ -2468,6 +2468,26 @@ export default function ProgressPage() {
                     data={chartDisplayData}
                     margin={{ top: 12, right: 4, left: -20, bottom: 4 }}
                   >
+                    <defs>
+                      <linearGradient
+                        id='weightAreaGradient'
+                        x1='0'
+                        y1='0'
+                        x2='0'
+                        y2='1'
+                      >
+                        <stop
+                          offset='0%'
+                          stopColor='#FACC15'
+                          stopOpacity={0.4}
+                        />
+                        <stop
+                          offset='95%'
+                          stopColor='#FACC15'
+                          stopOpacity={0.02}
+                        />
+                      </linearGradient>
+                    </defs>
                     <CartesianGrid
                       strokeDasharray='3 3'
                       stroke='rgba(255,255,255,0.07)'
@@ -2503,21 +2523,39 @@ export default function ProgressPage() {
                           : activeMetricLabel,
                       ]}
                     />
-                    <Bar
-                      dataKey='value'
-                      name={activeMetricLabel}
-                      fill={activeChartColor}
-                      radius={[4, 4, 0, 0]}
-                      maxBarSize={28}
-                      minPointSize={3}
-                    >
-                      {chartDisplayData.map((entry) => (
-                        <Cell
-                          key={entry.setId}
-                          fill={entry.isPR ? "#FACC15" : activeChartColor}
-                        />
-                      ))}
-                    </Bar>
+                    {chartMetric === "weight" ? (
+                      <Area
+                        type='monotone'
+                        dataKey='value'
+                        name={activeMetricLabel}
+                        stroke='#FACC15'
+                        strokeWidth={2.5}
+                        fill='url(#weightAreaGradient)'
+                        activeDot={{
+                          r: 5,
+                          fill: "#FACC15",
+                          stroke: "#18181B",
+                          strokeWidth: 2,
+                        }}
+                        dot={false}
+                      />
+                    ) : (
+                      <Bar
+                        dataKey='value'
+                        name={activeMetricLabel}
+                        fill={activeChartColor}
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={28}
+                        minPointSize={3}
+                      >
+                        {chartDisplayData.map((entry) => (
+                          <Cell
+                            key={entry.setId}
+                            fill={entry.isPR ? "#FACC15" : activeChartColor}
+                          />
+                        ))}
+                      </Bar>
+                    )}
                     <Line
                       type='monotone'
                       dataKey='trendValue'
