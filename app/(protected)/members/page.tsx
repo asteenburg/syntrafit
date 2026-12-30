@@ -1,14 +1,15 @@
 "use client";
 
+import FollowButton from "@/components/members/FollowButton";
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { Search, Users, UserRound, Loader2, ArrowRight } from "lucide-react";
+import { Search, Users, UserRound, Loader2, ShieldCheck } from "lucide-react";
 
 interface Member {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
+  has_verified_badge: boolean;
   signedAvatarUrl: string | null;
 }
 
@@ -46,20 +47,17 @@ export default function MembersPage() {
         return;
       }
 
-      const { data, error: searchError } = await supabase
-        .from("public_profiles")
-        .select("id, full_name, avatar_url")
-        .neq("id", user.id)
-        .ilike("full_name", `%${term}%`)
-        .order("full_name")
-        .limit(30);
+      const { data, error: searchError } = await supabase.rpc(
+        "search_members",
+        { search_term: term },
+      );
 
       if (searchError) {
         throw searchError;
       }
 
       const results = await Promise.all(
-        (data ?? []).map(async (member) => {
+        (data ?? []).map(async (member: Omit<Member, "signedAvatarUrl">) => {
           let signedAvatarUrl: string | null = null;
 
           if (member.avatar_url) {
@@ -183,40 +181,44 @@ export default function MembersPage() {
           ) : hasSearched && members.length > 0 ? (
             <div className='space-y-3'>
               {members.map((member) => (
-                <Link
+                <div
                   key={member.id}
-                  href={`/members/${member.id}`}
-                  className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-[#141416] p-4 transition hover:border-[#A4FF00]/40 hover:bg-[#1a1a1a]'
+                  className='flex items-center gap-3 rounded-xl border border-white/10 bg-[#141416] px-3 py-3'
                 >
                   {member.signedAvatarUrl ? (
                     <img
                       src={member.signedAvatarUrl}
                       alt={member.full_name || "Member"}
-                      className='h-14 w-14 rounded-full border border-white/10 object-cover'
+                      className='h-11 w-11 shrink-0 rounded-full object-cover'
                     />
                   ) : (
-                    <div className='flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#222222]'>
+                    <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#222222]'>
                       <UserRound
-                        size={25}
+                        size={21}
                         className='text-zinc-500'
                       />
                     </div>
                   )}
 
-                  <div className='min-w-0 flex-1'>
-                    <p className='truncate font-semibold text-white transition group-hover:text-[#A4FF00]'>
+                  <div className='flex min-w-0 flex-1 items-center gap-2'>
+                    <p className='truncate text-sm font-semibold text-white'>
                       {member.full_name || "SyntraFit Member"}
                     </p>
-                    <p className='mt-1 text-xs text-zinc-500'>
-                      View public profile
-                    </p>
+
+                    {member.has_verified_badge && (
+                      <ShieldCheck
+                        size={16}
+                        className='shrink-0 text-blue-400'
+                        strokeWidth={2.5}
+                      />
+                    )}
                   </div>
 
-                  <ArrowRight
-                    size={20}
-                    className='shrink-0 text-zinc-500 transition group-hover:translate-x-1 group-hover:text-[#A4FF00]'
+                  <FollowButton
+                    memberId={member.id}
+                    compact
                   />
-                </Link>
+                </div>
               ))}
             </div>
           ) : hasSearched ? (

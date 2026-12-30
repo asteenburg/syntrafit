@@ -146,6 +146,12 @@ export default function NotificationBell({
         className='relative flex h-12 w-12 items-center justify-center rounded-2xl text-white transition hover:bg-white/[0.08]'
       >
         <Bell size={15} />
+
+        {unreadCount > 0 && (
+          <span className='absolute right-2 top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white'>
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </span>
+        )}
       </button>
 
       {isOpen && (

@@ -6,11 +6,15 @@ import { UserPlus, UserCheck, Clock3, Loader2 } from "lucide-react";
 
 interface FollowButtonProps {
   memberId: string;
+  compact?: boolean;
 }
 
 type FollowStatus = "none" | "pending" | "following";
 
-export default function FollowButton({ memberId }: FollowButtonProps) {
+export default function FollowButton({
+  memberId,
+  compact = false,
+}: FollowButtonProps) {
   const [status, setStatus] = useState<FollowStatus>("none");
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
@@ -87,12 +91,20 @@ export default function FollowButton({ memberId }: FollowButtonProps) {
   }
 
   return (
-    <div className='mt-5 flex flex-col items-center'>
+    <div
+      className={
+        compact ? "flex flex-col items-end" : "mt-5 flex flex-col items-center"
+      }
+    >
       <button
         type='button'
         onClick={handleFollow}
         disabled={loading || updating}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`inline-flex items-center justify-center gap-1.5 transition disabled:cursor-not-allowed disabled:opacity-50 ${
+          compact
+            ? "min-w-[88px] rounded-lg px-3 py-2 text-xs font-semibold"
+            : "gap-2 rounded-xl px-6 py-3 text-sm font-bold"
+        } ${
           status === "following"
             ? "border border-white/15 bg-white/5 text-white hover:border-red-400/40 hover:text-red-400"
             : status === "pending"
@@ -102,25 +114,29 @@ export default function FollowButton({ memberId }: FollowButtonProps) {
       >
         {loading || updating ? (
           <Loader2
-            size={18}
+            size={compact ? 14 : 18}
             className='animate-spin'
           />
         ) : status === "following" ? (
-          <UserCheck size={18} />
+          <UserCheck size={compact ? 14 : 18} />
         ) : status === "pending" ? (
-          <Clock3 size={18} />
+          <Clock3 size={compact ? 14 : 18} />
         ) : (
-          <UserPlus size={18} />
+          <UserPlus size={compact ? 14 : 18} />
         )}
 
         {loading
-          ? "Loading..."
+          ? "Loading"
           : updating
-            ? "Updating..."
+            ? "Updating"
             : status === "following"
-              ? "Unfollow"
+              ? compact
+                ? "Following"
+                : "Unfollow"
               : status === "pending"
-                ? "Pending"
+                ? compact
+                  ? "Requested"
+                  : "Pending"
                 : "Follow"}
       </button>
 
