@@ -5,7 +5,6 @@ import MemberSearchButton from "@/components/layout/MemberSearchButton";
 import {
   ShieldCheck,
   UserRound,
-  ArrowLeft,
   Dumbbell,
   Clock3,
   CalendarDays,
@@ -51,6 +50,11 @@ interface MemberRecord {
   achieved_at: string;
 }
 
+interface MemberFollowCounts {
+  followers_count: number;
+  following_count: number;
+}
+
 function formatDate(value: string | null) {
   if (!value) return "No workouts yet";
 
@@ -94,8 +98,7 @@ export default async function MemberProfilePage({
   const [
     profileResult,
     badgeResult,
-    followingResult,
-    followersResult,
+    followCountsResult,
     statsResult,
     goalsResult,
     recordsResult,
@@ -108,15 +111,9 @@ export default async function MemberProfilePage({
 
     supabase.from("user_badges").select("id, badge_type").eq("user_id", id),
 
-    supabase
-      .from("user_follows")
-      .select("id", { count: "exact", head: true })
-      .eq("follower_id", id),
-
-    supabase
-      .from("user_follows")
-      .select("id", { count: "exact", head: true })
-      .eq("following_id", id),
+    supabase.rpc("get_member_follow_counts", {
+      target_member_id: id,
+    }),
 
     supabase.rpc("get_public_member_stats", {
       member_id: id,
@@ -142,8 +139,7 @@ export default async function MemberProfilePage({
 
   if (
     badgeResult.error ||
-    followingResult.error ||
-    followersResult.error ||
+    followCountsResult.error ||
     statsResult.error ||
     goalsResult.error ||
     recordsResult.error
@@ -154,6 +150,16 @@ export default async function MemberProfilePage({
   const profile = profileResult.data as MemberProfile;
   const badges = (badgeResult.data ?? []) as MemberBadge[];
 
+  const followCounts = (
+    (followCountsResult.data ?? []) as MemberFollowCounts[]
+  )[0] ?? {
+    followers_count: 0,
+    following_count: 0,
+  };
+
+  const followingCount = Number(followCounts.following_count ?? 0);
+  const followersCount = Number(followCounts.followers_count ?? 0);
+
   const stats = ((statsResult.data ?? []) as MemberStats[])[0] ?? {
     total_workouts: 0,
     total_training_seconds: 0,
@@ -162,8 +168,6 @@ export default async function MemberProfilePage({
 
   const goals = (goalsResult.data ?? []) as MemberGoal[];
   const records = (recordsResult.data ?? []) as MemberRecord[];
-  const followingCount = followingResult.count ?? 0;
-  const followersCount = followersResult.count ?? 0;
 
   let avatarUrl: string | null = null;
 
@@ -227,6 +231,7 @@ export default async function MemberProfilePage({
                     Verified
                   </div>
                 )}
+
                 {badges.map((badge) => {
                   const label =
                     badge.badge_type === "founder" ? "Founder" : "Team";
@@ -249,6 +254,7 @@ export default async function MemberProfilePage({
               </div>
             )}
           </div>
+
           <div className='mt-5 flex justify-center gap-12 border-t border-white/10 pt-5'>
             <Link
               href={`/members/${id}/followers`}
