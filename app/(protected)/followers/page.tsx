@@ -35,10 +35,15 @@ export default async function FollowersPage() {
   let members: Member[] = [];
 
   if (followerIds.length > 0) {
-    const { data, error } = await supabase
-      .from("public_profiles")
-      .select("id, full_name, avatar_url")
-      .in("id", followerIds);
+    const { data, error } = await supabase.rpc("get_my_follower_profiles", {
+      member_ids: followerIds,
+    });
+
+    if (error) {
+      throw new Error("Unable to load member profiles.");
+    }
+
+    members = (data ?? []) as Member[];
 
     if (error) {
       throw new Error("Unable to load member profiles.");
@@ -84,10 +89,15 @@ export default async function FollowersPage() {
   let requesters: Member[] = [];
 
   if (requesterIds.length > 0) {
-    const { data, error } = await supabase
-      .from("public_profiles")
-      .select("id, full_name, avatar_url")
-      .in("id", requesterIds);
+    const { data, error } = await supabase.rpc("get_my_follower_profiles", {
+      member_ids: requesterIds,
+    });
+
+    if (error) {
+      throw new Error("Unable to load requester profiles.");
+    }
+
+    requesters = (data ?? []) as Member[];
 
     if (error) {
       throw new Error("Unable to load requester profiles.");
