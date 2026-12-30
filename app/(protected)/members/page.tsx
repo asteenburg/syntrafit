@@ -3,13 +3,21 @@
 import FollowButton from "@/components/members/FollowButton";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Search, Users, UserRound, Loader2, ShieldCheck } from "lucide-react";
+import {
+  Search,
+  Users,
+  UserRound,
+  Loader2,
+  ShieldCheck,
+  LockKeyhole,
+} from "lucide-react";
 
 interface Member {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
   has_verified_badge: boolean;
+  is_private: boolean;
   signedAvatarUrl: string | null;
 }
 
@@ -60,7 +68,7 @@ export default function MembersPage() {
         (data ?? []).map(async (member: Omit<Member, "signedAvatarUrl">) => {
           let signedAvatarUrl: string | null = null;
 
-          if (member.avatar_url) {
+          if (member.avatar_url && !member.is_private) {
             const { data: avatarData } = await supabase.storage
               .from("avatars")
               .createSignedUrl(member.avatar_url, 60 * 60);
@@ -92,7 +100,7 @@ export default function MembersPage() {
             <div className='flex h-12 w-12 items-center justify-center rounded-2xl border border-[#8E8E93]/20 bg-white/5'>
               <Users
                 size={25}
-                className='text-whte'
+                className='text-white'
               />
             </div>
             <div>
@@ -200,17 +208,26 @@ export default function MembersPage() {
                     </div>
                   )}
 
-                  <div className='flex min-w-0 flex-1 items-center gap-2'>
-                    <p className='truncate text-sm font-semibold text-white'>
-                      {member.full_name || "SyntraFit Member"}
-                    </p>
+                  <div className='flex min-w-0 flex-1 flex-col gap-1'>
+                    <div className='flex min-w-0 items-center gap-2'>
+                      <p className='truncate text-sm font-semibold text-white'>
+                        {member.full_name || "SyntraFit Member"}
+                      </p>
 
-                    {member.has_verified_badge && (
-                      <ShieldCheck
-                        size={16}
-                        className='shrink-0 text-blue-400'
-                        strokeWidth={2.5}
-                      />
+                      {member.has_verified_badge && (
+                        <ShieldCheck
+                          size={16}
+                          className='shrink-0 text-blue-400'
+                          strokeWidth={2.5}
+                        />
+                      )}
+                    </div>
+
+                    {member.is_private && (
+                      <span className='flex items-center gap-1 text-xs text-zinc-500'>
+                        <LockKeyhole size={12} />
+                        Private account
+                      </span>
                     )}
                   </div>
 
