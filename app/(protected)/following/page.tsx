@@ -2,12 +2,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import MemberSearchButton from "@/components/layout/MemberSearchButton";
-import { ArrowLeft, UserRound, Users } from "lucide-react";
+import { UserRound, Users } from "lucide-react";
 
 interface Member {
   id: string;
   full_name: string | null;
   avatar_url: string | null;
+}
+
+interface Follow {
+  member_id: string;
+  created_at: string;
 }
 
 export default async function FollowingPage() {
@@ -19,17 +24,24 @@ export default async function FollowingPage() {
 
   if (!user) notFound();
 
-  const { data: follows, error: followsError } = await supabase
-    .from("user_follows")
-    .select("following_id, created_at")
-    .eq("follower_id", user.id)
-    .order("created_at", { ascending: false });
+  const { data: followData, error: followsError } = await supabase.rpc(
+    "get_member_follow_list",
+    {
+      target_member_id: user.id,
+      list_type: "following",
+    },
+  );
 
   if (followsError) {
+    console.error("Following list RPC error:", followsError);
     throw new Error("Unable to load following list.");
   }
 
-  const followingIds = (follows ?? []).map((follow) => follow.following_id);
+  const follows: Follow[] = (followData ?? []) as Follow[];
+
+  const followingIds: string[] = follows.map(
+    (follow: Follow) => follow.member_id,
+  );
 
   let members: Member[] = [];
 
@@ -46,7 +58,7 @@ export default async function FollowingPage() {
     members = (data ?? []) as Member[];
 
     members = await Promise.all(
-      members.map(async (member) => {
+      members.map(async (member: Member): Promise<Member> => {
         if (!member.avatar_url) return member;
 
         const { data: avatarData } = await supabase.storage
@@ -60,9 +72,13 @@ export default async function FollowingPage() {
       }),
     );
 
-    const order = new Map(followingIds.map((id, index) => [id, index]));
+    const order = new Map<string, number>(
+      followingIds.map((id: string, index: number) => [id, index]),
+    );
 
-    members.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+    members.sort(
+      (a: Member, b: Member) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0),
+    );
   }
 
   return (
@@ -71,6 +87,7 @@ export default async function FollowingPage() {
         <div className='mb-6 flex justify-end'>
           <MemberSearchButton />
         </div>
+
         {/*} <Link
           href='/members'
           className='mb-8 inline-flex items-center gap-2 text-sm text-[#8E8E93] transition hover:text-white'
