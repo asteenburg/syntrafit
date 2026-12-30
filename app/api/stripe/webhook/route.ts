@@ -6,7 +6,6 @@ import { sendSubscriptionEmail } from "@/lib/email/subscription";
 export const runtime = "nodejs";
 
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
 
 function normalizeSubscriptionStatus(status: string) {
@@ -58,7 +57,6 @@ export async function POST(request: Request) {
     }
 
     const rawBody = await request.text();
-
     let event: Stripe.Event | null = null;
 
     for (const secret of webhookSecrets) {
@@ -105,7 +103,6 @@ export async function POST(request: Request) {
         throw lookupError ?? new Error("Unable to check webhook event.");
       }
 
-      // ALREADY PROCESSED: DO NOT PROCESS IT AGAIN
       if (existingEvent.status === "processed") {
         return NextResponse.json({
           received: true,
@@ -113,7 +110,6 @@ export async function POST(request: Request) {
         });
       }
 
-      // ALLOW FAILED OR STALLED EVENTS TO BE RETRIED
       const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
 
       let claimQuery = supabase
@@ -129,7 +125,10 @@ export async function POST(request: Request) {
       if (existingEvent.status === "failed") {
         claimQuery = claimQuery.eq("status", "failed");
       } else if (existingEvent.status === "processing") {
-        if (existingEvent.processing_started_at >= staleBefore) {
+        if (
+          existingEvent.processing_started_at &&
+          existingEvent.processing_started_at >= staleBefore
+        ) {
           return NextResponse.json(
             { error: "This event is already being processed." },
             { status: 409 },
@@ -152,7 +151,6 @@ export async function POST(request: Request) {
 
       if (claimError) throw claimError;
 
-      // ANOTHER REQUEST CLAIMED THE EVENT
       if (!claimedEvent) {
         return NextResponse.json(
           { error: "This event is already being processed." },
@@ -163,9 +161,6 @@ export async function POST(request: Request) {
 
     // PROCESS STRIPE EVENT
     switch (event.type) {
-      // IDENTITY VERIFIED
-
-      // IDENTITY VERIFIED
       case "identity.verification_session.verified": {
         const session = event.data.object;
         const userId =
@@ -196,7 +191,6 @@ export async function POST(request: Request) {
         break;
       }
 
-      // IDENTITY REQUIRES INPUT
       case "identity.verification_session.requires_input": {
         const session = event.data.object;
         const userId =
@@ -227,7 +221,6 @@ export async function POST(request: Request) {
         break;
       }
 
-      // IDENTITY CANCELED
       case "identity.verification_session.canceled": {
         const session = event.data.object;
         const userId =
@@ -258,7 +251,6 @@ export async function POST(request: Request) {
         break;
       }
 
-      // CHECKOUT COMPLETED
       case "checkout.session.completed": {
         const session = event.data.object;
 
@@ -267,9 +259,7 @@ export async function POST(request: Request) {
           session.mode === "payment" &&
           session.metadata?.payment_purpose === "identity_verification_fee"
         ) {
-          if (session.payment_status !== "paid") {
-            break;
-          }
+          if (session.payment_status !== "paid") break;
 
           const userId = session.metadata.supabase_user_id;
           if (!userId) break;
@@ -278,16 +268,19 @@ export async function POST(request: Request) {
             .from("profiles")
             .update({
               identity_verification_paid: true,
+              identity_verification_payment_session_id: null,
+              identity_verification_payment_started_at: null,
               updated_at: new Date().toISOString(),
             })
-            .eq("id", userId);
+            .eq("id", userId)
+            .eq("identity_verification_payment_session_id", session.id);
 
           if (error) throw error;
 
           break;
         }
 
-        // EXISTING SUBSCRIPTION CHECKOUT
+        // SUBSCRIPTION CHECKOUT
         if (
           session.mode !== "subscription" ||
           typeof session.subscription !== "string"
@@ -302,7 +295,7 @@ export async function POST(request: Request) {
           session.subscription,
         );
 
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from("profiles")
           .update({
             stripe_customer_id:
@@ -323,24 +316,83 @@ export async function POST(request: Request) {
               subscription.status === "past_due"
                 ? new Date().toISOString()
                 : null,
+            subscription_checkout_session_id: null,
+            subscription_checkout_started_at: null,
             updated_at: new Date().toISOString(),
           })
-          .eq("id", userId);
+          .eq("id", userId)
+          .or(
+            `subscription_checkout_session_id.eq.${session.id},stripe_subscription_id.eq.${subscription.id}`,
+          )
+          .select("id")
+          .maybeSingle();
 
         if (error) throw error;
+
+        if (!data) {
+          throw new Error(
+            `Checkout session ${session.id} does not match the user's pending or current subscription.`,
+          );
+        }
+
         break;
       }
 
-      // SUBSCRIPTION CREATED
+      case "checkout.session.expired": {
+        const session = event.data.object;
+
+        if (session.mode === "payment") {
+          if (
+            session.metadata?.payment_purpose !== "identity_verification_fee"
+          ) {
+            break;
+          }
+
+          const userId = session.metadata.supabase_user_id;
+          if (!userId) break;
+
+          const { error } = await supabase
+            .from("profiles")
+            .update({
+              identity_verification_payment_session_id: null,
+              identity_verification_payment_started_at: null,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", userId)
+            .eq("identity_verification_payment_session_id", session.id);
+
+          if (error) throw error;
+
+          break;
+        }
+
+        if (session.mode === "subscription") {
+          const userId = session.metadata?.supabase_user_id;
+          if (!userId) break;
+
+          const { error } = await supabase
+            .from("profiles")
+            .update({
+              subscription_checkout_session_id: null,
+              subscription_checkout_started_at: null,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", userId)
+            .eq("subscription_checkout_session_id", session.id);
+
+          if (error) throw error;
+        }
+
+        break;
+      }
+
       case "customer.subscription.created": {
         const eventSubscription = event.data.object;
-
         const subscription = await stripe.subscriptions.retrieve(
           eventSubscription.id,
         );
 
         const userId = subscription.metadata?.supabase_user_id;
-
         if (!userId) break;
 
         const { error } = await supabase
@@ -368,23 +420,23 @@ export async function POST(request: Request) {
                 : null,
             updated_at: new Date().toISOString(),
           })
-          .eq("id", userId);
+          .eq("id", userId)
+          .or(
+            `stripe_subscription_id.is.null,stripe_subscription_id.eq.${subscription.id}`,
+          );
 
         if (error) throw error;
 
         break;
       }
 
-      // SUBSCRIPTION UPDATED
       case "customer.subscription.updated": {
         const eventSubscription = event.data.object;
-
         const subscription = await stripe.subscriptions.retrieve(
           eventSubscription.id,
         );
 
         const userId = subscription.metadata?.supabase_user_id;
-
         if (!userId) break;
 
         const { error } = await supabase
@@ -425,7 +477,8 @@ export async function POST(request: Request) {
               : {}),
             updated_at: new Date().toISOString(),
           })
-          .eq("id", userId);
+          .eq("id", userId)
+          .eq("stripe_subscription_id", subscription.id);
 
         if (error) throw error;
 
@@ -460,10 +513,8 @@ export async function POST(request: Request) {
         break;
       }
 
-      // SUBSCRIPTION SCHEDULE UPDATED
       case "subscription_schedule.updated": {
         const eventSchedule = event.data.object;
-
         const schedule = await stripe.subscriptionSchedules.retrieve(
           eventSchedule.id,
         );
@@ -486,7 +537,6 @@ export async function POST(request: Request) {
 
         const pauseStatus = pauseSchedule?.pause.status.type;
         const resumeStatus = pauseSchedule?.resume?.status.type;
-
         const resumeCompleted = resumeStatus === "succeeded";
 
         const hasPauseSchedule =
@@ -509,17 +559,16 @@ export async function POST(request: Request) {
                 : null,
             updated_at: new Date().toISOString(),
           })
-          .eq("id", userId);
+          .eq("id", userId)
+          .eq("stripe_subscription_id", subscription.id);
 
         if (error) throw error;
 
         break;
       }
 
-      // SUBSCRIPTION DELETED
       case "customer.subscription.deleted": {
         const subscription = event.data.object;
-
         const userId = subscription.metadata?.supabase_user_id;
 
         if (!userId) break;
@@ -527,7 +576,6 @@ export async function POST(request: Request) {
         const { error } = await supabase
           .from("profiles")
           .update({
-            stripe_subscription_id: subscription.id,
             stripe_price_id: null,
             subscription_status: "canceled",
             subscription_current_period_end: subscription.items.data[0]
@@ -541,14 +589,14 @@ export async function POST(request: Request) {
             subscription_pause_at: null,
             updated_at: new Date().toISOString(),
           })
-          .eq("id", userId);
+          .eq("id", userId)
+          .eq("stripe_subscription_id", subscription.id);
 
         if (error) throw error;
 
         break;
       }
 
-      // INVOICE PAID
       case "invoice.paid": {
         const invoice = event.data.object;
 
@@ -586,7 +634,6 @@ export async function POST(request: Request) {
         break;
       }
 
-      // INVOICE PAYMENT FAILED
       case "invoice.payment_failed": {
         const invoice = event.data.object;
 
@@ -665,7 +712,6 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Stripe webhook error:", error);
 
-    // RECORD FAILURE SO STRIPE CAN RETRY THE EVENT
     if (supabase && eventId) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";

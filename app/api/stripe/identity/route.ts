@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
@@ -82,7 +83,13 @@ export async function POST() {
       return_url: `${appUrl}/subscription?verification=returned`,
     });
 
-    const { error: updateError } = await supabase
+    if (!session.url) {
+      throw new Error("Stripe did not return a verification URL.");
+    }
+
+    const admin = createAdminClient();
+
+    const { error: updateError } = await admin
       .from("profiles")
       .update({
         verification_status: "pending",
@@ -94,10 +101,6 @@ export async function POST() {
     if (updateError) {
       await stripe.identity.verificationSessions.cancel(session.id);
       throw updateError;
-    }
-
-    if (!session.url) {
-      throw new Error("Stripe did not return a verification URL.");
     }
 
     return NextResponse.json({ url: session.url });

@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
 
-export async function POST(request: Request) {
+export async function POST() {
+  let lockTimestamp: string | null = null;
+
   try {
     if (!stripe) {
       return NextResponse.json(
@@ -25,7 +27,7 @@ export async function POST(request: Request) {
         { status: 500 },
       );
     }
-    // Verify the signed-in SyntraFit user
+
     const supabase = await createClient();
 
     const {
@@ -49,34 +51,140 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create Stripe-hosted subscription checkout
-    const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
-      line_items: [
+    const admin = createAdminClient();
+
+    const { data: profile, error: profileError } = await admin
+      .from("profiles")
+      .select(
+        "stripe_subscription_id, subscription_checkout_session_id, subscription_checkout_started_at",
+      )
+      .eq("id", user.id)
+      .single();
+
+    if (profileError || !profile) {
+      throw new Error("Unable to retrieve subscription profile.");
+    }
+
+    if (profile.stripe_subscription_id) {
+      const existingSubscription = await stripe.subscriptions.retrieve(
+        profile.stripe_subscription_id,
+      );
+
+      if (
+        existingSubscription.status !== "canceled" &&
+        existingSubscription.status !== "incomplete_expired"
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "An existing subscription is already associated with this account.",
+          },
+          { status: 409 },
+        );
+      }
+    }
+
+    if (profile.subscription_checkout_session_id) {
+      const existingSession = await stripe.checkout.sessions.retrieve(
+        profile.subscription_checkout_session_id,
+      );
+
+      if (existingSession.status === "open" && existingSession.url) {
+        return NextResponse.json({ url: existingSession.url });
+      }
+
+      if (existingSession.status === "complete") {
+        return NextResponse.json(
+          {
+            error:
+              "Your checkout has already been completed. Please wait for subscription confirmation.",
+          },
+          { status: 409 },
+        );
+      }
+
+      await admin
+        .from("profiles")
+        .update({
+          subscription_checkout_session_id: null,
+          subscription_checkout_started_at: null,
+        })
+        .eq("id", user.id)
+        .eq("subscription_checkout_session_id", existingSession.id);
+    }
+
+    const now = new Date();
+    lockTimestamp = now.toISOString();
+
+    const staleBefore = new Date(now.getTime() - 5 * 60 * 1000).toISOString();
+
+    const { data: lock, error: lockError } = await admin
+      .from("profiles")
+      .update({
+        subscription_checkout_started_at: lockTimestamp,
+      })
+      .eq("id", user.id)
+      .or(
+        `subscription_checkout_started_at.is.null,subscription_checkout_started_at.lt.${staleBefore}`,
+      )
+      .select("id")
+      .maybeSingle();
+
+    if (lockError) {
+      throw lockError;
+    }
+
+    if (!lock) {
+      return NextResponse.json(
         {
-          price: priceId,
-          quantity: 1,
+          error:
+            "A checkout is already being started. Please try again shortly.",
         },
-      ],
-      client_reference_id: user.id,
-      customer_email: user.email,
-      metadata: {
-        supabase_user_id: user.id,
-      },
-      subscription_data: {
+        { status: 409 },
+      );
+    }
+
+    const session = await stripe.checkout.sessions.create(
+      {
+        mode: "subscription",
+        line_items: [
+          {
+            price: priceId,
+            quantity: 1,
+          },
+        ],
+        client_reference_id: user.id,
+        customer_email: user.email ?? undefined,
         metadata: {
           supabase_user_id: user.id,
         },
+        subscription_data: {
+          metadata: {
+            supabase_user_id: user.id,
+          },
+        },
+        success_url: `${appUrl}/subscription?checkout=success`,
+        cancel_url: `${appUrl}/subscription?checkout=cancelled`,
       },
-      success_url: `${appUrl}/subscription?checkout=success`,
-      cancel_url: `${appUrl}/subscription?checkout=cancelled`,
-    });
+      {
+        idempotencyKey: `verified-subscription-${user.id}-${lockTimestamp}`,
+      },
+    );
 
     if (!session.url) {
-      return NextResponse.json(
-        { error: "Stripe did not return a checkout URL." },
-        { status: 500 },
-      );
+      throw new Error("Stripe did not return a checkout URL.");
+    }
+
+    const { error: saveError } = await admin
+      .from("profiles")
+      .update({
+        subscription_checkout_session_id: session.id,
+      })
+      .eq("id", user.id)
+      .eq("subscription_checkout_started_at", lockTimestamp);
+
+    if (saveError) {
+      throw saveError;
     }
 
     return NextResponse.json({
