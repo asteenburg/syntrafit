@@ -45,8 +45,7 @@ export default async function DashboardPage() {
   const [
     profileResult,
     userBadgesResult,
-    followingResult,
-    followersResult,
+    followCountsResult,
     workoutsResult,
     weeklyResult,
     trainingResult,
@@ -65,15 +64,9 @@ export default async function DashboardPage() {
       .select("id, badge_type")
       .eq("user_id", user.id),
 
-    supabase
-      .from("user_follows")
-      .select("id", { count: "exact", head: true })
-      .eq("follower_id", user.id),
-
-    supabase
-      .from("user_follows")
-      .select("id", { count: "exact", head: true })
-      .eq("following_id", user.id),
+    supabase.rpc("get_member_follow_counts", {
+      target_member_id: user.id,
+    }),
 
     supabase
       .from("workouts")
@@ -120,15 +113,18 @@ export default async function DashboardPage() {
   const results = [
     profileResult,
     userBadgesResult,
-    followingResult,
+    followCountsResult,
     workoutsResult,
-    followersResult,
     weeklyResult,
     trainingResult,
     goalsResult,
     recentResult,
     notificationsResult,
   ];
+
+  const followingCount = followCountsResult.data?.[0]?.following_count ?? 0;
+
+  const followersCount = followCountsResult.data?.[0]?.followers_count ?? 0;
 
   if (results.some((result) => result.error)) {
     console.error(
@@ -155,8 +151,7 @@ export default async function DashboardPage() {
     profileResult.data?.full_name?.trim().split(/\s+/)[0] || "Athlete";
   const avatarPath = profileResult.data?.avatar_url;
   const userBadges = userBadgesResult.data ?? [];
-  const followingCount = followingResult.count ?? 0;
-  const followersCount = followersResult.count ?? 0;
+
   const isVerified = profileResult.data?.has_verified_badge === true;
 
   let avatarUrl: string | null = null;
