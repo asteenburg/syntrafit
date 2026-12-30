@@ -58,6 +58,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className='min-h-full flex flex-col'>
+        <script
+          type='application/ld+json'
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              name: "SyntraFit",
+              applicationCategory: "HealthApplication",
+              operatingSystem: "Web",
+              url: "https://syntrafit.app",
+              description:
+                "Intelligent workout planning, personalized fitness and performance tracking. Build strength, track your progress and train smarter with SyntraFit.",
+            }),
+          }}
+        />
         <ServiceWorkerRegistration />
         {children}
       </body>
