@@ -224,6 +224,7 @@ export async function POST(request: Request) {
           })
           .eq("id", userId)
           .eq("identity_verification_session_id", session.id)
+          .neq("verification_status", "verified")
           .select("id")
           .maybeSingle();
 
@@ -254,15 +255,9 @@ export async function POST(request: Request) {
           })
           .eq("id", userId)
           .eq("identity_verification_session_id", session.id)
+          .neq("verification_status", "unverified")
           .select("id")
           .maybeSingle();
-
-        if (error) throw error;
-        if (!data) {
-          throw new Error(
-            `No matching profile found for canceled Identity session ${session.id}.`,
-          );
-        }
 
         break;
       }
@@ -544,6 +539,12 @@ export async function POST(request: Request) {
 
         const subscription =
           await stripe.subscriptions.retrieve(subscriptionId);
+        if (
+          subscription.status !== "past_due" &&
+          subscription.status !== "unpaid"
+        ) {
+          break;
+        }
 
         const userId = subscription.metadata?.supabase_user_id;
         if (!userId) break;
