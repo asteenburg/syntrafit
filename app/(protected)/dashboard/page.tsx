@@ -367,7 +367,12 @@ export default async function DashboardPage() {
             </Link>
           </div>
         </section>
+{/* Recent workouts */}
 
+        <RecentWorkouts
+          userId={user.id}
+          initialWorkouts={recentWorkouts}
+        />
         {/* Featured workout */}
         <section className='relative mb-8 overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#252529] via-[#1C1C20] to-[#141416] p-7 text-black shadow-[0_20px_60px_-15px_rgba(0,0,0,0.75)] sm:p-10'>
           <div
@@ -422,12 +427,7 @@ export default async function DashboardPage() {
               </div>
 
               <div className='min-w-0'>
-{/* Recent workouts */}
 
-        <RecentWorkouts
-          userId={user.id}
-          initialWorkouts={recentWorkouts}
-        />
                 <h2 className='font-semibold text-white transition-colors'>
                   Check in on your progress
                 </h2>
