@@ -373,8 +373,9 @@ export default async function DashboardPage() {
           userId={user.id}
           initialWorkouts={recentWorkouts}
         />
+
         {/* Featured workout */}
-        <section className='relative mb-8 overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#252529] via-[#1C1C20] to-[#141416] p-7 text-black shadow-[0_20px_60px_-15px_rgba(0,0,0,0.75)] sm:p-10'>
+        <section className='relative mt-8 mb-8 overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#252529] via-[#1C1C20] to-[#141416] p-7 text-black shadow-[0_20px_60px_-15px_rgba(0,0,0,0.75)] sm:p-10'>
           <div
             aria-hidden='true'
             className='pointer-events-none absolute -top-20 -right-12 h-72 w-72 rounded-full bg-white/25 blur-2xl'
