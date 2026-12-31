@@ -307,7 +307,13 @@ export async function POST(request: Request) {
           session.mode === "payment" &&
           session.metadata?.payment_purpose === "identity_verification_fee"
         ) {
-          if (session.payment_status !== "paid") break;
+          if (
+            session.payment_status !== "paid" ||
+            session.amount_total !== 200 ||
+            session.currency !== "cad"
+          ) {
+            throw new Error("Identity payment amount or currency is invalid.");
+          }
 
           const userId = resolveUserId(
             session.metadata.supabase_user_id,

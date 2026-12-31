@@ -661,8 +661,11 @@ export default function RecentWorkouts({
 
           <div className='min-w-0'>
             <h2 className='font-semibold text-white transition-colors'>
-              Recent Workout
+              Recent Workouts
             </h2>
+            <p className='mt-1 text-xs text-zinc-500 sm:text-sm'>
+              Displays last 5 workouts
+            </p>
           </div>
         </div>
 

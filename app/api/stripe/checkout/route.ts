@@ -10,6 +10,8 @@ const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
 
 export async function POST() {
   let lockTimestamp: string | null = null;
+  let userId: string | null = null;
+  let createdSessionId: string | null = null;
 
   try {
     if (!stripe) {
@@ -41,6 +43,8 @@ export async function POST() {
         { status: 401 },
       );
     }
+
+    userId = user.id;
 
     const priceId = process.env.STRIPE_VERIFIED_PRICE_ID;
 
@@ -171,6 +175,8 @@ export async function POST() {
       },
     );
 
+    createdSessionId = session.id;
+
     if (!session.url) {
       throw new Error("Stripe did not return a checkout URL.");
     }
@@ -192,6 +198,43 @@ export async function POST() {
     });
   } catch (error) {
     console.error("Stripe checkout error:", error);
+
+    if (stripe && createdSessionId) {
+      try {
+        const session =
+          await stripe.checkout.sessions.retrieve(createdSessionId);
+
+        if (session.status === "open") {
+          await stripe.checkout.sessions.expire(createdSessionId);
+        }
+      } catch (cleanupError) {
+        console.error(
+          "Unable to expire failed checkout session:",
+          cleanupError,
+        );
+      }
+    }
+
+    if (userId && lockTimestamp) {
+      try {
+        const admin = createAdminClient();
+
+        const { error: cleanupError } = await admin
+          .from("profiles")
+          .update({
+            subscription_checkout_session_id: null,
+            subscription_checkout_started_at: null,
+          })
+          .eq("id", userId)
+          .eq("subscription_checkout_started_at", lockTimestamp);
+
+        if (cleanupError) {
+          console.error("Unable to release checkout lock:", cleanupError);
+        }
+      } catch (cleanupError) {
+        console.error("Checkout lock cleanup failed:", cleanupError);
+      }
+    }
 
     return NextResponse.json(
       { error: "Unable to start checkout." },
