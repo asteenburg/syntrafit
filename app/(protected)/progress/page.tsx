@@ -581,12 +581,19 @@ export default function ProgressPage() {
 
           setAnalyticsHistory(
             results.flatMap(({ exercise, history }) =>
-              history.map((set) => ({
-                ...set,
-                exercise_id: exercise.id,
-                muscle_group: exercise.muscle_group,
-                tracking_type: exercise.tracking_type,
-              })),
+              history
+                .filter(
+                  (set) =>
+                    dateRange === "all" ||
+                    new Date(set.set_completed_at).getTime() >=
+                      cutoff.getTime(),
+                )
+                .map((set) => ({
+                  ...set,
+                  exercise_id: exercise.id,
+                  muscle_group: exercise.muscle_group,
+                  tracking_type: exercise.tracking_type,
+                })),
             ),
           );
         }

@@ -661,7 +661,7 @@ export default function RecentWorkouts({
 
           <div className='min-w-0'>
             <h2 className='font-semibold text-white transition-colors'>
-              Recent Workouts
+              Recent Workout
             </h2>
           </div>
         </div>
