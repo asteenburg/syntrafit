@@ -422,6 +422,12 @@ export default async function DashboardPage() {
               </div>
 
               <div className='min-w-0'>
+{/* Recent workouts */}
+
+        <RecentWorkouts
+          userId={user.id}
+          initialWorkouts={recentWorkouts}
+        />
                 <h2 className='font-semibold text-white transition-colors'>
                   Check in on your progress
                 </h2>
@@ -550,12 +556,7 @@ export default async function DashboardPage() {
           </div>
         </section> */}
 
-        {/* Recent workouts */}
-
-        <RecentWorkouts
-          userId={user.id}
-          initialWorkouts={recentWorkouts}
-        />
+        
       </div>
     </main>
   );
