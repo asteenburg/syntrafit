@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
+import RecentWorkouts from "@/components/dashboard/RecentWorkouts";
 import NotificationBell from "@/components/NotificationBell";
 import MemberSearchButton from "@/components/layout/MemberSearchButton";
 import {
@@ -95,7 +96,33 @@ export default async function DashboardPage() {
 
     supabase
       .from("workouts")
-      .select("id, name, workout_type, duration_seconds, completed_at")
+      .select(
+        `
+    id,
+    name,
+    workout_type,
+    duration_seconds,
+    completed_at,
+    workout_exercises (
+      exercise_id,
+      exercise_order,
+      exercises (
+        id,
+        name,
+        tracking_type
+      ),
+      workout_sets (
+        id,
+        set_number,
+        reps,
+        weight_kg,
+        duration_seconds,
+        distance_meters,
+        is_completed
+      )
+    )
+  `,
+      )
       .eq("user_id", user.id)
       .eq("status", "completed")
       .order("completed_at", { ascending: false })
@@ -524,62 +551,11 @@ export default async function DashboardPage() {
         </section> */}
 
         {/* Recent workouts */}
-        <section>
-          <h2 className='mb-5 text-2xl font-bold tracking-tight text-white'>
-            Recent Workouts
-          </h2>
 
-          {recentWorkouts.length === 0 ? (
-            <div className='rounded-2xl border border-dashed border-white/15 bg-gradient-to-b from-[#1C1C20] to-[#141416] px-6 py-12 text-center'>
-              <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]'>
-                <Dumbbell
-                  size={28}
-                  className='text-white'
-                />
-              </div>
-
-              <h3 className='text-lg font-semibold text-white'>
-                No workouts yet
-              </h3>
-
-              <p className='mx-auto mt-2 max-w-md text-sm text-zinc-400'>
-                Complete your first workout to begin tracking your progress.
-              </p>
-            </div>
-          ) : (
-            <div className='space-y-3'>
-              {recentWorkouts.map((workout) => (
-                <div
-                  key={workout.id}
-                  className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-r from-[#1C1C20] to-[#141416] p-5 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:border-white/20'
-                >
-                  <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'>
-                    <Dumbbell
-                      size={22}
-                      className='text-white'
-                    />
-                  </div>
-
-                  <div className='min-w-0 flex-1'>
-                    <h3 className='truncate font-semibold text-white transition-colors group-hover:text-[#A4FF00]'>
-                      {workout.name}
-                    </h3>
-
-                    <p className='mt-1 text-sm text-zinc-400 tabular-nums'>
-                      {workout.workout_type || "Workout"}
-                      {" · "}
-                      {Math.floor((workout.duration_seconds ?? 0) / 60)} min
-                    </p>
-                  </div>
-
-                  <span className='shrink-0 rounded-full border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-1 text-xs font-semibold tracking-wide text-[#A4FF00]'>
-                    Completed
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        <RecentWorkouts
+          userId={user.id}
+          initialWorkouts={recentWorkouts}
+        />
       </div>
     </main>
   );

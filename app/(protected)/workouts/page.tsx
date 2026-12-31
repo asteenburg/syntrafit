@@ -23,6 +23,7 @@ import {
   Pencil,
   Check,
   X,
+  ChevronDown,
 } from "lucide-react";
 
 const supabase = createClient();
@@ -53,6 +54,8 @@ export default function WorkoutsPage() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isSelectedWorkoutsExpanded, setIsSelectedWorkoutsExpanded] =
+    useState(false);
 
   const [workoutPRCounts, setWorkoutPRCounts] = useState<
     Record<string, number>
@@ -879,6 +882,7 @@ export default function WorkoutsPage() {
                   onClick={() => {
                     setDisplayDate(new Date());
                     setSelectedDate(new Date());
+                    setIsSelectedWorkoutsExpanded(false);
                   }}
                   className='rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-[#8E8E93] transition hover:border-white/25 hover:text-white'
                 >
@@ -943,7 +947,10 @@ export default function WorkoutsPage() {
                   <button
                     key={dateKey}
                     type='button'
-                    onClick={() => setSelectedDate(day)}
+                    onClick={() => {
+                      setSelectedDate(day);
+                      setIsSelectedWorkoutsExpanded(false);
+                    }}
                     className={`relative flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border transition sm:min-h-[68px] ${
                       isSelected
                         ? "border-white/50 bg-white/[0.10] text-white"
@@ -976,25 +983,45 @@ export default function WorkoutsPage() {
             {/* SELECTED DATE WORKOUTS */}
 
             <div className='mt-7 border-t border-white/10 pt-6'>
-              <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
-                <h3 className='font-bold text-white'>
-                  {formatSelectedDate(selectedDate)}
-                </h3>
-
-                <span className='text-xs font-medium text-[#8E8E93]'>
-                  {selectedWorkouts.length}{" "}
-                  {selectedWorkouts.length === 1 ? "workout" : "workouts"}
-                </span>
-              </div>
-
               {selectedWorkouts.length > 0 ? (
-                <div className='grid gap-4 xl:grid-cols-2'>
-                  {selectedWorkouts.map(renderWorkoutCard)}
-                </div>
+                <>
+                  <button
+                    type='button'
+                    onClick={() =>
+                      setIsSelectedWorkoutsExpanded((previous) => !previous)
+                    }
+                    className='flex w-full items-center justify-between rounded-xl border border-white/[0.08] bg-[#1C1C20] p-4 text-left transition hover:border-white/20'
+                    aria-expanded={isSelectedWorkoutsExpanded}
+                  >
+                    <div>
+                      <h3 className='font-bold text-white'>
+                        {formatSelectedDate(selectedDate)}
+                      </h3>
+
+                      <p className='mt-1 text-xs font-medium text-[#8E8E93]'>
+                        {selectedWorkouts.length}{" "}
+                        {selectedWorkouts.length === 1 ? "workout" : "workouts"}
+                      </p>
+                    </div>
+
+                    <ChevronDown
+                      size={20}
+                      className={`text-[#8E8E93] transition-transform duration-200 ${
+                        isSelectedWorkoutsExpanded ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isSelectedWorkoutsExpanded && (
+                    <div className='mt-4 grid gap-4 xl:grid-cols-2'>
+                      {selectedWorkouts.map(renderWorkoutCard)}
+                    </div>
+                  )}
+                </>
               ) : (
-                <div className='rounded-xl border border-white/[0.07] bg-[#1C1C20] p-5 text-center'>
-                  <p className='text-sm text-[#8E8E93]'>
-                    No completed workouts on this date.
+                <div className='rounded-xl border border-white/[0.08] bg-[#1C1C20] p-5 text-center'>
+                  <p className='text-sm font-medium text-[#8E8E93]'>
+                    No Workouts To Display For The Selected Date
                   </p>
                 </div>
               )}
