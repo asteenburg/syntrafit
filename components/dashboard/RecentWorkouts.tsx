@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { ChevronDown, Dumbbell, Loader2 } from "lucide-react";
+import { ChevronDown, Dumbbell, Loader2, Calendar } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -651,14 +651,19 @@ export default function RecentWorkouts({
         aria-expanded={isExpanded}
         className='flex w-full items-center justify-between rounded-2xl border border-white/10 bg-gradient-to-r from-[#1C1C20] to-[#141416] p-5 text-left transition hover:border-white/20'
       >
-        <div>
-          <h2 className='text-xl font-bold tracking-tight text-white'>
-            Recent Workouts
-          </h2>
-          <p className='mt-1 text-sm text-zinc-400'>
-            {initialWorkouts.length} recent{" "}
-            {initialWorkouts.length === 1 ? "workout" : "workouts"}
-          </p>
+        <div className='flex min-w-0 items-center gap-4'>
+          <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'>
+            <Calendar
+              size={24}
+              className='text-white'
+            />
+          </div>
+
+          <div className='min-w-0'>
+            <h2 className='font-semibold text-white transition-colors'>
+              Recent Workouts
+            </h2>
+          </div>
         </div>
 
         <ChevronDown

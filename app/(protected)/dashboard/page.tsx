@@ -367,15 +367,78 @@ export default async function DashboardPage() {
             </Link>
           </div>
         </section>
-{/* Recent workouts */}
 
-        <RecentWorkouts
-          userId={user.id}
-          initialWorkouts={recentWorkouts}
-        />
+        {/* Statistics */}
+        <section className='mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4'>
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'
+            >
+              <div
+                aria-hidden='true'
+                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
+              />
+
+              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
+                <stat.icon
+                  size={20}
+                  className='text-white'
+                />
+              </div>
+
+              <p className='relative text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-3xl'>
+                {stat.value}
+              </p>
+
+              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
+                {stat.label}
+              </p>
+            </div>
+          ))}
+        </section>
+
+        {/* Recent workouts */}
+        <div className='mt-8 mb-8'>
+          <RecentWorkouts
+            userId={user.id}
+            initialWorkouts={recentWorkouts}
+          />
+        </div>
+
+        {/* Progress shortcut */}
+        <section className='mb-8'>
+          <Link
+            href='/progress'
+            className='group flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-gradient-to-r from-[#252529] via-[#1C1C20] to-[#141416] p-5 transition duration-200 hover:border-white/20 sm:p-6'
+          >
+            <div className='flex min-w-0 items-center gap-4'>
+              <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'>
+                <ChartNoAxesCombined
+                  size={24}
+                  className='text-white'
+                />
+              </div>
+
+              <div className='min-w-0'>
+                <h2 className='font-semibold text-white transition-colors'>
+                  Progress
+                </h2>
+                {/*} <p className='mt-1 text-sm text-zinc-400'>
+                  See how your training is paying off.
+                </p> */}
+              </div>
+            </div>
+
+            <ArrowRight
+              size={20}
+              className='shrink-0 text-zinc-500 transition duration-200 group-hover:translate-x-1 group-hover:text-[#A4FF00]'
+            />
+          </Link>
+        </section>
 
         {/* Featured workout */}
-        <section className='relative mt-8 mb-8 overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#252529] via-[#1C1C20] to-[#141416] p-7 text-black shadow-[0_20px_60px_-15px_rgba(0,0,0,0.75)] sm:p-10'>
+        {/* <section className='relative mt-8 mb-8 overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-br from-[#252529] via-[#1C1C20] to-[#141416] p-7 text-black shadow-[0_20px_60px_-15px_rgba(0,0,0,0.75)] sm:p-10'>
           <div
             aria-hidden='true'
             className='pointer-events-none absolute -top-20 -right-12 h-72 w-72 rounded-full bg-white/25 blur-2xl'
@@ -411,69 +474,7 @@ export default async function DashboardPage() {
               />
             </Link>
           </div>
-        </section>
-
-        {/* Progress shortcut */}
-        <section className='mb-8'>
-          <Link
-            href='/progress'
-            className='group flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-gradient-to-r from-[#252529] via-[#1C1C20] to-[#141416] p-5 transition duration-200 hover:border-white/20 sm:p-6'
-          >
-            <div className='flex min-w-0 items-center gap-4'>
-              <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'>
-                <ChartNoAxesCombined
-                  size={24}
-                  className='text-white'
-                />
-              </div>
-
-              <div className='min-w-0'>
-
-                <h2 className='font-semibold text-white transition-colors'>
-                  Check in on your progress
-                </h2>
-                <p className='mt-1 text-sm text-zinc-400'>
-                  See how your training is paying off.
-                </p>
-              </div>
-            </div>
-
-            <ArrowRight
-              size={20}
-              className='shrink-0 text-zinc-500 transition duration-200 group-hover:translate-x-1 group-hover:text-[#A4FF00]'
-            />
-          </Link>
-        </section>
-
-        {/* Statistics */}
-        <section className='mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4'>
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'
-            >
-              <div
-                aria-hidden='true'
-                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
-              />
-
-              <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
-                <stat.icon
-                  size={20}
-                  className='text-white'
-                />
-              </div>
-
-              <p className='relative text-2xl font-extrabold tracking-tight text-white tabular-nums sm:text-3xl'>
-                {stat.value}
-              </p>
-
-              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </section>
+        </section> */}
 
         {/* Community */}
         {/* <section className='mb-10'>
@@ -556,8 +557,6 @@ export default async function DashboardPage() {
             </div>
           </div>
         </section> */}
-
-        
       </div>
     </main>
   );
