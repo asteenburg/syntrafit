@@ -19,6 +19,7 @@ import {
   UserRound,
   UserPlus,
   Settings,
+  Mountain,
 } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -234,18 +235,18 @@ export default async function DashboardPage() {
         {/* Branding */}
 
         <div className='mb-10 flex items-center justify-between lg:hidden'>
-          <div className='flex items-center gap-2.5'>
-            <div className='flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] shadow-[0_0_24px_rgba(0,0,0,0.25)]'>
-              <Activity
+          <div className='flex items-center gap-3'>
+            <div className='flex h-10 w-10 items-center justify-center rounded-xl border border-violet-400/20 bg-gradient-to-br from-violet-500/20 to-blue-500/20 shadow-[0_0_24px_rgba(139,92,246,0.18)]'>
+              <Mountain
                 size={22}
-                className='text-[#A4FF00]'
+                className='text-[#A78BFA]'
               />
             </div>
 
-            <span className='text-2xl font-extrabold tracking-tight text-white'>
-              Syntra
-              <span className='text-[#A4FF00] drop-shadow-[0_0_12px_rgba(164,255,0,0.35)]'>
-                Fit
+            <span className='text-xl font-black tracking-[0.12em] text-white'>
+              REP **test**
+              <span className='ml-1.5 bg-gradient-to-r from-[#A78BFA] to-[#60A5FA] bg-clip-text text-transparent'>
+                ALMANAC
               </span>
             </span>
           </div>
