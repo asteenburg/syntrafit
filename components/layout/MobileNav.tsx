@@ -15,6 +15,7 @@ import {
   Book,
   Settings,
   House,
+  Activity,
 } from "lucide-react";
 
 const navigation = [
@@ -22,6 +23,12 @@ const navigation = [
     name: "Home",
     href: "/dashboard",
     icon: House,
+    enabled: true,
+  },
+  {
+    name: "Feed",
+    href: "/feed",
+    icon: Activity,
     enabled: true,
   },
   {

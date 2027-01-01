@@ -233,7 +233,7 @@ export default async function DashboardPage() {
       <div className='relative mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-12'>
         {/* Branding */}
 
-        <div className='mb-10 flex items-center justify-between'>
+        <div className='mb-10 flex items-center justify-between lg:hidden'>
           <div className='flex items-center gap-2.5'>
             <div className='flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] shadow-[0_0_24px_rgba(0,0,0,0.25)]'>
               <Activity

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import MemberSearchButton from "@/components/layout/MemberSearchButton";
 import { createClient } from "@/lib/supabase/client";
 
 import {
@@ -18,6 +19,8 @@ import {
   Users,
   Settings,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 
 const navigation = [
@@ -25,7 +28,7 @@ const navigation = [
     title: "Training",
     items: [
       {
-        name: "Profile",
+        name: "Home",
         href: "/dashboard",
         icon: User,
         enabled: true,
@@ -77,6 +80,12 @@ const navigation = [
     title: "Community",
     items: [
       {
+        name: "Feed",
+        href: "/feed",
+        icon: Activity,
+        enabled: true,
+      },
+      {
         name: "Find Members",
         href: "/members",
         icon: Users,
@@ -115,6 +124,16 @@ export default function Sidebar() {
 
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -140,101 +159,148 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className='fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/10 bg-[#111111] lg:flex'>
-      {/* Logo */}
-      <div className='px-6 py-8'>
-        <Link
-          href='/dashboard'
-          className='flex items-center gap-2'
-        >
-          <Activity
-            size={30}
-            className='text-[#A4FF00]'
-          />
+    <div className='hidden lg:contents'>
+      <header className='sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/10 bg-[#111111] px-6'>
+        <div className='flex items-center gap-4'>
+          <button
+            type='button'
+            onClick={() => setOpen(true)}
+            aria-label='Open menu'
+            aria-expanded={open}
+            className='rounded-lg p-2 text-zinc-400 hover:bg-white/5 hover:text-white'
+          >
+            <Menu size={22} />
+          </button>
 
-          <span className='text-2xl font-bold tracking-tight'>
-            Syntra
-            <span className='text-[#A4FF00]'>Fit</span>
-          </span>
-        </Link>
-      </div>
+          <Link
+            href='/dashboard'
+            className='text-xl font-bold tracking-tight'
+          >
+            Syntra<span className='text-[#A4FF00]'>Fit</span>
+          </Link>
+        </div>
 
-      {/* Navigation */}
-      <nav
-        aria-label='Main navigation'
-        className='flex-1 space-y-8 overflow-y-auto px-4 py-2'
+        <MemberSearchButton />
+      </header>
+
+      {open && (
+        <div
+          aria-hidden='true'
+          onClick={() => setOpen(false)}
+          className='fixed inset-0 z-40 bg-black/60'
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/10 bg-[#111111] transition-all duration-300 ${
+          open ? "visible translate-x-0" : "invisible -translate-x-full"
+        }`}
       >
-        {navigation.map((group) => (
-          <div key={group.title}>
-            <p className='mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-zinc-500'>
-              {group.title}
-            </p>
+        <button
+          type='button'
+          onClick={() => setOpen(false)}
+          aria-label='Close menu'
+          className='absolute right-3 top-3 rounded-lg p-2 text-zinc-400 hover:text-white'
+        >
+          <X size={20} />
+        </button>
 
-            <div className='space-y-1'>
-              {group.items.map((item) => {
-                const active =
-                  pathname === item.href ||
-                  pathname.startsWith(item.href + "/");
+        {/* Logo */}
+        <div className='px-6 py-8'>
+          <Link
+            href='/dashboard'
+            className='flex items-center gap-2'
+          >
+            <Activity
+              size={30}
+              className='text-[#A4FF00]'
+            />
 
-                const Icon = item.icon;
+            <span className='text-2xl font-bold tracking-tight'>
+              Syntra
+              <span className='text-[#A4FF00]'>Fit</span>
+            </span>
+          </Link>
+        </div>
 
-                if (!item.enabled) {
+        {/* Navigation */}
+        <nav
+          aria-label='Main navigation'
+          className='flex-1 space-y-8 overflow-y-auto px-4 py-2'
+        >
+          {navigation.map((group) => (
+            <div key={group.title}>
+              <p className='mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-zinc-500'>
+                {group.title}
+              </p>
+
+              <div className='space-y-1'>
+                {group.items.map((item) => {
+                  const active =
+                    pathname === item.href ||
+                    pathname.startsWith(item.href + "/");
+
+                  const Icon = item.icon;
+
+                  if (!item.enabled) {
+                    return (
+                      <div
+                        key={item.name}
+                        aria-disabled='true'
+                        title='Coming soon'
+                        className='flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-zinc-600'
+                      >
+                        <Icon size={20} />
+                        {item.name}
+                      </div>
+                    );
+                  }
+
                   return (
-                    <div
+                    <Link
+                      onClick={() => setOpen(false)}
                       key={item.name}
-                      aria-disabled='true'
-                      title='Coming soon'
-                      className='flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-zinc-600'
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
+                        active
+                          ? "border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black shadow-[0_6px_18px_-6px_rgba(164,255,0,0.25)]"
+                          : "text-zinc-400 hover:bg-white/5 hover:text-white"
+                      }`}
                     >
                       <Icon size={20} />
                       {item.name}
-                    </div>
+                    </Link>
                   );
-                }
-
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
-                      active
-                        ? "border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black shadow-[0_6px_18px_-6px_rgba(164,255,0,0.25)]"
-                        : "text-zinc-400 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    <Icon size={20} />
-                    {item.name}
-                  </Link>
-                );
-              })}
+                })}
+              </div>
             </div>
-          </div>
-        ))}
-      </nav>
+          ))}
+        </nav>
 
-      {/* Sign out */}
-      <div className='border-t border-white/10 p-4'>
-        {error && (
-          <p
-            role='alert'
-            className='mb-3 text-xs text-red-400'
+        {/* Sign out */}
+        <div className='border-t border-white/10 p-4'>
+          {error && (
+            <p
+              role='alert'
+              className='mb-3 text-xs text-red-400'
+            >
+              {error}
+            </p>
+          )}
+
+          <button
+            type='button'
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className='flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50'
           >
-            {error}
-          </p>
-        )}
+            <LogOut size={20} />
 
-        <button
-          type='button'
-          onClick={handleSignOut}
-          disabled={signingOut}
-          className='flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-zinc-400 transition hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50'
-        >
-          <LogOut size={20} />
-
-          {signingOut ? "Signing out..." : "Sign out"}
-        </button>
-      </div>
-    </aside>
+            {signingOut ? "Signing out..." : "Sign out"}
+          </button>
+        </div>
+      </aside>
+    </div>
   );
 }

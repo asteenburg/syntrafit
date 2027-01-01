@@ -27,7 +27,7 @@ export default async function ProtectedLayout({
     <div className='min-h-screen bg-[#080808] text-white'>
       <Sidebar />
 
-      <div className='min-h-screen pb-28 lg:pb-0 lg:pl-64'>{children}</div>
+      <div className='min-h-screen pb-28 lg:pb-0'>{children}</div>
 
       <div data-testid='mobile-nav-wrapper'>
         <MobileNav />
