@@ -6,13 +6,10 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 import {
-  LayoutDashboard,
   Dumbbell,
   Zap,
   BookOpen,
   User,
-  Users,
-  Book,
   Settings,
   House,
   Activity,
@@ -86,7 +83,7 @@ export default function MobileNav() {
       aria-label='Mobile navigation'
       className='fixed inset-x-0 bottom-0 z-50 px-3 pb-3 lg:hidden'
     >
-      <div className='mx-auto flex max-w-md items-center justify-around rounded-full border border-white/10 bg-[#171717]/95 px-2 py-2 shadow-2xl backdrop-blur-xl'>
+      <div className='mx-auto flex max-w-md items-center justify-around rounded-[24px] border border-white/[0.10] bg-[#09090D]/95 px-1.5 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl'>
         {navigation.map((item) => {
           const Icon = item.icon;
           const href = item.href;
@@ -97,20 +94,27 @@ export default function MobileNav() {
           const content = (
             <>
               <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${
+                className={`relative flex h-10 w-10 items-center justify-center rounded-2xl transition-all duration-200 ${
                   isGenerator
-                    ? "border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black shadow-[0_6px_18px_-6px_rgba(164,255,0,0.25)]"
+                    ? "border border-violet-400/30 bg-gradient-to-br from-[#8B5CF6] to-[#3B82F6] text-white shadow-[0_4px_16px_rgba(139,92,246,0.30)]"
                     : active
-                      ? "text-[#A4FF00]"
-                      : "text-zinc-500"
+                      ? "bg-gradient-to-br from-[#8B5CF6]/20 to-[#3B82F6]/15 text-white"
+                      : "text-[#9292A1] hover:text-white"
                 }`}
               >
-                <Icon size={22} />
+                <Icon
+                  size={20}
+                  strokeWidth={active ? 2.2 : 1.8}
+                />
+
+                {active && !isGenerator && (
+                  <span className='absolute -bottom-1 h-1 w-1 rounded-full bg-[#8B5CF6]' />
+                )}
               </div>
 
               <span
-                className={`text-[10px] font-medium ${
-                  active ? "text-[#A4FF00]" : "text-zinc-500"
+                className={`whitespace-nowrap text-[10px] font-medium tracking-tight transition-colors ${
+                  active || isGenerator ? "text-white" : "text-[#9292A1]"
                 }`}
               >
                 {item.name}
