@@ -148,7 +148,7 @@ export default async function FollowingPage() {
                 )}
 
                 <div className='min-w-0 flex-1'>
-                  <p className='truncate font-semibold text-white transition group-hover:text-[#A4FF00]'>
+                  <p className='truncate font-semibold text-white transition group-hover:text-[#B8FF2C]'>
                     {member.full_name || "SyntraFit Member"}
                   </p>
                   <p className='mt-1 text-xs text-zinc-500'>
@@ -173,7 +173,7 @@ export default async function FollowingPage() {
             </p>
             <Link
               href='/members'
-              className='mt-6 inline-flex rounded-xl bg-[#A4FF00] px-6 py-3 text-sm font-bold text-black transition hover:bg-[#baff40]'
+              className='mt-6 inline-flex rounded-xl bg-[#B8FF2C] px-6 py-3 text-sm font-bold text-black transition hover:bg-[#baff40]'
             >
               Find Members
             </Link>

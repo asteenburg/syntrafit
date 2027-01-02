@@ -1154,7 +1154,7 @@ export default function WorkoutTrackerPage() {
       <div className='flex min-h-[70vh] items-center justify-center'>
         <Loader2
           size={32}
-          className='animate-spin text-[#A4FF00]'
+          className='animate-spin text-[#8B5CF6]'
         />
       </div>
     );
@@ -1191,7 +1191,7 @@ export default function WorkoutTrackerPage() {
 
       {/* START SAVED WORKOUT */}
       {workout.status === "planned" && (
-        <div className='mb-6 rounded-2xl border border-[#A4FF00]/25 bg-[#141416] p-5'>
+        <div className='mb-6 rounded-2xl border border-[#8B5CF6]/25 bg-[#141416] p-5'>
           <h2 className='text-lg font-semibold'>Ready to Train?</h2>
 
           <p className='mt-2 text-sm text-[#8E8E93]'>
@@ -1203,7 +1203,7 @@ export default function WorkoutTrackerPage() {
             type='button'
             disabled={startingWorkout || deletingWorkout}
             onClick={handleStartWorkout}
-            className='mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-4 py-4 font-bold text-black transition hover:bg-[#A4FF00]/90 disabled:opacity-50'
+            className='mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#8B5CF6] px-4 py-4 font-bold text-black transition hover:bg-[#8B5CF6]/90 disabled:opacity-50'
           >
             {startingWorkout ? (
               <>
@@ -1260,7 +1260,7 @@ export default function WorkoutTrackerPage() {
               Elapsed Workout Time
             </p>
 
-            <p className='mt-1 text-3xl font-bold tabular-nums text-[#A4FF00]'>
+            <p className='mt-1 text-3xl font-bold tabular-nums text-[#8B5CF6]'>
               {String(Math.floor(elapsedSeconds / 3600)).padStart(2, "0")}:
               {String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(
                 2,
@@ -1316,12 +1316,12 @@ export default function WorkoutTrackerPage() {
           <div className='mb-2 flex justify-between text-xs'>
             <span className='text-[#8E8E93]'>Workout progress</span>
 
-            <span className='text-[#A4FF00]'>{progress}%</span>
+            <span className='text-[#8B5CF6]'>{progress}%</span>
           </div>
 
           <div className='h-2 overflow-hidden rounded-full bg-white/10'>
             <div
-              className='h-full rounded-full bg-gradient-to-r from-[#8CE800] to-[#A4FF00] shadow-[0_0_12px_rgba(164,255,0,0.35)] transition-all duration-300'
+              className='h-full rounded-full bg-gradient-to-r from-[#A78BFA] to-[#8B5CF6] shadow-[0_0_12px_rgba(164,255,0,0.35)] transition-all duration-300'
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -1441,7 +1441,7 @@ export default function WorkoutTrackerPage() {
                           finishingWorkout
                         }
                         onClick={() => handleAddSet(item)}
-                        className='rounded-xl border border-[#A4FF00]/30 bg-[#A4FF00]/10 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-[#A4FF00]/20 disabled:cursor-not-allowed disabled:opacity-40'
+                        className='rounded-xl border border-[#8B5CF6]/30 bg-white/5 px-3 py-2 text-xs font-semibold text-[#8B5CF6] transition hover:bg-[#8B5CF6]/20 disabled:cursor-not-allowed disabled:opacity-40'
                       >
                         Add Set
                       </button>
@@ -1469,14 +1469,14 @@ export default function WorkoutTrackerPage() {
                       workout.status !== "in_progress";
 
                     const inputClass =
-                      "w-full min-w-0 rounded-lg border border-white/15 bg-[#101010] px-3 py-3 text-sm text-white outline-none focus:border-[#A4FF00] disabled:opacity-50";
+                      "w-full min-w-0 rounded-lg border border-white/15 bg-[#101010] px-3 py-3 text-sm text-white outline-none focus:border-[#8B5CF6] disabled:opacity-50";
 
                     return (
                       <div
                         key={set.id}
                         className={`rounded-xl border p-4 transition ${
                           set.is_completed
-                            ? "border-[#A4FF00]/30 bg-[#A4FF00]/5"
+                            ? "border-[#8B5CF6]/30 bg-[#8B5CF6]/5"
                             : "border-white/15 bg-[#181818]"
                         }`}
                       >
@@ -1510,7 +1510,7 @@ export default function WorkoutTrackerPage() {
                             <span
                               className={`text-xs ${
                                 set.is_completed
-                                  ? "text-[#A4FF00]"
+                                  ? "text-[#8B5CF6]"
                                   : "text-[#8E8E93]"
                               }`}
                             >
@@ -1638,7 +1638,7 @@ export default function WorkoutTrackerPage() {
                               type='button'
                               disabled={savingSetId !== null}
                               onClick={() => handleSaveSetEdit(item, set)}
-                              className='flex w-full items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-4 py-3 text-sm font-bold text-black transition hover:bg-[#A4FF00]/90 disabled:opacity-50'
+                              className='flex w-full items-center justify-center gap-2 rounded-xl bg-[#8B5CF6] px-4 py-3 text-sm font-bold text-black transition hover:bg-[#8B5CF6]/90 disabled:opacity-50'
                             >
                               {savingSetId === set.id ? (
                                 <>
@@ -1667,7 +1667,7 @@ export default function WorkoutTrackerPage() {
                             type='button'
                             disabled={disabled}
                             onClick={() => handleCompleteSet(item, set)}
-                            className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#B8FF33] to-[#8CE800] px-4 py-3 text-sm font-bold text-black transition disabled:opacity-50'
+                            className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#8B5CF6]/50 bg-[#191921] text-white px-4 py-3 text-sm font-bold text-black transition disabled:opacity-50'
                           >
                             {savingSetId === set.id ? (
                               <>
@@ -1721,7 +1721,7 @@ export default function WorkoutTrackerPage() {
                 handleFinishWorkout();
               }
             }}
-            className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#B8FF33] to-[#8CE800] px-4 py-3 text-sm font-bold text-black transition disabled:opacity-50'
+            className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#8B5CF6]/50 bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] px-4 py-3 text-sm font-bold text-black transition disabled:opacity-50'
           >
             {finishingWorkout ? (
               <>
@@ -1755,7 +1755,7 @@ export default function WorkoutTrackerPage() {
                 handleCancelWorkout();
               }
             }}
-            className='flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50'
+            className='flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/30 py-3 text-sm font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50'
           >
             {cancellingWorkout ? (
               <>
@@ -1839,7 +1839,7 @@ export default function WorkoutTrackerPage() {
       {/* FLOATING REST TIMER */}
       {isRestTimerActive && (
         <div className='fixed inset-x-4 bottom-24 z-999 sm:inset-x-auto sm:right-6 sm:w-80 lg:bottom-6'>
-          <div className='rounded-2xl border border-[#A4FF00]/30 bg-[#1C1C20] p-5 shadow-2xl'>
+          <div className='rounded-2xl border border-[#8B5CF6]/30 bg-[#1C1C20] p-5 shadow-2xl'>
             {/* HEADER */}
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-2'>
@@ -1857,7 +1857,7 @@ export default function WorkoutTrackerPage() {
 
             {/* COUNTDOWN */}
             <div className='my-5 text-center'>
-              <p className='text-5xl font-bold tabular-nums text-[#A4FF00]'>
+              <p className='text-5xl font-bold tabular-nums text-[#8B5CF6]'>
                 {String(Math.floor(restSecondsRemaining / 60)).padStart(2, "0")}
                 :{String(restSecondsRemaining % 60).padStart(2, "0")}
               </p>
@@ -1870,7 +1870,7 @@ export default function WorkoutTrackerPage() {
             {/* PROGRESS BAR */}
             <div className='mb-5 h-2 overflow-hidden rounded-full bg-white/10'>
               <div
-                className='h-full rounded-full bg-[#A4FF00] transition-all duration-500'
+                className='h-full rounded-full bg-[#8B5CF6] transition-all duration-500'
                 style={{
                   width: `${
                     restTotalSeconds > 0
@@ -1912,7 +1912,7 @@ export default function WorkoutTrackerPage() {
             <button
               type='button'
               onClick={skipRestTimer}
-              className='mt-3 w-full rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#B8FF33] to-[#8CE800] py-3 text-sm font-bold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)]'
+              className='mt-3 w-full rounded-xl border border-[#8B5CF6]/50 bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] py-3 text-sm font-bold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(139,92,246,1)]'
             >
               Skip Rest
             </button>

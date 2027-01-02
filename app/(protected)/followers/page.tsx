@@ -135,15 +135,15 @@ export default async function FollowersPage() {
 
         <div className='mb-8'>
           <div className='mb-3 flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A78BFA]/20 bg-[#8B5CF6]/10'>
               <Users
                 size={25}
-                className='text-[#A4FF00]'
+                className='text-[#8B5CF6]'
               />
             </div>
 
             <div>
-              <p className='text-xs font-semibold uppercase tracking-widest text-[#A4FF00]'>
+              <p className='text-xs font-semibold uppercase tracking-widest text-[#8B5CF6]'>
                 Community
               </p>
               <h1 className='text-3xl font-bold tracking-tight'>Followers</h1>
@@ -159,7 +159,7 @@ export default async function FollowersPage() {
           <section className='mb-8'>
             <div className='mb-4 flex items-center justify-between'>
               <h2 className='text-lg font-semibold'>Follow Requests</h2>
-              <span className='rounded-full bg-[#A4FF00]/10 px-3 py-1 text-xs font-bold text-[#A4FF00]'>
+              <span className='rounded-full bg-[#8B5CF6]/10 px-3 py-1 text-xs font-bold text-[#8B5CF6]'>
                 {followRequests.length} pending
               </span>
             </div>
@@ -173,7 +173,7 @@ export default async function FollowersPage() {
                 return (
                   <div
                     key={request.id}
-                    className='flex items-center gap-4 rounded-2xl border border-[#A4FF00]/20 bg-[#141416] p-4'
+                    className='flex items-center gap-4 rounded-2xl border border-[#8B5CF6]/20 bg-[#141416] p-4'
                   >
                     {requester?.avatar_url ? (
                       <img
@@ -220,7 +220,7 @@ export default async function FollowersPage() {
               <Link
                 key={member.id}
                 href={`/members/${member.id}`}
-                className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-[#141416] p-4 transition hover:border-[#A4FF00]/40 hover:bg-[#1a1a1a]'
+                className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-[#141416] p-4 transition hover:border-[#8B5CF6]/40 hover:bg-[#191921]'
               >
                 {member.avatar_url ? (
                   <img
@@ -238,7 +238,7 @@ export default async function FollowersPage() {
                 )}
 
                 <div className='min-w-0 flex-1'>
-                  <p className='truncate font-semibold text-white transition group-hover:text-[#A4FF00]'>
+                  <p className='truncate font-semibold text-white transition group-hover:text-[#8B5CF6]'>
                     {member.full_name || "SyntraFit Member"}
                   </p>
                   <p className='mt-1 text-xs text-zinc-500'>
@@ -262,7 +262,7 @@ export default async function FollowersPage() {
             </p>
             <Link
               href='/members'
-              className='mt-6 inline-flex rounded-xl bg-[#A4FF00] px-6 py-3 text-sm font-bold text-black transition hover:bg-[#baff40]'
+              className='mt-6 inline-flex rounded-xl bg-[#8B5CF6] px-6 py-3 text-sm font-bold text-black transition hover:bg-[#8B5CF6]'
             >
               Find Members
             </Link>

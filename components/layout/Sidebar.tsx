@@ -21,6 +21,7 @@ import {
   LogOut,
   Menu,
   X,
+  Mountain,
 } from "lucide-react";
 
 const navigation = [
@@ -160,23 +161,35 @@ export default function Sidebar() {
 
   return (
     <div className='hidden lg:contents'>
-      <header className='sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/10 bg-[#111111] px-6'>
-        <div className='flex items-center gap-4'>
+      <header className='sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/10 bg-[#09090D]/95 px-4 backdrop-blur-xl sm:px-6'>
+        <div className='flex items-center gap-3 sm:gap-4'>
           <button
             type='button'
             onClick={() => setOpen(true)}
             aria-label='Open menu'
             aria-expanded={open}
-            className='rounded-lg p-2 text-zinc-400 hover:bg-white/5 hover:text-white'
+            className='rounded-xl p-2 text-[#9292A1] transition hover:bg-white/5 hover:text-white'
           >
             <Menu size={22} />
           </button>
 
           <Link
             href='/dashboard'
-            className='text-xl font-bold tracking-tight'
+            aria-label='Rep Almanac home'
+            className='group flex items-center gap-2.5'
           >
-            Syntra<span className='text-[#A4FF00]'>Fit</span>
+            <Mountain
+              size={29}
+              strokeWidth={2.2}
+              className='shrink-0 text-[#A78BFA] transition-colors group-hover:text-[#60A5FA]'
+            />
+
+            <span className='whitespace-nowrap text-sm font-black tracking-[0.12em] sm:text-base'>
+              <span className='text-white'>REP</span>{" "}
+              <span className='bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] bg-clip-text text-transparent'>
+                ALMANAC
+              </span>
+            </span>
           </Link>
         </div>
 
@@ -211,14 +224,17 @@ export default function Sidebar() {
             href='/dashboard'
             className='flex items-center gap-2'
           >
-            <Activity
-              size={30}
-              className='text-[#A4FF00]'
+            <Mountain
+              size={29}
+              strokeWidth={2.2}
+              className='shrink-0 text-[#A78BFA] transition-colors group-hover:text-[#60A5FA]'
             />
 
-            <span className='text-2xl font-bold tracking-tight'>
-              Syntra
-              <span className='text-[#A4FF00]'>Fit</span>
+            <span className='whitespace-nowrap text-sm font-black tracking-[0.12em] sm:text-base'>
+              <span className='text-white'>REP</span>{" "}
+              <span className='bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] bg-clip-text text-transparent'>
+                ALMANAC
+              </span>
             </span>
           </Link>
         </div>
@@ -264,7 +280,7 @@ export default function Sidebar() {
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
                         active
-                          ? "border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black shadow-[0_6px_18px_-6px_rgba(164,255,0,0.25)]"
+                          ? " bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] text-black shadow-[0_6px_18px_-6px_rgba(164,255,0,0.25)]"
                           : "text-zinc-400 hover:bg-white/5 hover:text-white"
                       }`}
                     >

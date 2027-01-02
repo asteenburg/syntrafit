@@ -102,7 +102,7 @@ const cardClass =
   "relative overflow-hidden rounded-2xl border border-white/10 bg-[#1C1C20] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] sm:p-6";
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-[#111113] px-4 py-3 text-sm text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] outline-none transition focus:border-[#A4FF00]/70 focus:ring-2 focus:ring-[#A4FF00]/15";
+  "w-full rounded-xl border border-white/10 bg-[#111113] px-4 py-3 text-sm text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] outline-none transition focus:border-[#8B5CF6]/70 focus:ring-2 focus:ring-[#8B5CF6]/15";
 
 export default function GeneratorPage() {
   const router = useRouter();
@@ -431,7 +431,7 @@ export default function GeneratorPage() {
         <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] shadow-[0_0_28px_rgba(164,255,0,0.18)]'>
           <Loader2
             size={30}
-            className='animate-spin text-[#A4FF00]'
+            className='animate-spin text-[#8B5CF6]'
           />
         </div>
       </div>
@@ -439,7 +439,7 @@ export default function GeneratorPage() {
   }
 
   return (
-    <main className='relative mx-auto max-w-7xl px-4 py-8 text-white selection:bg-[#A4FF00] selection:text-black sm:px-8 lg:py-10'>
+    <main className='relative mx-auto max-w-7xl px-4 py-8 text-white selection:bg-[#8B5CF6] selection:text-black sm:px-8 lg:py-10'>
       <div
         aria-hidden='true'
         className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] bg-[radial-gradient(ellipse_at_top,rgba(164,255,0,0.13),transparent_68%)]'
@@ -449,7 +449,7 @@ export default function GeneratorPage() {
 
       <div className='mb-8'>
         <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' /> Account
+          <span className='h-1.5 w-1.5 rounded-full bg-[#8B5CF6]' /> Account
           Settings
         </p>
 
@@ -564,7 +564,7 @@ export default function GeneratorPage() {
                         onClick={() => setExperience(level)}
                         className={`rounded-xl border px-2 py-3 text-xs font-semibold capitalize transition duration-150 sm:text-sm ${
                           experience === level
-                            ? "border-[#A4FF00]/70 bg-gradient-to-b from-[#A4FF00]/20 to-[#A4FF00]/10 text-[#A4FF00] shadow-[0_0_20px_-6px_rgba(164,255,0,0.45)]"
+                            ? "border-[#8B5CF6]/70 bg-gradient-to-b from-[#A78BFA]/20 to-[#8B5CF6]/10  text-[#8B5CF6] shadow-[0_0_20px_-6px_rgba(164,255,0,0.45)]"
                             : "border-white/10 bg-[#1C1C20] text-[#8E8E93] hover:border-white/20 hover:bg-[#252529] hover:text-[#8E8E93]"
                         }`}
                       >
@@ -599,8 +599,8 @@ export default function GeneratorPage() {
                   onClick={() => setDuration(minutes)}
                   className={`rounded-xl border py-3 transition duration-150 ${
                     duration === minutes
-                      ? "border-[#A4FF00]/70 bg-gradient-to-b from-[#A4FF00]/20 to-[#A4FF00]/10 text-[#A4FF00] shadow-[0_0_20px_-6px_rgba(164,255,0,0.45)]"
-                      : "border-white/10 bg-[#1C1C20] text-[#8E8E93] hover:border-[#A4FF00]/35 hover:bg-[#252529]"
+                      ? "border-[#8B5CF6]/70 bg-gradient-to-b from-[#8B5CF6]/20 to-[#8B5CF6]/10 text-[#8B5CF6] shadow-[0_0_20px_-6px_rgba(164,255,0,0.45)]"
+                      : "border-white/10 bg-[#1C1C20] text-[#8E8E93] hover:border-[#8B5CF6]/35 hover:bg-[#252529]"
                   }`}
                 >
                   <p className='text-xl font-extrabold tabular-nums'>
@@ -639,7 +639,7 @@ export default function GeneratorPage() {
                     onClick={() => setFocus(item.value)}
                     className={`flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border p-3 transition duration-150 ${
                       selected
-                        ? "border-[#A4FF00]/70 bg-gradient-to-b from-[#A4FF00]/20 to-[#A4FF00]/10 text-[#A4FF00] shadow-[0_0_20px_-6px_rgba(164,255,0,0.45)]"
+                        ? "border-[#8B5CF6]/70 bg-gradient-to-b from-[#8B5CF6]/20 to-[#8B5CF6]/10 text-[#8B5CF6] shadow-[0_0_20px_-6px_rgba(164,255,0,0.45)]"
                         : "border-white/10 bg-[#1C1C20] text-[#8E8E93] hover:border-white/20 hover:bg-[#252529] hover:text-white"
                     }`}
                   >
@@ -668,7 +668,7 @@ export default function GeneratorPage() {
                       onClick={() => toggleMuscleGroup(group)}
                       className={`rounded-full border px-3.5 py-2 text-xs font-medium transition duration-150 ${
                         muscleGroups.includes(group)
-                          ? "border-[#A4FF00]/70 bg-[#A4FF00]/15 text-[#A4FF00] shadow-[0_0_14px_-4px_rgba(164,255,0,0.4)]"
+                          ? "border-[#8B5CF6]/70 bg-[#8B5CF6]/15 text-[#8B5CF6] shadow-[0_0_14px_-4px_rgba(164,255,0,0.4)]"
                           : "border-white/10 bg-[#1C1C20] text-[#8E8E93] hover:border-white/20 hover:text-[#8E8E93]"
                       }`}
                     >
@@ -710,14 +710,14 @@ export default function GeneratorPage() {
                     onClick={() => toggleEquipment(item)}
                     className={`flex items-center gap-2.5 rounded-xl border p-3 text-left text-xs font-medium transition duration-150 sm:text-sm ${
                       selected
-                        ? "border-[#A4FF00]/65 bg-gradient-to-r from-[#A4FF00]/15 to-[#A4FF00]/[0.06] text-[#A4FF00]"
+                        ? "border-[#8B5CF6]/65 bg-gradient-to-r from-[#8B5CF6]/15 to-[#8B5CF6]/[0.06] text-[#8B5CF6]"
                         : "border-white/10 bg-[#1C1C20] text-[#8E8E93] hover:border-white/20 hover:bg-[#252529] hover:text-[#8E8E93]"
                     }`}
                   >
                     <span
                       className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
                         selected
-                          ? "border-[#A4FF00] bg-[#A4FF00] text-xs font-bold text-black"
+                          ? "border-[#8B5CF6] bg-[#8B5CF6] text-xs font-bold text-black"
                           : "border-zinc-600 bg-black/20"
                       }`}
                     >
@@ -737,7 +737,7 @@ export default function GeneratorPage() {
             type='button'
             onClick={handleGenerate}
             disabled={!profileLoaded || exercises.length === 0}
-            className='group flex w-full items-center justify-center gap-3 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-6 py-4 font-extrabold text-black transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0'
+            className='group flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] px-6 py-4 font-extrabold text-black transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0'
           >
             {workout ? (
               <RefreshCw
@@ -766,13 +766,13 @@ export default function GeneratorPage() {
             <section className='relative flex min-h-96 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-white/15 bg-gradient-to-b from-[#1C1C20] to-[#111113] p-8 text-center shadow-[0_14px_32px_-16px_rgba(0,0,0,0.9)]'>
               <div
                 aria-hidden='true'
-                className='pointer-events-none absolute top-1/3 h-40 w-40 rounded-full bg-[#A4FF00]/[0.07] blur-2xl'
+                className='pointer-events-none absolute top-1/3 h-40 w-40 rounded-full bg-[#8B5CF6]/[0.07] blur-2xl'
               />
 
               <div className='relative mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] shadow-[0_0_30px_rgba(164,255,0,0.16)]'>
                 <Zap
                   size={36}
-                  className='text-[#A4FF00]'
+                  className='text-[#8B5CF6]'
                 />
               </div>
 
@@ -789,13 +789,13 @@ export default function GeneratorPage() {
             <>
               {/* WORKOUT SUMMARY */}
 
-              <section className='relative overflow-hidden rounded-2xl border border-[#A4FF00]/35 bg-gradient-to-br from-[#1C1C20] via-[#161618] to-[#111113] p-5 shadow-[0_16px_38px_-14px_rgba(164,255,0,0.2)] sm:p-6'>
+              <section className='relative overflow-hidden rounded-2xl border border-[#8B5CF6]/35 bg-gradient-to-br from-[#1C1C20] via-[#161618] to-[#111113] p-5 shadow-[0_16px_38px_-14px_rgba(164,255,0,0.2)] sm:p-6'>
                 <div
                   aria-hidden='true'
-                  className='pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[#A4FF00]/10 blur-2xl'
+                  className='pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[#8B5CF6]/10 blur-2xl'
                 />
 
-                <div className='relative mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs font-bold tracking-wider text-[#A4FF00] uppercase'>
+                <div className='relative mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs font-bold tracking-wider text-[#8B5CF6] uppercase'>
                   <Sparkles size={14} />
                   Generated Workout
                 </div>
@@ -830,7 +830,7 @@ export default function GeneratorPage() {
                   <div className='rounded-xl border border-white/10 bg-[#1C1C20]/90 p-3'>
                     <Layers
                       size={18}
-                      className='mb-2 text-[#A4FF00]'
+                      className='mb-2 text-[#8B5CF6]'
                     />
                     <p className='text-2xl font-extrabold text-white tabular-nums'>
                       {workout.totalSets}
@@ -849,7 +849,7 @@ export default function GeneratorPage() {
                       {workout.muscleGroups.map((group) => (
                         <span
                           key={group}
-                          className='rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-[#A4FF00]'
+                          className='rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-[#8B5CF6]'
                         >
                           {formatMuscleGroup(group)}
                         </span>
@@ -883,10 +883,10 @@ export default function GeneratorPage() {
                   </h2>
 
                   <div className='mb-4 flex items-center gap-3 rounded-xl border border-white/10 bg-[#1C1C20] p-4'>
-                    <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+                    <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#8B5CF6]/20 bg-[#8B5CF6]/10'>
                       <Timer
                         size={18}
-                        className='text-[#A4FF00]'
+                        className='text-[#8B5CF6]'
                       />
                     </div>
 
@@ -905,15 +905,15 @@ export default function GeneratorPage() {
                     {workout.exercises.map((item, index) => (
                       <div
                         key={item.exercise.id}
-                        className='group rounded-xl border border-white/10 bg-[#1C1C20]p-4 transition duration-150 hover:border-[#A4FF00]/35'
+                        className='group rounded-xl border border-white/10 bg-[#1C1C20]p-4 transition duration-150 hover:border-[#8B5CF6]/35'
                       >
                         <div className='flex items-start gap-3'>
-                          <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-sm font-extrabold text-[#A4FF00] tabular-nums'>
+                          <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-sm font-extrabold text-[#8B5CF6] tabular-nums'>
                             {String(index + 1).padStart(2, "0")}
                           </div>
 
                           <div className='min-w-0 flex-1'>
-                            <h3 className='text-sm font-semibold text-white transition-colors group-hover:text-[#A4FF00]'>
+                            <h3 className='text-sm font-semibold text-white transition-colors group-hover:text-[#8B5CF6]'>
                               {item.exercise.name}
                             </h3>
 
@@ -927,7 +927,7 @@ export default function GeneratorPage() {
                               type='button'
                               disabled={saving}
                               onClick={() => handleSwapExercise(index)}
-                              className='mt-3 inline-flex items-center gap-2 rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/[0.06] px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:border-[#A4FF00]/60 hover:bg-[#A4FF00]/15 disabled:cursor-not-allowed disabled:opacity-50'
+                              className='mt-3 inline-flex items-center gap-2 rounded-lg border border-[#8B5CF6]/25 bg-[#8B5CF6]/[0.06] px-3 py-2 text-xs font-semibold text-[#8B5CF6] transition hover:border-[#8B5CF6]/60 hover:bg-[#8B5CF6]/15 disabled:cursor-not-allowed disabled:opacity-50'
                             >
                               <RefreshCw size={13} />
                               Swap Exercise
@@ -944,7 +944,7 @@ export default function GeneratorPage() {
                           </div>
 
                           <div className='rounded-lg border border-white/[0.06] bg-[#111113] p-2.5 text-center'>
-                            <p className='font-bold text-[#A4FF00] tabular-nums'>
+                            <p className='font-bold text-[#8B5CF6] tabular-nums'>
                               {item.durationSeconds !== null
                                 ? formatTime(item.durationSeconds)
                                 : item.distanceMeters !== null
@@ -983,10 +983,10 @@ export default function GeneratorPage() {
                   </div>
 
                   <div className='mt-4 flex items-center gap-3 rounded-xl border border-white/10 bg-[#1C1C20] p-4'>
-                    <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+                    <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#8B5CF6]/20 bg-[#8B5CF6]/10'>
                       <Timer
                         size={18}
-                        className='text-[#A4FF00]'
+                        className='text-[#8B5CF6]'
                       />
                     </div>
 
@@ -1006,8 +1006,8 @@ export default function GeneratorPage() {
               {workout.exercises.length > 0 && (
                 <section className={cardClass}>
                   {savedWorkoutId ? (
-                    <div className='rounded-xl border border-[#A4FF00]/30 bg-gradient-to-r from-[#A4FF00]/15 to-[#A4FF00]/[0.04] p-4 shadow-[0_0_24px_-8px_rgba(164,255,0,0.3)]'>
-                      <p className='font-bold text-[#A4FF00]'>
+                    <div className='rounded-xl border border-[#8B5CF6]/30 bg-gradient-to-r from-[#8B5CF6]/15 to-[#8B5CF6]/[0.04] p-4 shadow-[0_0_24px_-8px_rgba(164,255,0,0.3)]'>
+                      <p className='font-bold text-[#8B5CF6]'>
                         Workout saved successfully
                       </p>
 
@@ -1026,7 +1026,7 @@ export default function GeneratorPage() {
                         type='button'
                         disabled={saving}
                         onClick={() => handleSaveWorkout(true)}
-                        className='flex w-full items-center justify-center gap-3 rounded-xl border border-[#A4FF00]/50 bg-gradient-to-r from-[#A4FF00] via-[#A4FF00] to-[#A4FF00] px-6 py-4 font-extrabold text-black shadow-[0_14px_32px_-8px_rgba(164,255,0,0.42)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-8px_rgba(164,255,0,0.58)] disabled:opacity-50 disabled:hover:translate-y-0'
+                        className='flex w-full items-center justify-center gap-3 rounded-xl border border-[#8B5CF6]/50 bg-gradient-to-r from-[#8B5CF6] via-[#8B5CF6] to-[#8B5CF6] px-6 py-4 font-extrabold text-black shadow-[0_14px_32px_-8px_rgba(164,255,0,0.42)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-8px_rgba(164,255,0,0.58)] disabled:opacity-50 disabled:hover:translate-y-0'
                       >
                         {saving ? (
                           <Loader2
@@ -1044,11 +1044,11 @@ export default function GeneratorPage() {
                         type='button'
                         disabled={saving}
                         onClick={() => handleSaveWorkout(false)}
-                        className='flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-[#1C1C20] px-6 py-4 font-semibold text-white transition duration-150 hover:border-[#A4FF00]/35 hover:bg-[#252529] disabled:opacity-50'
+                        className='flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-[#1C1C20] px-6 py-4 font-semibold text-white transition duration-150 hover:border-[#8B5CF6]/35 hover:bg-[#252529] disabled:opacity-50'
                       >
                         <Layers
                           size={20}
-                          className='text-[#A4FF00]'
+                          className='text-[#8B5CF6]'
                         />
                         Save for Later
                       </button>

@@ -165,31 +165,31 @@ export default function ExerciseLibraryPage() {
   }, [filteredCategories]);
 
   return (
-    <main className='relative mx-auto max-w-7xl px-4 py-8 text-white selection:bg-white/20 selection:text-white sm:px-6 lg:px-10'>
+    <main className='relative mx-auto max-w-7xl px-4 py-8 text-white selection:bg-[#8B5CF6]/30 selection:text-white sm:px-6 lg:px-10'>
       <header className='mb-8'>
-        <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
-          SyntraFit / Training
+        <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#9292A1] uppercase'>
+          <span className='h-1.5 w-1.5 rounded-full bg-[#8B5CF6]' />
+          Rep Almanac / Training
         </p>
 
         <h1 className='text-3xl font-bold tracking-tight text-white sm:text-4xl'>
           Exercise Library
         </h1>
 
-        <p className='mt-2 text-sm text-[#8E8E93]'>
+        <p className='mt-2 text-sm text-[#9292A1]'>
           Explore exercises by muscle group and build better workouts.
         </p>
       </header>
 
       {loading ? (
         <div className='flex min-h-64 flex-col items-center justify-center gap-4'>
-          <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5'>
+          <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#191921]'>
             <LoaderCircle
               size={30}
-              className='animate-spin text-[#A4FF00]'
+              className='animate-spin text-[#A78BFA]'
             />
           </div>
-          <p className='text-sm text-[#8E8E93]'>Loading exercise library...</p>
+          <p className='text-sm text-[#9292A1]'>Loading exercise library...</p>
         </div>
       ) : error ? (
         <div className='rounded-2xl border border-red-500/30 bg-red-500/10 p-6'>
@@ -199,11 +199,11 @@ export default function ExerciseLibraryPage() {
             Unable to load exercises
           </h2>
 
-          <p className='mt-2 text-sm text-[#8E8E93]'>{error}</p>
+          <p className='mt-2 text-sm text-[#9292A1]'>{error}</p>
 
           <button
             onClick={() => window.location.reload()}
-            className='mt-4 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-[#8E8E93] transition hover:bg-white/10 hover:text-white'
+            className='mt-4 rounded-xl border border-white/10 bg-[#191921] px-4 py-2 text-sm font-semibold text-[#9292A1] transition hover:border-white/20 hover:bg-white/10 hover:text-white'
           >
             Try again
           </button>
@@ -211,16 +211,16 @@ export default function ExerciseLibraryPage() {
       ) : (
         <>
           <section className='mb-10 grid grid-cols-2 gap-4 lg:grid-cols-3'>
-            <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'>
+            <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#191921] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'>
               <div
                 aria-hidden='true'
-                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
+                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#8B5CF6]/[0.06] blur-xl transition duration-300 group-hover:bg-[#8B5CF6]/[0.12]'
               />
 
               <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
                 <Dumbbell
                   size={20}
-                  className='text-white'
+                  className='text-[#A78BFA]'
                 />
               </div>
 
@@ -228,21 +228,21 @@ export default function ExerciseLibraryPage() {
                 {totalExercises}
               </p>
 
-              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
+              <p className='relative mt-2 text-sm font-medium text-[#9292A1]'>
                 Total exercises
               </p>
             </div>
 
-            <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'>
+            <div className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#191921] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 sm:p-6'>
               <div
                 aria-hidden='true'
-                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
+                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#3B82F6]/[0.06] blur-xl transition duration-300 group-hover:bg-[#3B82F6]/[0.12]'
               />
 
               <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
                 <Layers
                   size={20}
-                  className='text-white'
+                  className='text-[#60A5FA]'
                 />
               </div>
 
@@ -250,21 +250,21 @@ export default function ExerciseLibraryPage() {
                 {categories.length}
               </p>
 
-              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
+              <p className='relative mt-2 text-sm font-medium text-[#9292A1]'>
                 Muscle groups
               </p>
             </div>
 
-            <div className='group relative hidden overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 lg:block sm:p-6'>
+            <div className='group relative hidden overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#191921] to-[#141416] p-5 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-0.5 hover:border-white/20 lg:block sm:p-6'>
               <div
                 aria-hidden='true'
-                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-white/[0.03] blur-xl transition duration-300 group-hover:bg-white/[0.06]'
+                className='pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#8B5CF6]/[0.06] blur-xl transition duration-300 group-hover:bg-[#8B5CF6]/[0.12]'
               />
 
               <div className='relative mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
                 <Dumbbell
                   size={20}
-                  className='text-white'
+                  className='text-[#A78BFA]'
                 />
               </div>
 
@@ -272,7 +272,7 @@ export default function ExerciseLibraryPage() {
                 {equipmentCount}
               </p>
 
-              <p className='relative mt-2 text-sm font-medium text-zinc-400'>
+              <p className='relative mt-2 text-sm font-medium text-[#9292A1]'>
                 Equipment types
               </p>
             </div>
@@ -282,7 +282,7 @@ export default function ExerciseLibraryPage() {
             <div className='relative'>
               <Search
                 size={20}
-                className='absolute top-1/2 left-4 -translate-y-1/2 text-[#8E8E93]'
+                className='absolute top-1/2 left-4 -translate-y-1/2 text-[#9292A1]'
               />
 
               <input
@@ -291,7 +291,7 @@ export default function ExerciseLibraryPage() {
                 placeholder='Search muscle groups...'
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] py-3.5 pr-12 pl-12 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-[#A4FF00]'
+                className='w-full rounded-xl border border-white/10 bg-[#191921] py-3.5 pr-12 pl-12 text-sm text-white outline-none transition placeholder:text-[#6F6F7D] focus:border-[#8B5CF6]/60 focus:ring-2 focus:ring-[#8B5CF6]/15'
               />
 
               {search && (
@@ -299,7 +299,7 @@ export default function ExerciseLibraryPage() {
                   type='button'
                   aria-label='Clear search'
                   onClick={() => setSearch("")}
-                  className='absolute top-1/2 right-4 -translate-y-1/2 rounded-md p-1 text-[#8E8E93] transition hover:bg-white/10 hover:text-white'
+                  className='absolute top-1/2 right-4 -translate-y-1/2 rounded-md p-1 text-[#9292A1] transition hover:bg-white/10 hover:text-white'
                 >
                   <X size={18} />
                 </button>
@@ -313,22 +313,22 @@ export default function ExerciseLibraryPage() {
                 Browse by category
               </h2>
 
-              <p className='mt-1 text-xs text-[#8E8E93]'>
+              <p className='mt-1 text-xs text-[#9292A1]'>
                 Select a category to explore muscle groups.
               </p>
             </div>
 
-            <span className='rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-[#8E8E93] tabular-nums'>
+            <span className='rounded-full border border-white/10 bg-[#191921] px-3 py-1 text-xs font-medium text-[#9292A1] tabular-nums'>
               {filteredCategories.length} groups
             </span>
           </div>
 
           {groupedCategories.length === 0 ? (
-            <div className='rounded-2xl border border-dashed border-white/15 bg-[#111111] px-6 py-12 text-center'>
-              <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5'>
+            <div className='rounded-2xl border border-dashed border-white/15 bg-[#141416] px-6 py-12 text-center'>
+              <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-[#191921]'>
                 <Search
                   size={28}
-                  className='text-[#8E8E93]'
+                  className='text-[#9292A1]'
                 />
               </div>
 
@@ -336,11 +336,11 @@ export default function ExerciseLibraryPage() {
                 No muscle groups found
               </h2>
 
-              <p className='mt-2 text-sm text-[#8E8E93]'>Try another search.</p>
+              <p className='mt-2 text-sm text-[#9292A1]'>Try another search.</p>
 
               <button
                 onClick={() => setSearch("")}
-                className='mt-5 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10'
+                className='mt-5 rounded-xl border border-white/10 bg-[#191921] px-4 py-2.5 text-sm font-semibold text-white transition hover:border-white/20 hover:bg-white/10'
               >
                 Clear search
               </button>
@@ -360,19 +360,19 @@ export default function ExerciseLibraryPage() {
                 return (
                   <div
                     key={section.name}
-                    className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#1C1C20] to-[#141416] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:border-white/20'
+                    className='group relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#191921] to-[#141416] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:border-white/20'
                   >
                     <button
                       type='button'
                       onClick={() => toggleCategory(section.name)}
                       aria-expanded={isExpanded}
-                      className='flex w-full items-center justify-between gap-4 p-5 text-left transition hover:bg-white/[0.02] sm:p-6'
+                      className='flex w-full items-center justify-between gap-4 p-5 text-left transition hover:bg-white/[0.03] sm:p-6'
                     >
                       <div className='flex min-w-0 items-center gap-4'>
                         <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
                           <Dumbbell
                             size={20}
-                            className='text-white'
+                            className='text-[#A78BFA]'
                           />
                         </div>
 
@@ -381,7 +381,7 @@ export default function ExerciseLibraryPage() {
                             {section.label}
                           </h3>
 
-                          <p className='mt-1 text-xs text-zinc-400'>
+                          <p className='mt-1 text-xs text-[#9292A1]'>
                             {section.groups.length} muscle groups ·{" "}
                             {sectionCount} exercises
                           </p>
@@ -390,7 +390,7 @@ export default function ExerciseLibraryPage() {
 
                       <ChevronDown
                         size={20}
-                        className={`shrink-0 text-zinc-400 transition-transform duration-200 ${
+                        className={`shrink-0 text-[#9292A1] transition-transform duration-200 ${
                           isExpanded ? "rotate-180" : ""
                         }`}
                       />
@@ -406,11 +406,11 @@ export default function ExerciseLibraryPage() {
                               className='group/item flex items-center justify-between gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.05]'
                             >
                               <div className='min-w-0'>
-                                <p className='text-sm font-semibold text-white transition-colors group-hover/item:text-zinc-300'>
+                                <p className='text-sm font-semibold text-white transition-colors group-hover/item:text-[#C4B5FD]'>
                                   {formatLabel(group.name)}
                                 </p>
 
-                                <p className='mt-1 text-xs text-zinc-500 tabular-nums'>
+                                <p className='mt-1 text-xs text-[#9292A1] tabular-nums'>
                                   {group.count}{" "}
                                   {group.count === 1 ? "exercise" : "exercises"}
                                 </p>
@@ -418,7 +418,7 @@ export default function ExerciseLibraryPage() {
 
                               <ArrowRight
                                 size={17}
-                                className='shrink-0 text-zinc-500 transition-transform duration-200 group-hover/item:translate-x-1 group-hover/item:text-white'
+                                className='shrink-0 text-[#6F6F7D] transition-transform duration-200 group-hover/item:translate-x-1 group-hover/item:text-[#A78BFA]'
                               />
                             </Link>
                           ))}

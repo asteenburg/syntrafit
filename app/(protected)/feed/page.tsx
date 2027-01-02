@@ -188,7 +188,7 @@ export default async function FeedPage() {
             <div className='flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]'>
               <Activity
                 size={23}
-                className='text-[#A4FF00]'
+                className='text-[#B8FF2C]'
               />
             </div>
 
@@ -342,7 +342,7 @@ export default async function FeedPage() {
           <aside className='hidden space-y-4 xl:sticky xl:top-20 xl:block'>
             <div className='rounded-2xl border border-white/10 bg-[#141416] p-5'>
               <h2 className='font-semibold'>Your week</h2>
-              <p className='mt-2 text-3xl font-bold text-[#A4FF00]'>
+              <p className='mt-2 text-3xl font-bold text-[#B8FF2C]'>
                 {weeklyError ? "–" : (weeklyCount ?? 0)}
               </p>
               <p className='text-sm text-zinc-400'>
@@ -357,7 +357,7 @@ export default async function FeedPage() {
               </p>
               <Link
                 href='/members'
-                className='mt-3 inline-block text-sm font-semibold text-[#A4FF00] hover:underline'
+                className='mt-3 inline-block text-sm font-semibold text-[#B8FF2C] hover:underline'
               >
                 Discover members
               </Link>

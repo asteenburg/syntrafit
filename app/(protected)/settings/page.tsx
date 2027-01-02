@@ -22,7 +22,7 @@ import {
 const supabase = createClient();
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]";
+  "w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#8B5CF6]";
 
 const labelClass = "mb-2 block text-sm font-medium text-zinc-400";
 
@@ -253,7 +253,7 @@ export default function SettingsPage() {
               aria-label='Toggle private account'
               aria-pressed={isPrivate}
               className={`relative h-8 w-14 shrink-0 rounded-full transition ${
-                isPrivate ? "bg-[#A4FF00]" : "bg-zinc-700"
+                isPrivate ? "bg-[#8B5CF6]/50" : "bg-zinc-700"
               } disabled:opacity-50`}
             >
               <span

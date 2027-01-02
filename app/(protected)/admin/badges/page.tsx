@@ -31,7 +31,7 @@ type AdminUser = {
 const cardClass = "rounded-2xl border border-white/10 bg-[#111111] p-5 sm:p-6";
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]";
+  "w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#8B5CF6]";
 
 const labelClass = "mb-2 block text-sm font-medium text-zinc-400";
 
@@ -140,7 +140,7 @@ export default function AdminBadgesPage() {
 
       <div className='mb-8'>
         <p className='mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#8E8E93]'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
+          <span className='h-1.5 w-1.5 rounded-full bg-[#8B5CF6]' />
           Administration
         </p>
 
@@ -166,7 +166,7 @@ export default function AdminBadgesPage() {
       )}
 
       {success && (
-        <div className='mb-6 flex items-center gap-3 rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10 p-4 text-sm text-[#A4FF00]'>
+        <div className='mb-6 flex items-center gap-3 rounded-xl border border-[#8B5CF6]/20 bg-[#8B5CF6]/10 p-4 text-sm text-[#8B5CF6]'>
           <CheckCircle2
             size={20}
             className='shrink-0'
@@ -182,7 +182,7 @@ export default function AdminBadgesPage() {
           <div className='mb-6 flex items-center gap-3'>
             <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
               <Search
-                className='text-[#A4FF00]'
+                className='text-[#8B5CF6]'
                 size={23}
               />
             </div>
@@ -220,7 +220,7 @@ export default function AdminBadgesPage() {
             <button
               type='submit'
               disabled={loading}
-              className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+              className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#A78BFA] via-[#B8FF2C] to-[#3B82F6] px-4 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
             >
               <Search size={17} />
               Search Users
@@ -234,7 +234,7 @@ export default function AdminBadgesPage() {
           <div className='mb-6 flex items-center gap-3'>
             <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
               <Award
-                className='text-[#A4FF00]'
+                className='text-[#B8FF2C]'
                 size={23}
               />
             </div>
@@ -308,7 +308,7 @@ export default function AdminBadgesPage() {
           <div className={cardClass}>
             <div className='flex min-h-40 items-center justify-center'>
               <Loader2
-                className='animate-spin text-[#A4FF00]'
+                className='animate-spin text-[#B8FF2C]'
                 size={30}
               />
             </div>
@@ -343,14 +343,14 @@ export default function AdminBadgesPage() {
                       <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/5'>
                         <UserRound
                           size={23}
-                          className='text-[#A4FF00]'
+                          className='text-[#B8FF2C]'
                         />
                       </div>
 
                       <div className='min-w-0'>
                         <Link
                           href={`/members/${user.id}`}
-                          className='truncate font-semibold text-white transition hover:text-[#A4FF00]'
+                          className='truncate font-semibold text-white transition hover:text-[#B8FF2C]'
                         >
                           {user.full_name || "SyntraFit User"}
                         </Link>
@@ -416,7 +416,7 @@ export default function AdminBadgesPage() {
                         type='button'
                         disabled={isUpdating || isFounder}
                         onClick={() => updateBadge(user.id, "award")}
-                        className='flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40'
+                        className='flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#A78BFA] via-[#B8FF2C] to-[#3B82F6] px-4 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40'
                       >
                         {isUpdating ? (
                           <>

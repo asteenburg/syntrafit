@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #080808;
+  --background: #09090d;
   --foreground: #ffffff;
-  --accent: #a4ff00;
+  --accent: #8b5cf6;
 }
 
 @theme inline {
@@ -39,7 +39,7 @@ button {
 }
 
 ::-webkit-scrollbar-track {
-  background: #080808;
+  background: #09090d;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -48,5 +48,5 @@ button {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a4ff00;
+  background: #8b5cf6;
 }

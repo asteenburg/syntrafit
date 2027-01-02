@@ -27,14 +27,14 @@ export default function ContactPage() {
           <div className='mb-6 inline-flex items-center gap-3'>
             <Activity
               size={28}
-              className='text-[#A4FF00]'
+              className='text-[#8B5CF6]'
             />
             <span className='text-xl font-black'>
-              Syntra<span className='text-[#A4FF00]'>Fit</span>
+              Syntra<span className='text-[#8B5CF6]'>Fit</span>
             </span>
           </div>
 
-          <p className='text-sm font-bold uppercase tracking-[0.22em] text-[#A4FF00]'>
+          <p className='text-sm font-bold uppercase tracking-[0.22em] text-[#8B5CF6]'>
             We're here to help
           </p>
 
@@ -53,7 +53,7 @@ export default function ContactPage() {
             <div className='rounded-2xl bg-white/[0.05] p-4'>
               <Mail
                 size={26}
-                className='text-[#A4FF00]'
+                className='text-[#8B5CF6]'
               />
             </div>
 
@@ -67,7 +67,7 @@ export default function ContactPage() {
 
               <a
                 href='mailto:syntrafit@gmail.com'
-                className='mt-5 inline-block break-all font-semibold text-white transition hover:text-[#A4FF00]'
+                className='mt-5 inline-block break-all font-semibold text-white transition hover:text-[#8B5CF6]'
               >
                 syntrafit@gmail.com
               </a>

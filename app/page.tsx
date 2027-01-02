@@ -65,7 +65,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <main className='min-h-screen overflow-hidden bg-[#080808] text-white selection:bg-[#A4FF00] selection:text-black'>
+    <main className='min-h-screen overflow-hidden bg-[#080808] text-white selection:bg-[#8B5CF6] selection:text-black'>
       {/* NAVIGATION */}
       <header className='sticky top-0 z-50 border-b border-white/10 bg-[#080808]/80 backdrop-blur-xl'>
         <nav className='mx-auto flex h-20 max-w-7xl items-center justify-between px-6'>
@@ -73,15 +73,18 @@ export default function Home() {
             href='/'
             className='flex items-center gap-2'
           >
-            <div className='flex h-10 w-10 items-center justify-center rounded-xl bg-[#A4FF00] text-black'>
+            <div className='flex h-10 w-10 items-center justify-center rounded-xl bg-[#8B5CF6] text-black'>
               <Activity
                 size={25}
                 strokeWidth={3}
               />
             </div>
 
-            <span className='text-2xl font-black tracking-tight'>
-              Syntra<span className='text-[#A4FF00]'>Fit</span>
+            <span className='text-xl font-black tracking-[0.12em] text-white'>
+              REP
+              <span className='ml-1.5 bg-gradient-to-r from-[#A78BFA] to-[#60A5FA] bg-clip-text text-transparent'>
+                ALMANAC
+              </span>
             </span>
           </Link>
 
@@ -116,7 +119,7 @@ export default function Home() {
 
             <Link
               href='/signup'
-              className='rounded-full bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-6 py-3 text-sm font-bold text-black transition hover:brightness-105'
+              className='rounded-full bg-gradient-to-r from-[#AB5CF6] via-[#8A78BF] to-[#3B82F6] px-6 py-3 text-sm font-bold text-black transition hover:brightness-105'
             >
               Get Started
             </Link>
@@ -154,7 +157,7 @@ export default function Home() {
 
             <Link
               href='/signup'
-              className='block rounded-full bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] py-3 text-center font-bold text-black transition hover:brightness-105'
+              className='block rounded-full bg-gradient-to-r from-[#AB5CF6] via-[#8A78BF] to-[#3B82F6] py-3 text-center font-bold text-black transition hover:brightness-105'
             >
               Get Started
             </Link>
@@ -176,7 +179,7 @@ export default function Home() {
             <h1 className='text-6xl font-black leading-[0.95] tracking-tighter sm:text-7xl lg:text-8xl'>
               Train smarter.
               <br />
-              <span className='text-[#A4FF00]'>Become stronger.</span>
+              <span className='text-[#8B5CF6]'>Become stronger.</span>
             </h1>
 
             <p className='mt-8 max-w-xl text-lg leading-relaxed text-zinc-400'>
@@ -188,7 +191,7 @@ export default function Home() {
             <div className='mt-10 flex flex-wrap gap-4'>
               <Link
                 href='/signup'
-                className='flex items-center gap-3 rounded-full bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-8 py-4 font-bold text-black transition hover:brightness-105'
+                className='flex items-center gap-3 rounded-full bg-gradient-to-r from-[#AB5CF6] via-[#8A78BF] to-[#3B82F6] px-8 py-4 font-bold text-black transition hover:brightness-105'
               >
                 Start Training
                 <ArrowRight size={20} />
@@ -206,7 +209,7 @@ export default function Home() {
               <span className='flex items-center gap-2'>
                 <Check
                   size={16}
-                  className='text-[#A4FF00]'
+                  className='text-[#8A78BF]'
                 />
                 Personalized training
               </span>
@@ -238,7 +241,7 @@ export default function Home() {
                   <br />
                   Every step.
                   <br />
-                  <span className='text-[#A4FF00]'>Stronger.</span>
+                  <span className='text-[#8A78BF]'>Stronger.</span>
                 </h2>
               </div>
             </div>
@@ -257,7 +260,7 @@ export default function Home() {
           ].map(([title, subtitle]) => (
             <div key={title}>
               <p className='text-xl font-black sm:text-2xl'>{title}</p>
-              <p className='mt-2 text-[#A4FF00] text-xs font-medium uppercase tracking-widest'>
+              <p className='mt-2 text-[#8A78BF] text-xs font-medium uppercase tracking-widest'>
                 {subtitle}
               </p>
             </div>
@@ -271,7 +274,7 @@ export default function Home() {
         className='mx-auto max-w-7xl scroll-mt-24 px-6 py-28'
       >
         <div className='mb-14 max-w-2xl'>
-          <p className='text-sm font-bold uppercase tracking-widest text-[#A4FF00]'>
+          <p className='text-sm font-bold uppercase tracking-widest text-[#8A78BF]'>
             Built around you
           </p>
 
@@ -294,9 +297,9 @@ export default function Home() {
             return (
               <div
                 key={feature.title}
-                className='group rounded-3xl border border-white/10 bg-[#111111] p-8 transition hover:border-[#A4FF00]/40'
+                className='group rounded-3xl border border-white/10 bg-[#111111] p-8 transition hover:border-[#8A78BF]/40'
               >
-                <div className='mb-8 inline-flex rounded-2xl bg-[#A4FF00]/10 p-4 text-[#A4FF00]'>
+                <div className='mb-8 inline-flex rounded-2xl bg-[#8A78BF]/10 p-4 text-[#8A78BF]'>
                   <Icon size={28} />
                 </div>
 
@@ -306,7 +309,7 @@ export default function Home() {
                   {feature.description}
                 </p>
 
-                <ArrowUpRight className='mt-8 text-zinc-600 transition group-hover:text-[#A4FF00]' />
+                <ArrowUpRight className='mt-8 text-zinc-600 transition group-hover:text-[#8A78BF]' />
               </div>
             );
           })}
@@ -319,7 +322,7 @@ export default function Home() {
         className='scroll-mt-20 border-y border-white/5 bg-[#0d0d0d]'
       >
         <div className='mx-auto max-w-7xl px-6 py-24'>
-          <p className='text-sm font-bold uppercase tracking-widest text-[#A4FF00]'>
+          <p className='text-sm font-bold uppercase tracking-widest text-[#8A78BF]'>
             Find your training style
           </p>
 
@@ -335,14 +338,14 @@ export default function Home() {
                 <Link
                   href='/signup'
                   key={category.title}
-                  className='group flex min-h-56 flex-col justify-between rounded-3xl border border-white/10 bg-gradient-to-br from-[#1b1b1b] to-[#111111] p-6 transition hover:border-[#A4FF00]/50'
+                  className='group flex min-h-56 flex-col justify-between rounded-3xl border border-white/10 bg-gradient-to-br from-[#1b1b1b] to-[#111111] p-6 transition hover:border-[#8A78BF]/50'
                 >
                   <div className='flex items-center justify-between'>
                     <Icon
                       size={32}
-                      className='text-[#A4FF00]'
+                      className='text-[#8A78BF]'
                     />
-                    <ChevronRight className='text-zinc-500 group-hover:text-[#A4FF00]' />
+                    <ChevronRight className='text-zinc-500 group-hover:text-[#8A78BF]' />
                   </div>
 
                   <div>
@@ -374,7 +377,7 @@ export default function Home() {
           <div className='absolute inset-0 -z-10 bg-black/20' />
 
           <div className='max-w-2xl'>
-            <p className='text-sm font-bold uppercase tracking-[0.22em] text-[#A4FF00]'>
+            <p className='text-sm font-bold uppercase tracking-[0.22em] text-[#8A78BF]'>
               Your next chapter starts here
             </p>
 
@@ -391,9 +394,9 @@ export default function Home() {
 
             <Link
               href='/signup'
-              className='mt-9 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-8 py-4 font-bold text-black transition hover:scale-[1.03]'
+              className='mt-9 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] px-8 py-4 font-bold text-black transition hover:scale-[1.03]'
             >
-              Join SyntraFit
+              Join Rep Almanac
               <ArrowRight size={20} />
             </Link>
           </div>
@@ -408,10 +411,10 @@ export default function Home() {
           >
             <Activity
               size={26}
-              className='text-[#A4FF00]'
+              className='text-[#8B5CF6]'
             />
             <span className='text-xl font-black'>
-              Syntra<span className='text-[#A4FF00]'>Fit</span>
+              Rep<span className='text-[#8B5CF6]'>Almanac</span>
             </span>
           </Link>
 

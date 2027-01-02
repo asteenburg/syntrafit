@@ -579,7 +579,7 @@ export default function PrivacyPolicyPage() {
         </Link>
 
         <header className='mb-12 border-b border-white/10 pb-8'>
-          <p className='mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#A4FF00]'>
+          <p className='mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#8B5CF6]'>
             SyntraFit
           </p>
           <h1 className='text-4xl font-bold tracking-tight sm:text-5xl'>

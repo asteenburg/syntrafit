@@ -275,7 +275,7 @@ export default function GoalsPage() {
     return (
       <main className='flex min-h-[60vh] items-center justify-center'>
         <LoaderCircle
-          className='animate-spin text-[#A4FF00]'
+          className='animate-spin text-[#B8FF2C]'
           size={32}
         />
       </main>
@@ -300,12 +300,12 @@ export default function GoalsPage() {
   }
 
   return (
-    <main className='relative mx-auto max-w-6xl px-4 py-8 text-white selection:bg-[#A4FF00] selection:text-black sm:px-8 lg:py-10'>
+    <main className='relative mx-auto max-w-6xl px-4 py-8 text-white selection:bg-[#B8FF2C] selection:text-black sm:px-8 lg:py-10'>
       {/* PAGE HEADER */}
 
       <div className='mb-8'>
         <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
+          <span className='h-1.5 w-1.5 rounded-full bg-[#B8FF2C]' />
           Performance
         </p>
 
@@ -325,7 +325,7 @@ export default function GoalsPage() {
           <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/5'>
             <Target
               size={20}
-              className='text-[#A4FF00]'
+              className='text-[#B8FF2C]'
             />
           </div>
 
@@ -386,7 +386,7 @@ export default function GoalsPage() {
             setFormError("");
             setShowCreateForm(true);
           }}
-          className='inline-flex items-center justify-center rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110'
+          className='inline-flex items-center justify-center rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#A78BFA] via-[#B8FF2C] to-[#3B82F6] px-4 py-2.5 text-sm font-bold text-black transition hover:brightness-110'
         >
           + Create Goal
         </button>
@@ -425,7 +425,7 @@ export default function GoalsPage() {
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder='e.g. Reach my target weight'
                 required
-                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-[#A4FF00]'
+                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-[#B8FF2C]'
               />
             </div>
 
@@ -439,7 +439,7 @@ export default function GoalsPage() {
                   setGoalType(e.target.value);
                   setUnit("");
                 }}
-                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#B8FF2C]'
               >
                 <option value='weight'>Weight</option>
                 <option value='strength'>Strength</option>
@@ -462,7 +462,7 @@ export default function GoalsPage() {
                   value={currentValue}
                   onChange={(e) => setCurrentValue(e.target.value)}
                   placeholder='Optional'
-                  className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-[#A4FF00]'
+                  className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-[#B8FF2C]'
                 />
               </div>
 
@@ -477,7 +477,7 @@ export default function GoalsPage() {
                   value={targetValue}
                   onChange={(e) => setTargetValue(e.target.value)}
                   placeholder='Optional'
-                  className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-[#A4FF00]'
+                  className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-[#B8FF2C]'
                 />
               </div>
             </div>
@@ -489,7 +489,7 @@ export default function GoalsPage() {
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#B8FF2C]'
               >
                 <option value=''>Select a unit</option>
                 {unitOptions[goalType]?.map((option) => (
@@ -511,7 +511,7 @@ export default function GoalsPage() {
                 type='date'
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition [color-scheme:dark] focus:border-[#A4FF00]'
+                className='w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition [color-scheme:dark] focus:border-[#B8FF2C]'
               />
             </div>
 
@@ -531,7 +531,7 @@ export default function GoalsPage() {
             <button
               type='submit'
               disabled={saving}
-              className='rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+              className='rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#A78BFA] via-[#B8FF2C] to-[#8CE800] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
             >
               {saving ? "Saving..." : "Save Goal"}
             </button>

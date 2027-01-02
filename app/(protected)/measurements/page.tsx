@@ -451,7 +451,7 @@ export default function MeasurementsPage() {
       >
         <Loader2
           size={32}
-          className='animate-spin text-[#A4FF00]'
+          className='animate-spin text-[#8B5CF6]'
         />
       </div>
     );
@@ -480,7 +480,7 @@ export default function MeasurementsPage() {
 
       <div className='mb-8'>
         <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
+          <span className='h-1.5 w-1.5 rounded-full bg-[#8B5CF6]' />
           Body Tracking
         </p>
 
@@ -513,7 +513,7 @@ export default function MeasurementsPage() {
                 <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#252529]'>
                   <Scale
                     size={20}
-                    className='text-[#A4FF00]'
+                    className='text-[#8B5CF6]'
                   />
                 </div>
 
@@ -532,7 +532,7 @@ export default function MeasurementsPage() {
                 <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#252529]'>
                   <Ruler
                     size={20}
-                    className='text-[#A4FF00]'
+                    className='text-[#8B5CF6]'
                   />
                 </div>
 
@@ -670,7 +670,7 @@ export default function MeasurementsPage() {
                     }))
                   }
                   placeholder='Enter value'
-                  className='w-full rounded-xl border border-white/10 bg-[#111113] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#A4FF00]/40 focus:ring-1 focus:ring-[#A4FF00]/20'
+                  className='w-full rounded-xl border border-white/10 bg-[#111113] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#8B5CF6]/40 focus:ring-1 focus:ring-[#8B5CF6]/20'
                 />
               </div>
             ))}
@@ -695,7 +695,7 @@ export default function MeasurementsPage() {
                 }))
               }
               placeholder='Add any notes about this measurement...'
-              className='w-full resize-none rounded-xl border border-white/10 bg-[#111113] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#A4FF00]/40 focus:ring-1 focus:ring-[#A4FF00]/20'
+              className='w-full resize-none rounded-xl border border-white/10 bg-[#111113] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-[#8B5CF6]/40 focus:ring-1 focus:ring-[#8B5CF6]/20'
             />
           </div>
 
@@ -711,7 +711,7 @@ export default function MeasurementsPage() {
           {formSuccess && (
             <div
               role='status'
-              className='mt-4 rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-[#A4FF00]'
+              className='mt-4 rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-[#8B5CF6]'
             >
               {formSuccess}
             </div>
@@ -720,7 +720,7 @@ export default function MeasurementsPage() {
           <button
             type='submit'
             disabled={saving}
-            className='mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+            className='mt-5 flex w-full items-center justify-center gap-2 rounded-xl  bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
           >
             {saving ? (
               <>
@@ -807,9 +807,9 @@ export default function MeasurementsPage() {
                     <Line
                       type='monotone'
                       dataKey='weight'
-                      stroke='#A4FF00'
+                      stroke='#8B5CF6'
                       strokeWidth={2.5}
-                      dot={{ r: 4, fill: "#A4FF00", strokeWidth: 0 }}
+                      dot={{ r: 4, fill: "#8B5CF6", strokeWidth: 0 }}
                       activeDot={{ r: 6 }}
                       connectNulls
                     />
@@ -890,7 +890,7 @@ export default function MeasurementsPage() {
 
         <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
           <MeasurementLineChart
-            color='#A4FF00'
+            color='#8B5CF6'
             title='Waist'
             unit={
               measurementSystem === "imperial"
@@ -904,7 +904,7 @@ export default function MeasurementsPage() {
           />
 
           <MeasurementLineChart
-            color='#A4FF00'
+            color='#8B5CF6'
             title='Chest'
             unit={
               measurementSystem === "imperial"
@@ -918,7 +918,7 @@ export default function MeasurementsPage() {
           />
 
           <MeasurementLineChart
-            color='#A4FF00'
+            color='#8B5CF6'
             title='Hips'
             unit={
               measurementSystem === "imperial"
@@ -932,7 +932,7 @@ export default function MeasurementsPage() {
           />
 
           <MeasurementLineChart
-            color='#A4FF00'
+            color='#8B5CF6'
             title='Arms'
             unit={
               measurementSystem === "imperial"
@@ -946,7 +946,7 @@ export default function MeasurementsPage() {
           />
 
           <MeasurementLineChart
-            color='#A4FF00'
+            color='#8B5CF6'
             title='Thighs'
             unit={
               measurementSystem === "imperial"

@@ -143,7 +143,7 @@ export default function MembersPage() {
               <button
                 type='submit'
                 disabled={loading || search.trim().length < 2}
-                className='flex items-center justify-center gap-2 rounded-xl bg-[#A4FF00] px-7 py-4 text-sm font-bold text-black transition hover:bg-[#baff40] disabled:cursor-not-allowed disabled:opacity-50'
+                className='flex items-center justify-center gap-2 rounded-xl bg-[#8B5CF6] px-7 py-4 text-sm font-bold text-black transition hover:bg-[#9469f5] disabled:cursor-not-allowed disabled:opacity-50'
               >
                 {loading ? (
                   <Loader2
@@ -182,7 +182,7 @@ export default function MembersPage() {
             <div className='flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#141416] py-16'>
               <Loader2
                 size={30}
-                className='animate-spin text-[#A4FF00]'
+                className='animate-spin text-[#8B5CF6]'
               />
               <p className='mt-4 text-sm text-zinc-400'>Searching members...</p>
             </div>

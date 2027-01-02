@@ -45,7 +45,7 @@ function formatLabel(value: string) {
 function difficultyStyle(difficulty: string) {
   switch (difficulty.toLowerCase()) {
     case "beginner":
-      `return "border border-emerald-400/20 bg-emerald-500/[0.08] text-[#A4FF00]";
+      `return "border border-emerald-400/20 bg-emerald-500/[0.08] text-[#B8FF2C]";
     case "intermediate":
       return "border border-amber-400/20 bg-amber-500/[0.08] text-[#F5A623]";
     case "advanced":
@@ -162,7 +162,7 @@ export default function MuscleExercisePage() {
         </Link>
 
         <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
+          <span className='h-1.5 w-1.5 rounded-full bg-[#B8FF2C]' />
           SyntraFit / Training / {muscleName}
         </p>
 
@@ -180,7 +180,7 @@ export default function MuscleExercisePage() {
           <div className='flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05]'>
             <LoaderCircle
               size={30}
-              className='animate-spin text-[#A4FF00]'
+              className='animate-spin text-[#B8FF2C]'
             />
           </div>
           <p className='text-sm text-[#8E8E93]'>Loading exercises...</p>
@@ -235,7 +235,7 @@ export default function MuscleExercisePage() {
                     setSearch(event.target.value);
                     setPage(1);
                   }}
-                  className='w-full rounded-xl border border-white/10 bg-[#111113] py-3 pr-10 pl-10 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-[#A4FF00]/50 focus:ring-2 focus:ring-[#A4FF00]/10'
+                  className='w-full rounded-xl border border-white/10 bg-[#111113] py-3 pr-10 pl-10 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-[#B8FF2C]/50 focus:ring-2 focus:ring-[#B8FF2C]/10'
                 />
                 {search && (
                   <button
@@ -259,7 +259,7 @@ export default function MuscleExercisePage() {
                   setEquipment(event.target.value);
                   setPage(1);
                 }}
-                className='min-w-0 rounded-xl border border-white/10 bg-[#111113] px-3 py-3 text-sm text-zinc-200 outline-none transition focus:border-[#A4FF00]/50 focus:ring-2 focus:ring-[#A4FF00]/10'
+                className='min-w-0 rounded-xl border border-white/10 bg-[#111113] px-3 py-3 text-sm text-zinc-200 outline-none transition focus:border-[#B8FF2C]/50 focus:ring-2 focus:ring-[#B8FF2C]/10'
               >
                 <option
                   value='all'
@@ -285,7 +285,7 @@ export default function MuscleExercisePage() {
                   setDifficulty(event.target.value);
                   setPage(1);
                 }}
-                className='min-w-0 rounded-xl border border-white/10 bg-[#111113] px-3 py-3 text-sm text-zinc-200 outline-none transition focus:border-[#A4FF00]/50 focus:ring-2 focus:ring-[#A4FF00]/10'
+                className='min-w-0 rounded-xl border border-white/10 bg-[#111113] px-3 py-3 text-sm text-zinc-200 outline-none transition focus:border-[#B8FF2C]/50 focus:ring-2 focus:ring-[#B8FF2C]/10'
               >
                 <option
                   value='all'
@@ -341,7 +341,7 @@ export default function MuscleExercisePage() {
             <div className='flex min-h-48 items-center justify-center'>
               <LoaderCircle
                 size={28}
-                className='animate-spin text-[#A4FF00]'
+                className='animate-spin text-[#B8FF2C]'
               />
             </div>
           ) : exercises.length === 0 ? (

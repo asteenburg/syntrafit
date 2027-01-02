@@ -649,7 +649,7 @@ export default function ProfilePage() {
               <button
                 type='button'
                 onClick={() => fileInputRef.current?.click()}
-                className='mt-3 flex items-center gap-2 rounded-lg border border-white/5 bg-white/5 px-3 py-2 text-xs font-semibold text-[#A4FF00] transition hover:bg-white/10'
+                className='mt-3 flex items-center gap-2 rounded-lg border border-[#8B5CF6] bg-white/5 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10'
               >
                 <Camera size={15} />
                 Choose Image
@@ -667,7 +667,7 @@ export default function ProfilePage() {
                   type='button'
                   onClick={uploadAvatar}
                   disabled={uploadingAvatar}
-                  className='mt-3 flex items-center gap-2 rounded-lg border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-2 text-xs font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+                  className='mt-3 flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] px-4 py-2 text-xs font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
                 >
                   {uploadingAvatar ? (
                     <>
@@ -687,7 +687,7 @@ export default function ProfilePage() {
                   type='button'
                   onClick={removeAvatar}
                   disabled={uploadingAvatar}
-                  className='mt-3 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50'
+                  className='mt-3 flex items-center gap-2 rounded-lg border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-400 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50'
                 >
                   <X size={15} />
                   Remove Picture
@@ -740,7 +740,7 @@ export default function ProfilePage() {
                     onClick={() => setMeasurementSystem(system)}
                     className={`rounded-xl border px-4 py-3 text-sm font-medium capitalize transition ${
                       measurementSystem === system
-                        ? "border-[#A4FF00] bg-white/5 text-white"
+                        ? "border-[#8B5CF6] bg-white/5 text-white"
                         : "border-white/10 bg-[#1c1c1c] text-zinc-400"
                     }`}
                   >
@@ -872,7 +872,7 @@ export default function ProfilePage() {
 
           <Link
             href='/measurements'
-            className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:border-[#A4FF00]/40 hover:bg-white/10'
+            className='flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:border-[#8B5CF6]/40 hover:bg-white/10'
           >
             <Ruler size={16} />
             Add Measurements
@@ -947,14 +947,14 @@ export default function ProfilePage() {
                     onClick={() => setExperienceLevel(level.value)}
                     className={`rounded-xl border p-4 text-left transition ${
                       experienceLevel === level.value
-                        ? "border-[#A4FF00] bg-white/5"
+                        ? "border-[#8B5CF6] bg-white/5"
                         : "border-white/10 bg-[#1c1c1c]"
                     }`}
                   >
                     <p
                       className={`text-sm font-semibold ${
                         experienceLevel === level.value
-                          ? "text-[#A4FF00]"
+                          ? "text-[#FFFFFF]"
                           : "text-white"
                       }`}
                     >
@@ -999,8 +999,8 @@ export default function ProfilePage() {
                     onClick={() => setWorkoutsPerWeek(days)}
                     className={`rounded-lg border py-3 text-sm font-semibold transition ${
                       workoutsPerWeek === days
-                        ? "border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] text-black"
-                        : "border-white/10 bg-[#1c1c1c] text-zinc-400"
+                        ? "border-transparent bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] text-black"
+                        : "border-transparent bg-[#1c1c1c] text-zinc-400"
                     }`}
                   >
                     {days}
@@ -1047,14 +1047,14 @@ export default function ProfilePage() {
                   aria-pressed={selected}
                   className={`flex items-center gap-2 rounded-xl border p-3 text-left text-sm transition ${
                     selected
-                      ? "border-[#A4FF00]/60 bg-white/5 text-white"
+                      ? "border-[#8B5CF6]/60 bg-white/5 text-white"
                       : "border-white/10 bg-[#1c1c1c] text-zinc-400"
                   }`}
                 >
                   <div
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                       selected
-                        ? "border-[#A4FF00] bg-[#A4FF00]"
+                        ? "border-[#8B5CF6] bg-[#8B5CF6]"
                         : "border-zinc-600"
                     }`}
                   >
@@ -1105,7 +1105,7 @@ export default function ProfilePage() {
                   onClick={() => toggleMuscleGroup(group)}
                   className={`rounded-full border px-4 py-2.5 text-sm font-medium transition ${
                     selected
-                      ? "border-[#A4FF00]/60 bg-white/5 text-white"
+                      ? "border-[#8B5CF6]/60 bg-white/5 text-white"
                       : "border-white/10 bg-[#1c1c1c] text-zinc-400"
                   }`}
                 >
@@ -1133,7 +1133,7 @@ export default function ProfilePage() {
           type='button'
           onClick={saveProfile}
           disabled={saving || !userId}
-          className='flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-7 py-3.5 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+          className='flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] px-7 py-3.5 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
         >
           {saving ? (
             <Loader2

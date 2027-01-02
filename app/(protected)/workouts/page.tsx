@@ -524,7 +524,7 @@ export default function WorkoutsPage() {
           <span
             className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
               isCompleted
-                ? "border-[#A4FF00]/30 bg-[#A4FF00]/10 text-[#A4FF00]"
+                ? "border-[#8B5CF6]/30 bg-[#8B5CF6]/10 text-[#8B5CF6]"
                 : isActive
                   ? "border-white/20 bg-white/[0.06] text-white"
                   : "border-white/10 bg-white/[0.04] text-[#8E8E93]"
@@ -595,14 +595,14 @@ export default function WorkoutsPage() {
             <div className='mb-2 flex justify-between text-xs'>
               <span className='font-medium text-[#8E8E93]'>Sets completed</span>
 
-              <span className='font-bold text-[#A4FF00] tabular-nums'>
+              <span className='font-bold text-[#8B5CF6] tabular-nums'>
                 {stats.progress}%
               </span>
             </div>
 
             <div className='h-2 overflow-hidden rounded-full border border-white/[0.05] bg-black/50'>
               <div
-                className='h-full rounded-full bg-gradient-to-r from-[#8CE800] to-[#A4FF00] shadow-[0_0_12px_rgba(164,255,0,0.35)] transition-all duration-300'
+                className='h-full rounded-full bg-gradient-to-r from-[#A78BFA] to-[#8B5CF6] shadow-[0_0_12px_rgba(164,255,0,0.35)] transition-all duration-300'
                 style={{ width: `${stats.progress}%` }}
               />
             </div>
@@ -617,7 +617,7 @@ export default function WorkoutsPage() {
             isActive
               ? "border border-white/20 bg-white/[0.06] text-white hover:bg-white/[0.10]"
               : isCompleted
-                ? "border border-[#A4FF00]/30 bg-[#A4FF00]/10 text-[#A4FF00]"
+                ? "border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 text-[#8B5CF6]"
                 : "border border-white/10 bg-white/[0.04] text-[#8E8E93] hover:border-white/20 hover:text-white"
           }`}
         >
@@ -671,7 +671,7 @@ export default function WorkoutsPage() {
       <div className='mb-8 flex flex-wrap items-center justify-between gap-4'>
         <div>
           <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
-            <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
+            <span className='h-1.5 w-1.5 rounded-full bg-[#8B5CF6]' />
             Training
           </p>
 
@@ -686,7 +686,7 @@ export default function WorkoutsPage() {
 
         <Link
           href='/generator'
-          className='flex items-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-extrabold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)]'
+          className='flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] px-5 py-3 text-sm font-extrabold text-black transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(164,255,0,0.58)]'
         >
           <Zap size={18} />
           Generate Workout
@@ -758,10 +758,10 @@ export default function WorkoutsPage() {
         <div
           className={`${cardClass} hover:-translate-y-0.5 hover:border-white/25`}
         >
-          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10'>
+          <div className='mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#8B5CF6]/20 bg-[#8B5CF6]/10'>
             <CheckCircle2
               size={20}
-              className='text-[#A4FF00]'
+              className='text-[#8B5CF6]'
             />
           </div>
 
@@ -835,10 +835,10 @@ export default function WorkoutsPage() {
 
       <section className='mb-10'>
         <div className='mb-4 flex items-center gap-2.5'>
-          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#A4FF00]/25 bg-[#A4FF00]/10'>
+          <div className='flex h-8 w-8 items-center justify-center rounded-lg border border-[#8B5CF6]/25 bg-[#8B5CF6]/10'>
             <CheckCircle2
               size={17}
-              className='text-[#A4FF00]'
+              className='text-[#8B5CF6]'
             />
           </div>
 
@@ -955,7 +955,7 @@ export default function WorkoutsPage() {
                       isSelected
                         ? "border-white/50 bg-white/[0.10] text-white"
                         : dayWorkouts.length > 0
-                          ? "border-[#A4FF00]/20 bg-[#A4FF00]/[0.04] text-white hover:border-[#A4FF00]/50"
+                          ? "border-[#8B5CF6]/20 bg-[#8B5CF6]/[0.04] text-white hover:border-[#8B5CF6]/50"
                           : "border-transparent bg-white/[0.02] text-[#8E8E93] hover:border-white/10 hover:bg-white/[0.05]"
                     }`}
                   >
@@ -969,8 +969,8 @@ export default function WorkoutsPage() {
 
                     {dayWorkouts.length > 0 && (
                       <span className='flex items-center gap-1'>
-                        <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
-                        <span className='text-[9px] font-bold text-[#A4FF00]'>
+                        <span className='h-1.5 w-1.5 rounded-full bg-[#8B5CF6]' />
+                        <span className='text-[9px] font-bold text-[#8B5CF6]'>
                           {dayWorkouts.length}
                         </span>
                       </span>

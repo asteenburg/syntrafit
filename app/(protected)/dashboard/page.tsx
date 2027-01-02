@@ -225,7 +225,7 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <main className='relative min-h-screen overflow-x-clip bg-[#070707] text-white selection:bg-[#A4FF00] selection:text-black'>
+    <main className='relative min-h-screen overflow-x-clip bg-[#070707] text-white selection:bg-[#B8FF2C] selection:text-black'>
       <div
         aria-hidden='true'
         className='pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.035),transparent_68%)]'
@@ -244,7 +244,7 @@ export default async function DashboardPage() {
             </div>
 
             <span className='text-xl font-black tracking-[0.12em] text-white'>
-              REP **test**
+              REP
               <span className='ml-1.5 bg-gradient-to-r from-[#A78BFA] to-[#60A5FA] bg-clip-text text-transparent'>
                 ALMANAC
               </span>
@@ -275,7 +275,7 @@ export default async function DashboardPage() {
                 ) : (
                   <Activity
                     size={26}
-                    className='text-[#A4FF00]'
+                    className='text-[#B8FF2C]'
                   />
                 )}
               </div>
@@ -433,7 +433,7 @@ export default async function DashboardPage() {
 
             <ArrowRight
               size={20}
-              className='shrink-0 text-zinc-500 transition duration-200 group-hover:translate-x-1 group-hover:text-[#A4FF00]'
+              className='shrink-0 text-zinc-500 transition duration-200 group-hover:translate-x-1 group-hover:text-[#B8FF2C]'
             />
           </Link>
         </section>
