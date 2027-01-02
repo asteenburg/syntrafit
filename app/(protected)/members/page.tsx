@@ -111,7 +111,7 @@ export default function MembersPage() {
           </div>
 
           <p className='mt-3 text-sm text-zinc-400'>
-            Discover other members of the SyntraFit community.
+            Discover other members of the Rep Almanac community.
           </p>
         </div>
 
@@ -211,7 +211,7 @@ export default function MembersPage() {
                   <div className='flex min-w-0 flex-1 flex-col gap-1'>
                     <div className='flex min-w-0 items-center gap-2'>
                       <p className='truncate text-sm font-semibold text-white'>
-                        {member.full_name || "SyntraFit Member"}
+                        {member.full_name || "Rep Almanac Member"}
                       </p>
 
                       {member.has_verified_badge && (
@@ -261,7 +261,7 @@ export default function MembersPage() {
                 Discover your community
               </h3>
               <p className='mt-2 text-sm text-zinc-500'>
-                Search for another SyntraFit member by name to view their
+                Search for another Rep Almanac member by name to view their
                 profile.
               </p>
             </div>

@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "SyntraFit",
-  "short_name": "SyntraFit",
+  "name": "Rep Almanac",
+  "short_name": "Rep Almanac",
   "description": "Train smarter. Become stronger.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#070807",
-  "theme_color": "#070807",
+  "background_color": "#09090D",
+  "theme_color": "#09090D",
   "orientation": "portrait",
   "icons": [
     {

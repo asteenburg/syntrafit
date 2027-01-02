@@ -561,7 +561,7 @@ export default function GoalsPage() {
               goal.status === "completed"
                 ? "border-[#FFD60A]/30 bg-[#FFD60A]/10 text-[#FFD60A]"
                 : goal.status === "active"
-                  ? "border-[#A4FF00]/40 bg-white/5 text-[#A4FF00]"
+                  ? "border-[#8B5CF6]/40 bg-white/5 text-[#8B5CF6]"
                   : "border-white/10 bg-white/5 text-[#8E8E93]";
 
             return (
@@ -601,7 +601,7 @@ export default function GoalsPage() {
                             className={`font-bold ${
                               goal.status === "completed"
                                 ? "text-[#FFD60A]"
-                                : "text-[#A4FF00]"
+                                : "text-[#8B5CF6]"
                             }`}
                           >
                             {Math.round(getProgress(goal))}%
@@ -613,7 +613,7 @@ export default function GoalsPage() {
                             className={`h-full rounded-full transition-all ${
                               goal.status === "completed"
                                 ? "bg-gradient-to-r from-[#FFD60A] to-[#FF9F0A]"
-                                : "bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800]"
+                                : "bg-gradient-to-r from-[#B8FF2C] via-[#8B5CF6] to-[#8CE800]"
                             }`}
                             style={{ width: `${getProgress(goal)}%` }}
                           />
@@ -652,7 +652,7 @@ export default function GoalsPage() {
                           min='0'
                           value={progressValue}
                           onChange={(e) => setProgressValue(e.target.value)}
-                          className='w-full rounded-xl border border-white/10 bg-[#111111] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]'
+                          className='w-full rounded-xl border border-white/10 bg-[#111111] px-4 py-3 text-sm text-white outline-none transition focus:border-[#B8FF2C]'
                           required
                         />
 
@@ -673,7 +673,7 @@ export default function GoalsPage() {
                           <button
                             type='submit'
                             disabled={saving}
-                            className='rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-4 py-2 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+                            className='rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#A78BFA] via-[#B8FF2C] to-[#3B82F6] px-4 py-2 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
                           >
                             {saving ? "Saving..." : "Save Progress"}
                           </button>
@@ -699,7 +699,7 @@ export default function GoalsPage() {
                           setProgressValue(String(goal.current_value ?? ""));
                           setProgressError("");
                         }}
-                        className='rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:border-[#A4FF00]/50 hover:bg-white/10'
+                        className='rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:border-[#B8FF2C]/50 hover:bg-white/10'
                       >
                         Update Progress
                       </button>

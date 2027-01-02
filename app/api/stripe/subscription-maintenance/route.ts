@@ -93,9 +93,10 @@ export async function POST(request: Request) {
               userId: profile.id,
               notificationType: "upcoming_payment",
               dedupeKey: `upcoming-payment:${profile.subscription_current_period_end}`,
-              subject: "Your SyntraFit Verified subscription is renewing soon",
+              subject:
+                "Your Rep Almanac Verified subscription is renewing soon",
               heading: "Your next payment is coming up",
-              message: `Your SyntraFit Verified subscription is scheduled to renew on ${formatDate(profile.subscription_current_period_end)}. You can manage your subscription and payment method in your account settings.`,
+              message: `Your Rep Almanac Verified subscription is scheduled to renew on ${formatDate(profile.subscription_current_period_end)}. You can manage your subscription and payment method in your account settings.`,
             });
 
             if (result.sent) emailsSent++;
@@ -112,9 +113,10 @@ export async function POST(request: Request) {
             userId: profile.id,
             notificationType: "subscription_cancelled",
             dedupeKey: `subscription-cancelled:${profile.subscription_current_period_end}`,
-            subject: "Your SyntraFit Verified subscription has been cancelled",
+            subject:
+              "Your Rep Almanac Verified subscription has been cancelled",
             heading: "Subscription cancellation confirmed",
-            message: `Your SyntraFit Verified subscription is set to end on ${formatDate(profile.subscription_current_period_end)}. Your Verified subscription access will remain available until that date.`,
+            message: `Your Rep Almanac Verified subscription is set to end on ${formatDate(profile.subscription_current_period_end)}. Your Verified subscription access will remain available until that date.`,
           });
 
           if (result.sent) emailsSent++;
@@ -141,10 +143,10 @@ export async function POST(request: Request) {
               userId: profile.id,
               notificationType: "payment_overdue",
               dedupeKey: `payment-overdue:day-3:${graceKey}`,
-              subject: "Action needed: your SyntraFit payment is overdue",
+              subject: "Action needed: your Rep Almanac payment is overdue",
               heading: "Your payment is still overdue",
               message:
-                "We haven't received payment for your SyntraFit Verified subscription. Your seven-day grace period is still active. Please update your payment method in your account settings to avoid losing your Verified subscription access.",
+                "We haven't received payment for your Rep Almanac Verified subscription. Your seven-day grace period is still active. Please update your payment method in your account settings to avoid losing your Verified subscription access.",
             });
 
             if (result.sent) emailsSent++;
@@ -156,10 +158,10 @@ export async function POST(request: Request) {
               userId: profile.id,
               notificationType: "payment_overdue",
               dedupeKey: `payment-overdue:day-6:${graceKey}`,
-              subject: "Final reminder: your SyntraFit payment is overdue",
+              subject: "Final reminder: your Rep Almanac payment is overdue",
               heading: "Your Verified access is at risk",
               message:
-                "Your SyntraFit Verified subscription remains unpaid. This is your final reminder before the seven-day grace period ends. Please update your payment method immediately to keep your Verified subscription access.",
+                "Your Rep Almanac Verified subscription remains unpaid. This is your final reminder before the seven-day grace period ends. Please update your payment method immediately to keep your Verified subscription access.",
             });
 
             if (result.sent) emailsSent++;
@@ -172,10 +174,10 @@ export async function POST(request: Request) {
               userId: profile.id,
               notificationType: "verification_access_revoked",
               dedupeKey: `verification-access-revoked:${graceKey}`,
-              subject: "Your SyntraFit Verified access has been revoked",
+              subject: "Your Rep Almanac Verified access has been revoked",
               heading: "Verified subscription access revoked",
               message:
-                "Your SyntraFit Verified subscription remained unpaid after the seven-day grace period. Your Verified subscription access has now been revoked. Your identity verification record is retained, and access can be restored automatically after your payment is recovered.",
+                "Your Rep Almanac Verified subscription remained unpaid after the seven-day grace period. Your Verified subscription access has now been revoked. Your identity verification record is retained, and access can be restored automatically after your payment is recovered.",
             });
 
             if (result.sent) emailsSent++;

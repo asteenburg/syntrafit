@@ -99,7 +99,7 @@ export default async function PublicFollowList({
     members.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   }
 
-  const memberName = profile.full_name || "SyntraFit Member";
+  const memberName = profile.full_name || "Rep Almanac Member";
 
   return (
     <main className='min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-8'>
@@ -122,7 +122,7 @@ export default async function PublicFollowList({
             </div>
 
             <div>
-              <p className='text-xs font-semibold uppercase tracking-widest text-[#A4FF00]'>
+              <p className='text-xs font-semibold uppercase tracking-widest text-[#8B5CF6]'>
                 Community
               </p>
               <h1 className='text-3xl font-bold tracking-tight'>{heading}</h1>
@@ -131,8 +131,8 @@ export default async function PublicFollowList({
 
           <p className='mt-3 text-sm text-zinc-400'>
             {isFollowers
-              ? `Members following ${memberName} on SyntraFit.`
-              : `${memberName} is following these members on SyntraFit.`}
+              ? `Members following ${memberName} on Rep Almanac.`
+              : `${memberName} is following these members on Rep Almanac.`}
           </p>
         </div>
 
@@ -152,7 +152,7 @@ export default async function PublicFollowList({
               <Link
                 key={member.id}
                 href={`/members/${member.id}`}
-                className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-[#141416] p-4 transition hover:border-[#A4FF00]/40 hover:bg-[#1a1a1a]'
+                className='group flex items-center gap-4 rounded-2xl border border-white/10 bg-[#141416] p-4 transition hover:border-[#8B5CF6]/40 hover:bg-[#1a1a1a]'
               >
                 {member.avatar_url ? (
                   <img
@@ -170,8 +170,8 @@ export default async function PublicFollowList({
                 )}
 
                 <div className='min-w-0 flex-1'>
-                  <p className='truncate font-semibold text-white transition group-hover:text-[#A4FF00]'>
-                    {member.full_name || "SyntraFit Member"}
+                  <p className='truncate font-semibold text-white transition group-hover:text-[#8B5CF6]'>
+                    {member.full_name || "Rep Almanac Member"}
                   </p>
                   <p className='mt-1 text-xs text-zinc-500'>
                     View public profile

@@ -5,7 +5,7 @@ import { Activity, ArrowLeft, Mail } from "lucide-react";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with SyntraFit for general inquiries, account assistance, technical support or business inquiries.",
+    "Get in touch with Rep Almanac for general inquiries, account assistance, technical support or business inquiries.",
   alternates: {
     canonical: "/contact",
   },
@@ -20,7 +20,7 @@ export default function ContactPage() {
           className='inline-flex items-center gap-2 text-sm text-zinc-500 transition hover:text-white'
         >
           <ArrowLeft size={16} />
-          Back to SyntraFit
+          Back to Rep Almanac
         </Link>
 
         <div className='mt-16 max-w-2xl'>
@@ -30,7 +30,7 @@ export default function ContactPage() {
               className='text-[#8B5CF6]'
             />
             <span className='text-xl font-black'>
-              Syntra<span className='text-[#8B5CF6]'>Fit</span>
+              Rep<span className='text-[#8B5CF6]'>Almanac</span>
             </span>
           </div>
 
@@ -39,7 +39,7 @@ export default function ContactPage() {
           </p>
 
           <h1 className='mt-4 text-5xl font-black tracking-tight sm:text-6xl'>
-            Contact SyntraFit.
+            Contact Rep Almanac.
           </h1>
 
           <p className='mt-6 text-lg leading-relaxed text-zinc-400'>
@@ -83,7 +83,7 @@ export default function ContactPage() {
 
         <div className='mt-16 border-t border-white/10 pt-8'>
           <p className='text-sm text-zinc-600'>
-            © {new Date().getFullYear()} SyntraFit. All rights reserved.
+            © {new Date().getFullYear()} Rep Almanac. All rights reserved.
           </p>
         </div>
       </div>

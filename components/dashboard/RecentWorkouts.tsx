@@ -71,7 +71,7 @@ const chartColors = [
   "#BF8BFF",
   "#5E9BFF",
   "#FFB454",
-  "#A4FF00",
+  "#8B5CF6",
   "#FF6B8A",
   "#55D6BE",
   "#FACC15",

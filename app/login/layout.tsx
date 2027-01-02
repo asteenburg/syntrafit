@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "Login",
-  description: "Log in to your SyntraFit account.",
+  description: "Log in to your Rep Almanac account.",
   robots: {
     index: false,
     follow: true,

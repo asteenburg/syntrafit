@@ -305,7 +305,7 @@ export default async function DashboardPage() {
 
                 {isVerified && (
                   <span
-                    title='SyntraFit Verified'
+                    title='Rep AlmanacFit Verified'
                     className='inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/10 px-2 py-1 text-[10px] font-semibold text-white sm:text-xs'
                   >
                     <ShieldCheck
@@ -433,7 +433,7 @@ export default async function DashboardPage() {
 
             <ArrowRight
               size={20}
-              className='shrink-0 text-zinc-500 transition duration-200 group-hover:translate-x-1 group-hover:text-[#B8FF2C]'
+              className='shrink-0 text-zinc-500 transition duration-200 group-hover:translate-x-1 group-hover:text-[#8B5CF6]'
             />
           </Link>
         </section>
@@ -482,7 +482,7 @@ export default async function DashboardPage() {
           <div className='mb-4'>
             <h2 className='text-lg font-semibold text-white'>Community</h2>
             <p className='mt-1 text-sm text-zinc-400'>
-              Connect with other SyntraFit members.
+              Connect with other Rep AlmanacFit members.
             </p>
           </div>
 

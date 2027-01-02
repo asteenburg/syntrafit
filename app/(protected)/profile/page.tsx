@@ -55,7 +55,7 @@ const MUSCLE_GROUPS = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#A4FF00]";
+  "w-full rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none transition focus:border-[#B8FF2C]";
 
 const labelClass = "mb-2 block text-sm font-medium text-zinc-400";
 
@@ -464,7 +464,7 @@ export default function ProfilePage() {
     return (
       <div className='flex min-h-[70vh] items-center justify-center'>
         <Loader2
-          className='animate-spin text-[#A4FF00]'
+          className='animate-spin text-[#B8FF2C]'
           size={32}
         />
       </div>
@@ -477,7 +477,7 @@ export default function ProfilePage() {
 
       <div className='mb-8'>
         <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#8E8E93]'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
+          <span className='h-1.5 w-1.5 rounded-full bg-[#B8FF2C]' />
           Account Settings
         </p>
 
@@ -491,8 +491,8 @@ export default function ProfilePage() {
               key={badge.id}
               title={
                 badge.badge_type === "founder"
-                  ? "SyntraFit Founder"
-                  : "SyntraFit Team"
+                  ? "Rep Almanac Founder"
+                  : "Rep Almanac Team"
               }
               className='inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-white'
             >
@@ -522,7 +522,7 @@ export default function ProfilePage() {
 
           {hasVerifiedEntitlement && !isPaymentWarning && (
             <span
-              title='SyntraFit Verified'
+              title='Rep Almanac Verified'
               className='inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-white'
             >
               <svg
@@ -578,7 +578,7 @@ export default function ProfilePage() {
         </div>
 
         <p className='mt-2 text-sm text-zinc-400'>
-          Personalize your SyntraFit training experience.
+          Personalize your Rep Almanac training experience.
         </p>
       </div>
 
@@ -593,7 +593,7 @@ export default function ProfilePage() {
       )}
 
       {success && (
-        <div className='mb-6 flex items-center gap-3 rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10 p-4 text-sm text-[#A4FF00]'>
+        <div className='mb-6 flex items-center gap-3 rounded-xl border border-[#B8FF2C]/20 bg-[#B8FF2C]/10 p-4 text-sm text-[#B8FF2C]'>
           <CheckCircle2
             size={20}
             className='shrink-0'
@@ -715,7 +715,7 @@ export default function ProfilePage() {
                 readOnly
               />
               <p className='mt-2 text-xs text-zinc-500'>
-                Linked to your SyntraFit account.
+                Linked to your Rep Almanac account.
               </p>
             </div>
 

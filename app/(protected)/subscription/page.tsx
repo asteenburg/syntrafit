@@ -428,7 +428,7 @@ export default function SubscriptionPage() {
           Subscription
         </h1>
         <p className='mt-3 text-sm text-zinc-400'>
-          Manage identity verification and your SyntraFit Verified membership.
+          Manage identity verification and your Rep Almanac Verified membership.
         </p>
       </div>
 
@@ -534,7 +534,7 @@ export default function SubscriptionPage() {
             />
           </div>
           <div>
-            <h2 className='font-semibold text-white'>SyntraFit Verified</h2>
+            <h2 className='font-semibold text-white'>Rep Almanac Verified</h2>
             <p className='text-xs text-zinc-500'>
               Verified membership and billing
             </p>
@@ -579,13 +579,14 @@ export default function SubscriptionPage() {
                   day: "numeric",
                 },
               )}
-              . Your SyntraFit Verified badge will remain available until then.
+              . Your Rep Almanac Verified badge will remain available until
+              then.
             </p>
           )}
 
           {profile?.subscription_is_paused && !cancellationScheduled && (
             <p className='mt-3 text-sm text-amber-400'>
-              Your subscription is paused. Your SyntraFit Verified badge is
+              Your subscription is paused. Your Rep Almanac Verified badge is
               currently unavailable.
               {profile.subscription_paused_until &&
                 ` Your subscription is scheduled to resume on ${new Date(
@@ -623,7 +624,7 @@ export default function SubscriptionPage() {
 
         {!isIdentityVerified ? (
           <p className='text-sm text-zinc-400'>
-            Complete identity verification before subscribing to SyntraFit
+            Complete identity verification before subscribing to Rep Almanac
             Verified.
           </p>
         ) : hasVerifiedEntitlement ? (

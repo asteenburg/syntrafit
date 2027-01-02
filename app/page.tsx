@@ -183,7 +183,7 @@ export default function Home() {
             </h1>
 
             <p className='mt-8 max-w-xl text-lg leading-relaxed text-zinc-400'>
-              Your goals. Your pace. Your potential. SyntraFit brings
+              Your goals. Your pace. Your potential. Rep Almanac brings
               intelligent workout planning, performance tracking and
               personalized fitness together in one powerful platform.
             </p>
@@ -389,7 +389,7 @@ export default function Home() {
 
             <p className='mt-6 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg'>
               Take control of your fitness. Build better habits. Unlock your
-              potential with SyntraFit.
+              potential with Rep Almanac.
             </p>
 
             <Link
@@ -440,7 +440,7 @@ export default function Home() {
           </div>
 
           <p className='text-xs text-zinc-600'>
-            &copy; 2026 SyntraFit. All rights reserved.
+            &copy; 2026 Rep Almanac. All rights reserved.
           </p>
         </div>
       </footer>

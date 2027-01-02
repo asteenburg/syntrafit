@@ -44,7 +44,7 @@ export default function FollowRequestActions({
           type='button'
           onClick={() => handleAction("accept")}
           disabled={loading !== null}
-          className='inline-flex items-center gap-1.5 rounded-xl bg-[#A4FF00] px-4 py-2 text-xs font-bold text-black transition hover:bg-[#baff40] disabled:opacity-50'
+          className='inline-flex items-center gap-1.5 rounded-xl bg-[#8B5CF6] px-4 py-2 text-xs font-bold text-black transition hover:bg-[#baff40] disabled:opacity-50'
         >
           {loading === "accept" ? (
             <Loader2

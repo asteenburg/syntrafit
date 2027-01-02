@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Learn how SyntraFit collects, uses, stores and protects your personal information.",
+    "Learn how Rep Almanac collects, uses, stores and protects your personal information.",
   alternates: {
     canonical: "/privacy",
   },
@@ -16,13 +16,13 @@ const sections = [
     content: (
       <>
         <p>
-          This Privacy Policy explains how SyntraFit collects, uses, stores,
+          This Privacy Policy explains how Rep Almanac collects, uses, stores,
           shares, retains, and destroys personal information when you use our
           website, applications, and related services (the “Services”).
         </p>
         <p>
-          SyntraFit is operated by [Insert legal business or operator name]
-          (“SyntraFit,” “we,” “us,” or “our”).
+          Rep Almanac is operated by [Insert legal business or operator name]
+          (Rep Almanac,” “we,” “us,” or “our”).
         </p>
         <p>
           We are committed to handling personal information responsibly and
@@ -38,7 +38,7 @@ const sections = [
       <>
         <p>
           We collect information that you provide directly, information
-          generated through your use of SyntraFit, and certain technical
+          generated through your use of Rep Almanac, and certain technical
           information necessary to operate and secure the Services.
         </p>
         <h3>Account and identity information</h3>
@@ -82,7 +82,7 @@ const sections = [
         </ul>
         <p>
           Payment card details are processed by our payment provider, Stripe,
-          rather than being stored directly by SyntraFit, unless expressly
+          rather than being stored directly by Rep Almanac, unless expressly
           stated otherwise.
         </p>
         <h3>Verification information</h3>
@@ -90,7 +90,7 @@ const sections = [
           If identity or profile verification features are offered, a
           verification provider may collect information such as government
           identification documents, photographs, or selfies. Depending on the
-          integration, SyntraFit may receive verification results, status,
+          integration, Rep Almanac may receive verification results, status,
           reference identifiers, or other information required to administer the
           feature. The provider's own privacy policy also applies to information
           it collects directly.
@@ -111,7 +111,7 @@ const sections = [
         </ul>
         <p>
           The exact technical information collected can depend on your device,
-          browser, settings, and the services enabled within SyntraFit.
+          browser, settings, and the services enabled within Rep Almanac.
         </p>
       </>
     ),
@@ -122,7 +122,7 @@ const sections = [
       <>
         <p>
           We use personal information for legitimate purposes connected with
-          operating and improving SyntraFit, including:
+          operating and improving Rep Almanac, including:
         </p>
         <ul>
           <li>Creating and maintaining user accounts.</li>
@@ -163,9 +163,9 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit may use your workout history, performance records, training
-          goals, experience level, and preferences to suggest workouts and
-          support your fitness progress.
+          Rep Almanac may use your workout history, performance records,
+          training goals, experience level, and preferences to suggest workouts
+          and support your fitness progress.
         </p>
         <p>
           These recommendations are generated to provide fitness guidance and
@@ -186,7 +186,7 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit uses third-party infrastructure providers to operate the
+          Rep Almanac uses third-party infrastructure providers to operate the
           Services. These providers may process or store information on our
           behalf.
         </p>
@@ -199,7 +199,7 @@ const sections = [
         </p>
         <h3>Vercel</h3>
         <p>
-          We use Vercel to host and deliver the SyntraFit application. Hosting
+          We use Vercel to host and deliver the Rep Almanac application. Hosting
           and infrastructure services may process technical information,
           connection data, diagnostic information, and server logs.
         </p>
@@ -207,7 +207,7 @@ const sections = [
         <p>
           We use Stripe to process payments and subscriptions. Payment
           information is handled in accordance with Stripe's security practices
-          and privacy policy. SyntraFit may receive and retain transaction
+          and privacy policy. Rep Almanac may receive and retain transaction
           references, subscription status, billing events, and other information
           needed to administer your account.
         </p>
@@ -215,7 +215,7 @@ const sections = [
         <p>
           We may use additional providers for services such as identity
           verification, email delivery, security, monitoring, or other
-          application functions. The providers used may change as SyntraFit
+          application functions. The providers used may change as Rep Almanac
           develops.
         </p>
         <p>
@@ -330,9 +330,9 @@ const sections = [
     content: (
       <>
         <p>
-          You may request the closure of your SyntraFit account and the deletion
-          of personal information associated with it by contacting us using the
-          contact information below.
+          You may request the closure of your Rep Almanac account and the
+          deletion of personal information associated with it by contacting us
+          using the contact information below.
         </p>
         <p>
           We may need to verify your identity before processing a deletion
@@ -385,7 +385,7 @@ const sections = [
           the information when it is no longer needed.
         </p>
         <p>
-          Deleting your SyntraFit account does not automatically delete
+          Deleting your Rep Almanac account does not automatically delete
           information independently held by third-party providers, such as
           Stripe or an identity verification provider. You may need to contact
           those providers directly for requests relating to information they
@@ -404,13 +404,13 @@ const sections = [
         </p>
         <h3>Service providers</h3>
         <p>
-          We share information with providers that help us operate SyntraFit,
+          We share information with providers that help us operate Rep Almanac,
           including hosting, database, authentication, payment processing,
           storage, security, and verification providers. They may process
           information only as necessary to provide their services or as
           otherwise permitted by law.
         </p>
-        <h3>Other SyntraFit members</h3>
+        <h3>Other Rep Almanac members</h3>
         <p>
           Information you choose to make public or share through social features
           may be visible to other members. Your profile privacy settings affect
@@ -422,11 +422,11 @@ const sections = [
           We may disclose information when reasonably necessary to comply with
           applicable law, respond to valid legal requests, protect individuals,
           investigate suspected fraud or abuse, enforce our agreements, or
-          protect SyntraFit and its users.
+          protect Rep Almanac and its users.
         </p>
         <h3>Business changes</h3>
         <p>
-          If SyntraFit is involved in a merger, acquisition, financing,
+          If Rep Almanac is involved in a merger, acquisition, financing,
           restructuring, or sale of assets, personal information may be
           transferred as part of that transaction, subject to appropriate
           confidentiality and legal protections.
@@ -439,14 +439,14 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit and its infrastructure providers may use cookies or similar
-          technologies that are necessary to authenticate users, maintain
-          sessions, protect accounts, remember settings, and support essential
-          application functionality.
+          Rep Almanac and its infrastructure providers may use cookies or
+          similar technologies that are necessary to authenticate users,
+          maintain sessions, protect accounts, remember settings, and support
+          essential application functionality.
         </p>
         <p>
           Your browser may allow you to block or delete cookies. However,
-          disabling essential cookies may prevent some parts of SyntraFit from
+          disabling essential cookies may prevent some parts of Rep Almanac from
           working correctly.
         </p>
         <p>
@@ -495,7 +495,7 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit is not intended to be used by individuals who are not
+          Rep Almanac is not intended to be used by individuals who are not
           legally permitted to use the Services under applicable law. We do not
           knowingly collect personal information from children in circumstances
           where parental or guardian consent is legally required and has not
@@ -514,15 +514,15 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit may link to or integrate with third-party services. Those
+          Rep Almanac may link to or integrate with third-party services. Those
           services operate under their own terms and privacy policies. We are
           not responsible for the privacy, security, or data handling practices
           of independent third parties.
         </p>
         <p>
           We encourage you to review the privacy policies of any third-party
-          service you use through SyntraFit, including payment and verification
-          providers.
+          service you use through Rep Almanac, including payment and
+          verification providers.
         </p>
       </>
     ),
@@ -532,7 +532,7 @@ const sections = [
     content: (
       <>
         <p>
-          We may update this Privacy Policy as SyntraFit changes, new features
+          We may update this Privacy Policy as Rep Almanac changes, new features
           are introduced, service providers change, or legal requirements
           evolve.
         </p>
@@ -554,11 +554,11 @@ const sections = [
           Policy or your personal information, contact:
         </p>
         <p>
-          <strong>SyntraFit Privacy Contact</strong>
+          <strong>Rep Almanac Privacy Contact</strong>
           <br />
           Email: syntrafit@gmail.com
           <br />
-          Operator: SyntraFit
+          Operator: Rep Almanac
           <br />
           Location: Ontario, Canada
         </p>
@@ -575,12 +575,12 @@ export default function PrivacyPolicyPage() {
           href='/'
           className='mb-10 inline-flex items-center text-sm text-white/50 transition hover:text-white'
         >
-          ← Back to SyntraFit
+          ← Back to Rep Almanac
         </Link>
 
         <header className='mb-12 border-b border-white/10 pb-8'>
           <p className='mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#8B5CF6]'>
-            SyntraFit
+            Rep Almanac
           </p>
           <h1 className='text-4xl font-bold tracking-tight sm:text-5xl'>
             Privacy Policy
@@ -592,9 +592,9 @@ export default function PrivacyPolicyPage() {
             Last Updated: December 26, 2026
           </p>
           <p className='mt-6 max-w-3xl leading-7 text-white/70'>
-            Your privacy matters. This policy explains what information
-            SyntraFit collects, how we use it, where it is stored, when it may
-            be shared, how long it is retained, and how it is deleted.
+            Your privacy matters. This policy explains what information Rep
+            Almanac collects, how we use it, where it is stored, when it may be
+            shared, how long it is retained, and how it is deleted.
           </p>
         </header>
 
@@ -636,7 +636,7 @@ export default function PrivacyPolicyPage() {
             </Link>
           </div>
           <p className='mt-6 text-xs text-white/30'>
-            © {new Date().getFullYear()} SyntraFit. All rights reserved.
+            © {new Date().getFullYear()} Rep Almanac. All rights reserved.
           </p>
         </footer>
       </div>

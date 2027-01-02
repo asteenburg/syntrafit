@@ -5,7 +5,7 @@ const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-const FROM_EMAIL = "SyntraFit <no-reply@auth.syntrafit.app>";
+const FROM_EMAIL = "Rep Almanac <no-reply@auth.syntrafit.app>";
 
 type SubscriptionEmailParams = {
   userId: string;
@@ -81,7 +81,7 @@ export async function sendSubscriptionEmail({
           <body style="margin:0;padding:40px 16px;background:#080808;font-family:Arial,sans-serif;color:#ffffff;">
             <div style="max-width:560px;margin:0 auto;background:#141416;border:1px solid #292929;border-radius:16px;padding:32px;">
               <h1 style="font-size:24px;margin:0 0 24px;color:#ffffff;">
-                SyntraFit
+                Rep Almanac
               </h1>
               <h2 style="font-size:20px;color:#ffffff;margin:0 0 16px;">
                 ${safeHeading}
@@ -90,7 +90,7 @@ export async function sendSubscriptionEmail({
                 ${safeMessage}
               </p>
               <a href="https://syntrafit.app/profile"
-                 style="display:inline-block;padding:13px 22px;background:linear-gradient(90deg,#B8FF2C,#A4FF00,#8CE800);border-radius:8px;color:#080808;text-decoration:none;font-weight:bold;font-size:14px;">
+                 style="display:inline-block;padding:13px 22px;background:linear-gradient(90deg,#B8FF2C,#8B5CF6,#8CE800);border-radius:8px;color:#080808;text-decoration:none;font-weight:bold;font-size:14px;">
                 Manage Account
               </a>
               <p style="font-size:12px;color:#777;margin:32px 0 0;">

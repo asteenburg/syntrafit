@@ -615,9 +615,9 @@ export async function POST(request: Request) {
               notificationType: "subscription_cancelled",
               dedupeKey: `subscription-cancelled:${periodEnd}`,
               subject:
-                "Your SyntraFit Verified subscription has been cancelled",
+                "Your Rep Almanac Verified subscription has been cancelled",
               heading: "Subscription cancellation confirmed",
-              message: `Your SyntraFit Verified subscription is set to end on ${getTorontoDateLabel(
+              message: `Your Rep Almanac Verified subscription is set to end on ${getTorontoDateLabel(
                 periodEnd,
               )}. Your Verified subscription access will remain available until that date.`,
             });
@@ -820,10 +820,10 @@ export async function POST(request: Request) {
             userId: existingProfile.id,
             notificationType: "payment_failed",
             dedupeKey: `payment-failed:${invoice.id}`,
-            subject: "Payment failed: your SyntraFit Verified subscription",
+            subject: "Payment failed: your Rep Almanac Verified subscription",
             heading: "We couldn't process your payment",
             message:
-              "Your SyntraFit Verified subscription payment was unsuccessful. Your seven-day grace period has started. Please update your payment method in your account settings to avoid losing your Verified subscription access.",
+              "Your Rep Almanac Verified subscription payment was unsuccessful. Your seven-day grace period has started. Please update your payment method in your account settings to avoid losing your Verified subscription access.",
           });
         }
 

@@ -81,7 +81,7 @@ export default function SignupPage() {
   }
 
   const inputStyle =
-    "w-full rounded-xl border border-white/10 bg-[#151515] py-3.5 pl-12 pr-4 text-white placeholder:text-zinc-600 outline-none transition focus:border-[#A4FF00]";
+    "w-full rounded-xl border border-white/10 bg-[#151515] py-3.5 pl-12 pr-4 text-white placeholder:text-zinc-600 outline-none transition focus:border-[#8B5CF6]";
 
   return (
     <main className='min-h-screen bg-[#080808] text-white flex items-center justify-center px-5 py-12'>
@@ -93,11 +93,11 @@ export default function SignupPage() {
         >
           <Activity
             size={32}
-            className='text-[#A4FF00]'
+            className='text-[#8B5CF6]'
           />
 
           <span className='text-3xl font-bold tracking-tight'>
-            Syntra<span className='text-[#A4FF00]'>Fit</span>
+            Rep<span className='text-[#8B5CF6]'>Almanac</span>
           </span>
         </Link>
 
@@ -105,19 +105,19 @@ export default function SignupPage() {
           <div className='rounded-3xl border border-white/10 bg-[#111111] p-8 text-center'>
             <CheckCircle2
               size={56}
-              className='mx-auto mb-5 text-[#A4FF00]'
+              className='mx-auto mb-5 text-[#8B5CF6]'
             />
 
             <h1 className='text-2xl font-bold mb-3'>Check your email</h1>
 
             <p className='text-zinc-400 leading-relaxed'>
-              Check your inbox for a confirmation link to activate your
-              SyntraFit account.
+              Check your inbox for a confirmation link to activate your Rep
+              Almanac account.
             </p>
 
             <Link
               href='/login'
-              className='mt-8 block rounded-xl bg-[#A4FF00] py-3.5 font-bold text-black'
+              className='mt-8 block rounded-xl bg-[#8B5CF6] py-3.5 font-bold text-black'
             >
               Return to Login
             </Link>
@@ -273,7 +273,7 @@ export default function SignupPage() {
               <button
                 type='submit'
                 disabled={loading}
-                className='flex w-full items-center justify-center gap-2 rounded-xl bg-[#A4FF00] py-4 font-bold text-black transition hover:bg-[#91E600] disabled:opacity-50'
+                className='flex w-full items-center justify-center gap-2 rounded-xl bg-[#8B5CF6] py-4 font-bold text-black transition hover:bg-[#91E600] disabled:opacity-50'
               >
                 {loading ? (
                   <Loader2
@@ -293,7 +293,7 @@ export default function SignupPage() {
               Already have an account?{" "}
               <Link
                 href='/login'
-                className='font-semibold text-[#A4FF00] hover:underline'
+                className='font-semibold text-[#8B5CF6] hover:underline'
               >
                 Sign in
               </Link>
@@ -302,7 +302,7 @@ export default function SignupPage() {
         )}
 
         <p className='mt-8 text-center text-xs text-zinc-500'>
-          © 2026 SyntraFit
+          © 2026 Rep Almanac
         </p>
       </div>
     </main>

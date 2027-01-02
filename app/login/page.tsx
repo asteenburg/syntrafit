@@ -65,7 +65,7 @@ export default function LoginPage() {
             className='inline-block'
           >
             <span className='text-3xl font-black tracking-tight text-white'>
-              Syntra<span className='text-[#A4FF00]'>Fit</span>
+              Rep<span className='text-[#8B5CF6]'>Almanac</span>
             </span>
           </Link>
 
@@ -165,7 +165,7 @@ export default function LoginPage() {
               <div className='mt-3 text-right'>
                 <Link
                   href='/forgot-password'
-                  className='text-xs font-medium text-zinc-400 transition hover:text-[#A4FF00]'
+                  className='text-xs font-medium text-zinc-400 transition hover:text-[#8B5CF6]'
                 >
                   Forgot password?
                 </Link>
@@ -176,7 +176,7 @@ export default function LoginPage() {
             <button
               type='submit'
               disabled={loading}
-              className='flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] py-3.5 font-bold text-black shadow-lg shadow-[#A4FF00]/10 transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50'
+              className='flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] py-3.5 font-bold text-black shadow-lg shadow-[#8B5CF6]/10 transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50'
             >
               {loading ? (
                 <>
@@ -203,7 +203,7 @@ export default function LoginPage() {
             Don't have an account?{" "}
             <Link
               href='/signup'
-              className='font-semibold text-white transition hover:text-[#A4FF00]'
+              className='font-semibold text-white transition hover:text-[#8B5CF6]'
             >
               Create an account
             </Link>
@@ -212,13 +212,13 @@ export default function LoginPage() {
 
         {/* MOBILE APP NOTICE */}
         <p className='mt-6 px-4 text-center text-xs leading-relaxed text-zinc-600'>
-          Already using SyntraFit Mobile? Sign in with your existing account to
-          access your workout history and training data.
+          Already using Rep Almanac Mobile? Sign in with your existing account
+          to access your workout history and training data.
         </p>
 
         {/* COPYRIGHT */}
         <p className='mt-9 text-center text-xs text-zinc-700'>
-          © 2026 SyntraFit. All rights reserved.
+          © 2026 Rep Almanac. All rights reserved.
         </p>
       </div>
     </main>

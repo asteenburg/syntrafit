@@ -163,7 +163,7 @@ export default function MuscleExercisePage() {
 
         <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
           <span className='h-1.5 w-1.5 rounded-full bg-[#B8FF2C]' />
-          SyntraFit / Training / {muscleName}
+          Rep Almanac / Training / {muscleName}
         </p>
 
         <h1 className='text-3xl font-bold tracking-tight text-white sm:text-4xl'>

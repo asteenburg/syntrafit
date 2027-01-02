@@ -210,10 +210,10 @@ export default async function MemberProfilePage({
             )}
 
             <h1 className='mt-5 text-2xl font-bold text-white'>
-              {profile.full_name || "SyntraFit Member"}
+              {profile.full_name || "Rep Almanac Member"}
             </h1>
 
-            <p className='mt-1 text-sm text-[#8E8E93]'>SyntraFit Member</p>
+            <p className='mt-1 text-sm text-[#8E8E93]'>Rep Almanac Member</p>
             {user && user.id !== id && <FollowButton memberId={id} />}
 
             {(badges.length > 0 || profile.has_verified_badge) && (
@@ -260,7 +260,7 @@ export default async function MemberProfilePage({
               href={`/members/${id}/followers`}
               className='group text-center transition hover:opacity-80'
             >
-              <p className='text-xl font-bold text-white group-hover:text-[#A4FF00]'>
+              <p className='text-xl font-bold text-white group-hover:text-[#8B5CF6]'>
                 {followersCount}
               </p>
               <p className='text-xs text-zinc-400'>Followers</p>
@@ -270,7 +270,7 @@ export default async function MemberProfilePage({
               href={`/members/${id}/following`}
               className='group text-center transition hover:opacity-80'
             >
-              <p className='text-xl font-bold text-white group-hover:text-[#A4FF00]'>
+              <p className='text-xl font-bold text-white group-hover:text-[#8B5CF6]'>
                 {followingCount}
               </p>
               <p className='text-xs text-zinc-400'>Following</p>
@@ -283,7 +283,7 @@ export default async function MemberProfilePage({
           <div className='mb-4 flex items-center gap-2'>
             <Dumbbell
               size={19}
-              className='text-[#A4FF00]'
+              className='text-[#8B5CF6]'
             />
             <h2 className='text-lg font-bold text-white'>Workout Statistics</h2>
           </div>
@@ -294,7 +294,7 @@ export default async function MemberProfilePage({
                 size={20}
                 className='text-[#8E8E93]'
               />
-              <p className='mt-4 text-2xl font-bold text-[#A4FF00]'>
+              <p className='mt-4 text-2xl font-bold text-[#8B5CF6]'>
                 {totalWorkouts}
               </p>
               <p className='mt-1 text-sm text-[#8E8E93]'>Completed Workouts</p>
@@ -305,7 +305,7 @@ export default async function MemberProfilePage({
                 size={20}
                 className='text-[#8E8E93]'
               />
-              <p className='mt-4 text-2xl font-bold text-[#A4FF00]'>
+              <p className='mt-4 text-2xl font-bold text-[#8B5CF6]'>
                 {formatDuration(totalTrainingSeconds)}
               </p>
               <p className='mt-1 text-sm text-[#8E8E93]'>Total Training Time</p>
@@ -329,7 +329,7 @@ export default async function MemberProfilePage({
           <div className='mb-4 flex items-center gap-2'>
             <Target
               size={19}
-              className='text-[#A4FF00]'
+              className='text-[#8B5CF6]'
             />
             <h2 className='text-lg font-bold text-white'>Active Goals</h2>
           </div>
@@ -385,7 +385,7 @@ export default async function MemberProfilePage({
 
                           <div className='mt-2 h-2 overflow-hidden rounded-full bg-white/10'>
                             <div
-                              className='h-full rounded-full bg-[#A4FF00] transition-all'
+                              className='h-full rounded-full bg-[#8B5CF6] transition-all'
                               style={{ width: `${progress}%` }}
                             />
                           </div>

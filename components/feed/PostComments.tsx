@@ -147,7 +147,7 @@ export default function PostComments({
                 <div className='flex items-center justify-between gap-2'>
                   <div className='flex min-w-0 items-center gap-1.5'>
                     <span className='truncate text-xs font-semibold text-white'>
-                      {author?.full_name ?? "SyntraFit Member"}
+                      {author?.full_name ?? "Rep Almanac Member"}
                     </span>
 
                     {author?.has_verified_badge && (

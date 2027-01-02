@@ -755,7 +755,7 @@ export default function GeneratorPage() {
             <span className='font-semibold text-[#8E8E93] tabular-nums'>
               {exercises.length}
             </span>{" "}
-            exercises in the SyntraFit library
+            exercises in the Rep Almanac library
           </p>
         </div>
 
@@ -782,7 +782,7 @@ export default function GeneratorPage() {
 
               <p className='relative mt-3 max-w-xs text-sm leading-relaxed text-[#8E8E93]'>
                 Choose your training preferences and generate a personalized
-                workout using the SyntraFit intelligent training engine.
+                workout using the Rep Almanac intelligent training engine.
               </p>
             </section>
           ) : (

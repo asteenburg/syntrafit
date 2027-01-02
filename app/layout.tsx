@@ -16,38 +16,40 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const description =
+  "Intelligent workout planning, personalized strength training and performance tracking. Build strength, track your progress and train smarter with Rep Almanac.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://syntrafit.app"),
   title: {
-    default: "SyntraFit | Train Smarter. Become Stronger.",
-    template: "%s | SyntraFit",
+    default: "Rep Almanac | Train Smarter. Become Stronger.",
+    template: "%s | Rep Almanac",
   },
-  description:
-    "Intelligent workout planning, personalized fitness and performance tracking. Build strength, track your progress and train smarter with SyntraFit.",
-  applicationName: "SyntraFit",
+  description,
+  applicationName: "Rep Almanac",
   verification: {
     google: "oQZ5PqHrv-CvQCG_xAPc1ZiTj_LcaGhDCzlc1rCGJnM",
   },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    title: "SyntraFit",
+    title: "Rep Almanac",
     statusBarStyle: "black-translucent",
   },
   openGraph: {
     type: "website",
     locale: "en_CA",
-    siteName: "SyntraFit",
-    title: "SyntraFit | Train Smarter. Become Stronger.",
+    siteName: "Rep Almanac",
+    title: "Rep Almanac | Train Smarter. Become Stronger.",
     description:
-      "Personalized workout planning, strength training and performance tracking. Train smarter with SyntraFit.",
+      "Personalized workout planning, strength training and performance tracking. Train smarter with Rep Almanac.",
     url: "https://syntrafit.app",
   },
   twitter: {
     card: "summary_large_image",
-    title: "SyntraFit | Train Smarter. Become Stronger.",
+    title: "Rep Almanac | Train Smarter. Become Stronger.",
     description:
-      "Personalized workout planning, strength training and performance tracking.",
+      "Personalized workout planning, strength training and performance tracking with Rep Almanac.",
   },
 };
 
@@ -64,12 +66,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
-              name: "SyntraFit",
+              name: "Rep Almanac",
               applicationCategory: "HealthApplication",
               operatingSystem: "Web",
               url: "https://syntrafit.app",
-              description:
-                "Intelligent workout planning, personalized fitness and performance tracking. Build strength, track your progress and train smarter with SyntraFit.",
+              description,
             }),
           }}
         />

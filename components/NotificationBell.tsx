@@ -175,7 +175,7 @@ export default function NotificationBell({
                   type='button'
                   onClick={markAllNotificationsRead}
                   disabled={loading}
-                  className='text-xs font-semibold text-[#A4FF00] transition hover:opacity-80 disabled:opacity-40'
+                  className='text-xs font-semibold text-[#8B5CF6] transition hover:opacity-80 disabled:opacity-40'
                 >
                   Mark all as read
                 </button>
@@ -275,7 +275,7 @@ export default function NotificationBell({
                     {notification.type === "follow_request" && (
                       <a
                         href='/followers'
-                        className='mt-2 pr-2 inline-block text-xs font-semibold text-[#A4FF00] hover:underline'
+                        className='mt-2 pr-2 inline-block text-xs font-semibold text-[#8B5CF6] hover:underline'
                       >
                         View request
                       </a>
@@ -288,7 +288,7 @@ export default function NotificationBell({
                           event.stopPropagation();
                           markNotificationRead(notification.id);
                         }}
-                        className='mt-2 text-xs font-semibold text-[#A4FF00]'
+                        className='mt-2 text-xs font-semibold text-[#8B5CF6]'
                       >
                         Mark as read
                       </button>

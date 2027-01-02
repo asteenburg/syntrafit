@@ -1594,7 +1594,7 @@ export default function ProgressPage() {
       >
         <Loader2
           size={32}
-          className='animate-spin text-[#A4FF00]'
+          className='animate-spin text-[#8B5CF6]'
         />
       </div>
     );
@@ -1628,7 +1628,7 @@ export default function ProgressPage() {
 
       <div className='mb-8'>
         <p className='mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#8E8E93] uppercase'>
-          <span className='h-1.5 w-1.5 rounded-full bg-[#A4FF00]' />
+          <span className='h-1.5 w-1.5 rounded-full bg-[#B8FF2C]' />
           Performance
         </p>
 
@@ -1650,7 +1650,7 @@ export default function ProgressPage() {
           <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#252529]'>
             <Dumbbell
               size={20}
-              className='text-[#A4FF00]'
+              className='text-[#8B5CF6]'
             />
           </div>
 
@@ -1688,7 +1688,7 @@ export default function ProgressPage() {
           <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#252529]'>
             <Clock
               size={20}
-              className='text-[#A4FF00]'
+              className='text-[#8B5CF6]'
             />
           </div>
 
@@ -1707,7 +1707,7 @@ export default function ProgressPage() {
           <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#252529]'>
             <Flame
               size={20}
-              className='text-[#A4FF00]'
+              className='text-[#8B5CF6]'
             />
           </div>
 
@@ -1765,7 +1765,7 @@ export default function ProgressPage() {
                             "#BF8BFF",
                             "#5E9BFF",
                             "#FFB454",
-                            "#A4FF00",
+                            "#8B5CF6",
                             "#FF6B8A",
                             "#55D6BE",
                             "#FACC15",
@@ -1797,7 +1797,7 @@ export default function ProgressPage() {
                       "#BF8BFF",
                       "#5E9BFF",
                       "#FFB454",
-                      "#A4FF00",
+                      "#8B5CF6",
                       "#FF6B8A",
                       "#55D6BE",
                       "#FACC15",
@@ -2077,7 +2077,7 @@ export default function ProgressPage() {
           <button
             type='button'
             onClick={() => setShowShareCard(!showShareCard)}
-            className='inline-flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110'
+            className='inline-flex items-center justify-center gap-2 rounded-xl border border-[#8B5CF6]/30 bg-gradient-to-r from-[#8B5CF6] to-[#3B82F6] px-5 py-3 text-sm font-bold text-white transition hover:brightness-110'
           >
             <Share2 size={17} />
             {showShareCard ? "Close Share Options" : "Share Options"}
@@ -2112,7 +2112,7 @@ export default function ProgressPage() {
                         [key]: event.target.checked,
                       }))
                     }
-                    className='h-4 w-4 accent-[#A4FF00]'
+                    className='h-4 w-4 accent-[#8B5CF6]'
                   />
                   {label}
                 </label>
@@ -2125,7 +2125,7 @@ export default function ProgressPage() {
             >
               <div className='flex items-center justify-between'>
                 <p className='text-sm font-black uppercase tracking-[0.3em] text-white'>
-                  SYNTRAFIT
+                  Rep Almanac
                 </p>
                 <div className='h-1.5 w-12 rounded-full bg-[#8E8E93]' />
               </div>
@@ -2188,7 +2188,7 @@ export default function ProgressPage() {
                   STRONGER EVERY SESSION.
                 </p>
                 <p className='mt-2 text-xs font-medium uppercase tracking-[0.2em] text-[#8E8E93]'>
-                  BUILT WITH SYNTRAFIT
+                  BUILT WITH Rep Almanac
                 </p>
               </div>
             </div>
@@ -2209,7 +2209,7 @@ export default function ProgressPage() {
               <button
                 type='button'
                 onClick={shareProgressCard}
-                className='flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110'
+                className='flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#8B5CF6]/30 bg-gradient-to-r from-[#8B5CF6] to-[#3B82F6] px-5 py-3 text-sm font-bold text-white transition hover:brightness-110'
               >
                 <Share2 size={17} />
                 Share Progress
@@ -2331,7 +2331,7 @@ export default function ProgressPage() {
           >
             <Loader2
               size={24}
-              className='animate-spin text-[#A4FF00]'
+              className='animate-spin text-[#8B5CF6]'
             />
           </div>
         )}
@@ -2383,7 +2383,7 @@ export default function ProgressPage() {
                 <button
                   type='button'
                   onClick={() => setDateRange("all")}
-                  className='mt-4 text-sm font-semibold text-[#A4FF00] hover:underline'
+                  className='mt-4 text-sm font-semibold text-[#8B5CF6] hover:underline'
                 >
                   View all history
                 </button>

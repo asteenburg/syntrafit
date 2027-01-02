@@ -135,7 +135,7 @@ export default function FeedComposer() {
 
         <button
           type='submit'
-          className='flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-2.5 text-sm font-semibold text-black transition disabled:cursor-not-allowed disabled:opacity-40'
+          className='flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] px-5 py-2.5 text-sm font-semibold text-black transition disabled:cursor-not-allowed disabled:opacity-40'
         >
           {loading ? (
             <Loader2

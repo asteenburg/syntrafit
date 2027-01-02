@@ -109,7 +109,7 @@ export default function FollowButton({
             ? "border border-white/15 bg-white/5 text-white hover:border-red-400/40 hover:text-red-400"
             : status === "pending"
               ? "border border-amber-400/30 bg-amber-400/10 text-amber-400 hover:bg-amber-400/20"
-              : "bg-[#A4FF00] text-black hover:bg-[#baff40]"
+              : "bg-[#8B5CF6] text-black hover:bg-[#baff40]"
         }`}
       >
         {loading || updating ? (

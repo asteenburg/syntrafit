@@ -114,7 +114,7 @@ export default async function FollowingPage() {
           </div>
 
           <p className='mt-3 text-sm text-zinc-400'>
-            Members you're following on SyntraFit.
+            Members you're following on Rep Almanac.
           </p>
         </div>
 
@@ -149,7 +149,7 @@ export default async function FollowingPage() {
 
                 <div className='min-w-0 flex-1'>
                   <p className='truncate font-semibold text-white transition group-hover:text-[#B8FF2C]'>
-                    {member.full_name || "SyntraFit Member"}
+                    {member.full_name || "Rep Almanac Member"}
                   </p>
                   <p className='mt-1 text-xs text-zinc-500'>
                     View public profile

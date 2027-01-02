@@ -149,7 +149,7 @@ export default function AdminBadgesPage() {
         </h1>
 
         <p className='mt-2 text-sm text-zinc-400'>
-          Manage official SyntraFit badges and team recognition.
+          Manage official Rep Almanac badges and team recognition.
         </p>
       </div>
 
@@ -220,7 +220,7 @@ export default function AdminBadgesPage() {
             <button
               type='submit'
               disabled={loading}
-              className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#A78BFA] via-[#B8FF2C] to-[#3B82F6] px-4 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+              className='mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#8B5CF6]/30 bg-gradient-to-r from-[#8B5CF6] to-[#3B82F6] px-4 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
             >
               <Search size={17} />
               Search Users
@@ -234,14 +234,14 @@ export default function AdminBadgesPage() {
           <div className='mb-6 flex items-center gap-3'>
             <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-white/5'>
               <Award
-                className='text-[#B8FF2C]'
+                className='text-[#8B5CF6]'
                 size={23}
               />
             </div>
 
             <div>
               <h2 className='font-semibold'>Official Badges</h2>
-              <p className='text-xs text-zinc-500'>SyntraFit recognition</p>
+              <p className='text-xs text-zinc-500'>Rep Almanac recognition</p>
             </div>
           </div>
 
@@ -284,7 +284,7 @@ export default function AdminBadgesPage() {
       <div className='mt-8'>
         <div className='mb-6 flex items-center justify-between'>
           <div>
-            <h2 className='font-semibold'>SyntraFit Users</h2>
+            <h2 className='font-semibold'>Rep Almanac Users</h2>
             <p className='mt-1 text-xs text-zinc-500'>
               Manage manually assigned badges.
             </p>
@@ -308,7 +308,7 @@ export default function AdminBadgesPage() {
           <div className={cardClass}>
             <div className='flex min-h-40 items-center justify-center'>
               <Loader2
-                className='animate-spin text-[#B8FF2C]'
+                className='animate-spin text-[#8B5CF6]'
                 size={30}
               />
             </div>
@@ -343,16 +343,16 @@ export default function AdminBadgesPage() {
                       <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/5'>
                         <UserRound
                           size={23}
-                          className='text-[#B8FF2C]'
+                          className='text-[#3B82F6]'
                         />
                       </div>
 
                       <div className='min-w-0'>
                         <Link
                           href={`/members/${user.id}`}
-                          className='truncate font-semibold text-white transition hover:text-[#B8FF2C]'
+                          className='truncate font-semibold text-white transition hover:text-[#8B5CF6]'
                         >
-                          {user.full_name || "SyntraFit User"}
+                          {user.full_name || "Rep Almanac User"}
                         </Link>
                         <p className='mt-1 truncate text-xs text-zinc-500'>
                           {user.email || "No email available"}
@@ -397,7 +397,7 @@ export default function AdminBadgesPage() {
                         type='button'
                         disabled={isUpdating}
                         onClick={() => updateBadge(user.id, "revoke")}
-                        className='flex items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50'
+                        className='flex items-center justify-center gap-2 rounded-xl border border-[#8B5CF6]/30 bg-gradient-to-r from-[#8B5CF6] to-[#3B82F6] px-4 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40'
                       >
                         {isUpdating ? (
                           <>

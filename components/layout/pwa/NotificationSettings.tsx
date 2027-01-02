@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 const supabase = createClient();
 
 const inputClass =
-  "rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none focus:border-[#A4FF00]";
+  "rounded-xl border border-white/10 bg-[#1c1c1c] px-4 py-3 text-sm text-white outline-none focus:border-[#8B5CF6]";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -241,7 +241,7 @@ export default function NotificationSettings({ userId }: { userId: string }) {
       )}
 
       {success && (
-        <div className='mb-4 flex items-center gap-2 rounded-xl border border-[#A4FF00]/20 bg-[#A4FF00]/10 p-3 text-sm text-[#A4FF00]'>
+        <div className='mb-4 flex items-center gap-2 rounded-xl border border-[#8B5CF6]/20 bg-[#8B5CF6]/10 p-3 text-sm text-[#8B5CF6]'>
           <CheckCircle2 size={18} />
           {success}
         </div>
@@ -249,7 +249,7 @@ export default function NotificationSettings({ userId }: { userId: string }) {
 
       {loading ? (
         <Loader2
-          className='animate-spin text-[#A4FF00]'
+          className='animate-spin text-[#8B5CF6]'
           size={24}
         />
       ) : (
@@ -264,7 +264,7 @@ export default function NotificationSettings({ userId }: { userId: string }) {
                   ? "Notifications are blocked in your browser settings."
                   : enabled
                     ? "Notifications are enabled."
-                    : "Receive reminders from SyntraFit."}
+                    : "Receive reminders from Rep Almanac."}
               </p>
             </div>
 
@@ -272,7 +272,7 @@ export default function NotificationSettings({ userId }: { userId: string }) {
               type='button'
               onClick={enabled ? disableNotifications : enableNotifications}
               disabled={busy || permission === "unsupported"}
-              className='flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#B8FF2C] via-[#A4FF00] to-[#8CE800] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
+              className='flex items-center justify-center gap-2 rounded-xl border border-[#C6FF4D]/50 bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#3B82F6] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50'
             >
               {busy ? (
                 <Loader2
@@ -293,7 +293,7 @@ export default function NotificationSettings({ userId }: { userId: string }) {
             <label className='mb-2 flex items-center gap-2 text-sm font-medium text-zinc-300'>
               <Clock
                 size={16}
-                className='text-[#A4FF00]'
+                className='text-[#8B5CF6]'
               />
               Daily Workout Reminder
             </label>
@@ -314,7 +314,7 @@ export default function NotificationSettings({ userId }: { userId: string }) {
                 type='button'
                 onClick={saveReminderTime}
                 disabled={busy}
-                className='rounded-xl border border-white/10 bg-[#1c1c1c] px-5 py-3 text-sm font-semibold text-white transition hover:border-[#A4FF00] disabled:opacity-50'
+                className='rounded-xl border border-white/10 bg-[#1c1c1c] px-5 py-3 text-sm font-semibold text-white transition hover:border-[#8B5CF6] disabled:opacity-50'
               >
                 Save Reminder Time
               </button>

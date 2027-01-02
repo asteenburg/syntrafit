@@ -129,7 +129,7 @@ export async function POST(request: Request) {
             },
             JSON.stringify({
               title: "Time to train!",
-              body: "Your SyntraFit workout reminder is here. Let's make progress today.",
+              body: "Your Rep Almanac workout reminder is here. Let's make progress today.",
               url: "/workouts",
             }),
           );

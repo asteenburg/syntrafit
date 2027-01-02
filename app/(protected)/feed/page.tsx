@@ -194,7 +194,7 @@ export default async function FeedPage() {
 
             <div>
               <p className='text-xs font-semibold uppercase tracking-widest text-zinc-500'>
-                SyntraFit Community
+                Rep Almanac Community
               </p>
               <h1 className='text-3xl font-bold tracking-tight'>Feed</h1>
             </div>
@@ -291,7 +291,7 @@ export default async function FeedPage() {
                             href={`/members/${post.author_id}`}
                             className='flex items-center gap-1.5 truncate text-sm font-semibold text-white hover:underline'
                           >
-                            {member?.full_name ?? "SyntraFit Member"}
+                            {member?.full_name ?? "Rep Almanac Member"}
 
                             {member?.has_verified_badge && (
                               <span

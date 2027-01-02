@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Acceptable Use Policy",
   description:
-    "Review the rules and expectations for safely and responsibly using SyntraFit.",
+    "Review the rules and expectations for safely and responsibly using Rep Almanac.",
   alternates: {
     canonical: "/acceptable-use",
   },
@@ -17,15 +17,16 @@ const sections = [
       <>
         <p>
           This Acceptable Use Policy ("Policy") establishes the rules and
-          expectations for using SyntraFit ("SyntraFit", "we", "our", or "us").
+          expectations for using Rep Almanac ("Rep Almanac", "we", "our", or
+          "us").
         </p>
         <p>
-          This Policy applies to all users accessing SyntraFit, including
+          This Policy applies to all users accessing Rep Almanac, including
           registered members and users interacting with public profiles or other
           publicly available features.
         </p>
         <p>
-          By using SyntraFit, you agree to follow this Policy and our Terms of
+          By using Rep Almanac, you agree to follow this Policy and our Terms of
           Service.
         </p>
       </>
@@ -36,10 +37,10 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit is intended to provide a positive environment for people
+          Rep Almanac is intended to provide a positive environment for people
           interested in fitness, training, and personal improvement.
         </p>
-        <p>You must not use SyntraFit to:</p>
+        <p>You must not use Rep Almanac to:</p>
         <ul>
           <li>Harass, bully, intimidate, or threaten other members.</li>
           <li>Post abusive, hateful, discriminatory, or degrading content.</li>
@@ -79,7 +80,7 @@ const sections = [
           information, or other account features to mislead other members.
         </p>
         <p>
-          SyntraFit may restrict or remove accounts involved in impersonation,
+          Rep Almanac may restrict or remove accounts involved in impersonation,
           fraudulent activity, or misuse of identity verification.
         </p>
       </>
@@ -127,7 +128,7 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit may include public profiles, followers, following lists,
+          Rep Almanac may include public profiles, followers, following lists,
           follow requests, notifications, and other community features.
         </p>
         <p>You must not:</p>
@@ -153,8 +154,8 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit allows members to create, save, track, and potentially share
-          workout routines and fitness-related information.
+          Rep Almanac allows members to create, save, track, and potentially
+          share workout routines and fitness-related information.
         </p>
         <p>You must not:</p>
         <ul>
@@ -177,7 +178,8 @@ const sections = [
         </ul>
         <p>
           Fitness content shared by members represents their own views and
-          experiences and is not necessarily reviewed or endorsed by SyntraFit.
+          experiences and is not necessarily reviewed or endorsed by Rep
+          Almanac.
         </p>
       </>
     ),
@@ -189,7 +191,7 @@ const sections = [
         <p>You must not:</p>
         <ul>
           <li>
-            Attempt to access SyntraFit systems, accounts, or data without
+            Attempt to access Rep Almanac systems, accounts, or data without
             authorization.
           </li>
           <li>
@@ -231,7 +233,7 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit may restrict unsolicited commercial activity to maintain a
+          Rep Almanac may restrict unsolicited commercial activity to maintain a
           useful and safe community.
         </p>
         <p>You must not:</p>
@@ -242,13 +244,13 @@ const sections = [
           </li>
           <li>Promote scams, fraudulent products, or deceptive services.</li>
           <li>
-            Use SyntraFit to distribute referral links or promotional campaigns
-            without authorization where required.
+            Use Rep Almanac to distribute referral links or promotional
+            campaigns without authorization where required.
           </li>
         </ul>
         <p>
           Commercial partnerships, advertising, or promotional activities may
-          require prior written permission from SyntraFit.
+          require prior written permission from Rep Almanac.
         </p>
       </>
     ),
@@ -282,7 +284,7 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit reserves the right to take appropriate action when this
+          Rep Almanac reserves the right to take appropriate action when this
           Policy is violated.
         </p>
         <p>
@@ -318,7 +320,7 @@ const sections = [
     content: (
       <>
         <p>
-          SyntraFit does not guarantee that all user-generated content or
+          Rep Almanac does not guarantee that all user-generated content or
           behaviour will be reviewed, detected, or removed.
         </p>
         <p>
@@ -337,7 +339,7 @@ const sections = [
     content: (
       <>
         <p>
-          This Policy supplements the SyntraFit Terms of Service and Privacy
+          This Policy supplements the Rep Almanac Terms of Service and Privacy
           Policy. It does not replace either document.
         </p>
         <p>
@@ -345,7 +347,7 @@ const sections = [
           of Service.
         </p>
         <p>
-          Your use of SyntraFit remains subject to applicable laws and
+          Your use of Rep Almanac remains subject to applicable laws and
           regulations.
         </p>
       </>
@@ -355,8 +357,8 @@ const sections = [
     title: "13. Changes to This Policy",
     content: (
       <p>
-        We may update this Policy as SyntraFit evolves. Updated versions will be
-        published on this page with a revised "Last Updated" date. Where
+        We may update this Policy as Rep Almanac evolves. Updated versions will
+        be published on this page with a revised "Last Updated" date. Where
         required by law, we will provide notice of material changes.
       </p>
     ),
@@ -367,11 +369,11 @@ const sections = [
       <>
         <p>For questions or concerns about this Policy, contact:</p>
         <p>
-          <span className='font-semibold text-white'>SyntraFit Support</span>
+          <span className='font-semibold text-white'>Rep Almanac Support</span>
           <br />
           Email: syntrafit@gmail.com
           <br />
-          Website: https://syntrafit.vercel.app
+          Website: https://syntrafit.app
         </p>
       </>
     ),
@@ -387,12 +389,12 @@ export default function AcceptableUsePage() {
           className='mb-8 inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-white'
         >
           <span aria-hidden='true'>←</span>
-          Back to SyntraFit
+          Back to Rep Almanac
         </Link>
 
         <header className='mb-10 border-b border-white/10 pb-8'>
           <p className='mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-lime-400'>
-            SyntraFit
+            Rep Almanac
           </p>
           <h1 className='text-3xl font-bold tracking-tight text-white sm:text-4xl'>
             Acceptable Use Policy
@@ -404,7 +406,7 @@ export default function AcceptableUsePage() {
             Last Updated: December 26, 2026
           </p>
           <p className='mt-5 max-w-2xl text-sm leading-7 text-zinc-400'>
-            SyntraFit is built around fitness, progress, and community. This
+            Rep Almanac is built around fitness, progress, and community. This
             policy explains the behaviour expected of everyone using the
             platform.
           </p>
@@ -439,7 +441,7 @@ export default function AcceptableUsePage() {
 
         <footer className='mt-10 border-t border-white/10 pt-6 text-center'>
           <p className='text-xs text-zinc-600'>
-            © {new Date().getFullYear()} SyntraFit. All rights reserved.
+            © {new Date().getFullYear()} Rep Almanac. All rights reserved.
           </p>
           <div className='mt-3 flex flex-wrap justify-center gap-5 text-sm text-zinc-500'>
             <Link
